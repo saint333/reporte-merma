@@ -298,6 +298,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materiales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Acumulados de merma por material bajo los filtros globales */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Fecha inicial (YYYY-MM-DD). */
+                    desde: string;
+                    /** @description Fecha final (YYYY-MM-DD). */
+                    hasta: string;
+                    /** @description Mes o meses separados por coma (YYYY-MM). */
+                    mes?: string;
+                    /** @description Programa o programas separados por coma. */
+                    programa?: string;
+                    /** @description Familia o familias separadas por coma. */
+                    familia?: string;
+                    /** @description Gestionabilidad o gestionabilidades separadas por coma. */
+                    gestion?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pareto": {
         parameters: {
             query?: never;

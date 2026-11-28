@@ -13,6 +13,7 @@ const HistorialProductoPage = lazy(() => import("./pages/HistorialProductoPage")
 const AnalisisPage = lazy(() => import("./pages/AnalisisPage"));
 const CargasPage = lazy(() => import("./pages/CargasPage"));
 const CatalogosPage = lazy(() => import("./pages/CatalogosPage"));
+const MaterialesPage = lazy(() => import("./pages/MaterialesPage"));
 const AccionesCorrectivasPage = lazy(() => import("./pages/AccionesCorrectivasPage").then((m) => ({ default: m.AccionesCorrectivasPage })));
 
 function RutaProtegida({ children }: { children: ReactNode }) {
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       { path: "cargas", element: <CargasPage /> },
       { path: "acciones-correctivas", element: <AccionesCorrectivasPage /> },
       { path: "catalogos", element: <CatalogosPage /> },
+      { path: "materiales", element: <MaterialesPage /> },
       {
         path: "*",
         element: (

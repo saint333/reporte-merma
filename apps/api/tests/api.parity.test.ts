@@ -459,6 +459,35 @@ suite("Paridad de la API con el reporte real", () => {
     expect(total.json().data.eventos).toBeGreaterThan(kpis.json().data.eventos);
   });
 
+  it("materiales suma el mismo costo que el KPI bajo un filtro de familia", async () => {
+    const query = "desde=2026-05-08&hasta=2026-11-11&familia=ETIQUETAS";
+    const materiales = await app.inject({
+      method: "GET",
+      url: `/api/v1/materiales?${query}`,
+    });
+    expect(materiales.statusCode).toBe(200);
+
+    const body = materiales.json();
+    const filas = body.data as {
+      codigo: number;
+      familia: string;
+      costo: string;
+      eventos: number;
+    }[];
+    expect(filas).toHaveLength(41);
+    expect(filas.every((fila) => fila.familia === "ETIQUETAS")).toBe(true);
+    expect(filas[0]).toMatchObject({
+      codigo: 28100006,
+      costo: "939.7190",
+      eventos: 26,
+    });
+    expect(body.total).toEqual({ eventos: 732, costo: "5635.0527" });
+
+    const kpis = await app.inject({ method: "GET", url: `/api/v1/kpis?${query}` });
+    expect(body.total.costo).toBe(kpis.json().data.merma_total);
+    expect(body.total.eventos).toBe(kpis.json().data.eventos);
+  });
+
   it("el corte por área responsable reparte el mismo costo del corte total", async () => {
     const areas = await app.inject({
       method: "GET",

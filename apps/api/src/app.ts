@@ -19,6 +19,7 @@ import { registrarCatalogosAdmin } from "./routes/catalogos-admin.js";
 import { registrarCortes } from "./routes/cortes.js";
 import { registrarHistorial } from "./routes/historial.js";
 import { registrarKpis } from "./routes/kpis.js";
+import { registrarMateriales } from "./routes/materiales.js";
 import { registrarMeta } from "./routes/meta.js";
 import { registrarPareto } from "./routes/pareto.js";
 import { registrarProyeccion } from "./routes/proyeccion.js";
@@ -102,6 +103,7 @@ export async function buildApp(opciones: {
         { name: "KPIs", description: "Indicadores del rango" },
         { name: "Series", description: "Evolución mensual y semanal" },
         { name: "Cortes", description: "Rankings por dimensión" },
+        { name: "Materiales", description: "Acumulados de merma por SKU" },
         { name: "Pareto", description: "ABC por SKU" },
         { name: "Proyección", description: "Escenarios de cierre" },
         { name: "Registros", description: "Detalle, edición y eliminación de eventos" },
@@ -145,6 +147,7 @@ export async function buildApp(opciones: {
   registrarKpis(app, pool);
   registrarSeries(app, pool);
   registrarCortes(app, pool);
+  registrarMateriales(app, pool);
   registrarPareto(app, pool);
   registrarProyeccion(app, pool);
   registrarRegistros(app, pool, { sesion });

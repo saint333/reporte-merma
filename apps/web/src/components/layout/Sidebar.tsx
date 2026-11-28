@@ -27,6 +27,7 @@ const SECCIONES: { etiqueta: string; items: Item[] }[] = [
       { to: "/registros", label: "Registros", icono: "registros", end: true },
       { to: "/registros/nuevo", label: "Nuevo registro", icono: "agregar" },
       { to: "/cargas", label: "Cargas", icono: "cargas" },
+      { to: "/materiales", label: "Materiales", icono: "registros" },
       { to: "/catalogos", label: "Catálogos", icono: "registros" },
     ],
   },

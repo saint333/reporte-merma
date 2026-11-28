@@ -209,6 +209,37 @@ export function registroQuery(id: number) {
   });
 }
 
+export type FilaMaterial = {
+  codigo: number;
+  descripcion: string;
+  um: string;
+  familia: string;
+  programa: string;
+  eventos: number;
+  cantidad: string;
+  costo: string;
+  participacion: string;
+  ultimo_evento: string | null;
+};
+
+export type RespuestaMateriales = {
+  data: FilaMaterial[];
+  total: Total;
+};
+
+export function materialesQuery(filtros: Filtros) {
+  return queryOptions({
+    queryKey: ["materiales", filtros],
+    queryFn: ({ signal }) =>
+      getJson<RespuestaMateriales>(
+        "/api/v1/materiales",
+        paramsFiltros(filtros),
+        signal,
+      ),
+    ...COMUN,
+  });
+}
+
 export function historialProductoQuery(
   codigo: number,
   page: number,

@@ -361,6 +361,77 @@
         }
       }
     },
+    "/api/v1/materiales": {
+      "get": {
+        "summary": "Acumulados de merma por material bajo los filtros globales",
+        "tags": [
+          "Materiales"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "description": "Fecha inicial (YYYY-MM-DD)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "description": "Fecha final (YYYY-MM-DD)."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "mes",
+            "required": false,
+            "description": "Mes o meses separados por coma (YYYY-MM)."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "programa",
+            "required": false,
+            "description": "Programa o programas separados por coma."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "familia",
+            "required": false,
+            "description": "Familia o familias separadas por coma."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "gestion",
+            "required": false,
+            "description": "Gestionabilidad o gestionabilidades separadas por coma."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/pareto": {
       "get": {
         "summary": "Pareto ABC de SKUs con Top configurable",
@@ -1594,6 +1665,10 @@
     {
       "name": "Cortes",
       "description": "Rankings por dimensión"
+    },
+    {
+      "name": "Materiales",
+      "description": "Acumulados de merma por SKU"
     },
     {
       "name": "Pareto",
