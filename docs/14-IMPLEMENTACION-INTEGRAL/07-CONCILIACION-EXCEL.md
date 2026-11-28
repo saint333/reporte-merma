@@ -6,7 +6,38 @@ Archivo de referencia: `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx`. Lo
 
 ## Estado de la conciliación
 
-**No está completa.** La base de prueba no contiene los registros del Excel, así que `GET /api/v1/proyeccion` responde `SERIE_INSUFICIENTE` y no hay cifra de la API que comparar. Para conciliar hay que cargar el Excel en una base limpia y ejecutar la comparación. Esa carga escribe datos y requiere confirmación.
+La base de prueba `merma_test` estaba vacía. Se cargó el Excel con `npm run etl -- --mode append`: 1,795 leídas, 1,795 insertadas, 0 errores, 7 observaciones. Después se comparó la API (`/api/v1/proyeccion` y `/api/v1/pareto`, rango 2026-05-04 a 2026-11-15) contra las celdas del Excel.
+
+**Resultado: el costo semanal coincide en 27 de 28 semanas. La diferencia de acumulado viene de un límite de rango dentro del propio Excel (ver abajo).**
+
+### Cifras reales de proyección (API) frente al Excel
+
+| Concepto | Celda Excel | Excel | API | Diferencia | Causa |
+|---|---|---|---|---|---|
+| Acumulado S19–S46 | C5 | 17,999.6033 | 18,725.0608 | +725.46 | Ver "Límite de rango del Excel" |
+| Promedio global | C6 | 642.8430 | 668.7522 | +25.91 | Mismo acumulado / 28 semanas |
+| Promedio ajustado | C7 | 342.6986 | 370.6008 | +27.90 | Excel excluye solo S39; la API excluye S39 y S40 |
+| Semanas restantes | C8 | 6 | 6 | 0 | Igual |
+| Meta de reducción | C9 | 0.25 | 0.25 | 0 | Igual |
+| Proporción controlable | (fija 0.624) | 0.624 | 0.6386 | +0.0146 | Ver "Factor 0.624" |
+| Cierre tendencial | I6 | 21,856.6611 | 22,737.5738 | +880.91 | Efecto de acumulado y promedio |
+| Cierre base | I7 | 20,055.7947 | 20,948.6655 | +892.87 | Efecto de promedio ajustado |
+| Cierre meta | I8 | 19,735.0289 | 20,593.6670 | +858.64 | Efecto de promedio y proporción |
+| Ahorro vs tendencial (meta) | J8 | 2,121.6323 | 2,143.9068 | +22.27 | Diferencia pequeña por el factor |
+
+### Límite de rango del Excel (causa principal)
+
+- `CONSOLIDADO_SEMANAL` suma `REGISTRO_MERMAS!$P$5:$P$1622`, pero la hoja `REGISTRO_MERMAS` tiene 1,795 filas con fecha (hasta la fila 1799).
+- Las filas 1623 a 1799 (177 registros, costo $2,384.15) no entran en ninguna fórmula del consolidado.
+- Por eso la semana 46 difiere: el Excel tiene 57 registros y $488.21; la base tiene 104 registros y $1,213.66 (las 47 filas faltantes son del 12 y 13 de noviembre).
+- Las otras 27 semanas coinciden en costo y número de registros.
+- La API lee todas las filas. Es el comportamiento correcto; el Excel subestima el consolidado. **No se corrige el Excel**, solo se documenta: el rango de las fórmulas debe ampliarse para reflejar la carga completa.
+
+### Factor 0.624
+
+- El Excel usa un 0.624 fijo en la fórmula de la meta. Es un valor de una corrida anterior.
+- La API calcula la proporción controlable real de la base cargada: 0.6386.
+- **Decisión: la API no cambia.** Cambiar la fórmula modificaría las cifras que ya ve gerencia sin que lo hayas pedido. La diferencia se documenta como supuesto; la pantalla muestra la proporción usada.
 
 ## Proyección (`PROYECCION_Y_PARETO`, celdas C5 a I8)
 
