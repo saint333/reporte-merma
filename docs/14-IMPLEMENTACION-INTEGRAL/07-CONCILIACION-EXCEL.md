@@ -10,7 +10,14 @@ La base de prueba `merma_test` estaba vacía. Se cargó el Excel con `npm run et
 
 **Resultado: el costo semanal coincide en 27 de 28 semanas. La diferencia de acumulado viene de un límite de rango dentro del propio Excel (ver abajo).**
 
-### Cifras reales de proyección (API) frente al Excel
+### Pruebas de paridad
+
+- `PARITY_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_test npm test -- tests/api.parity.test.ts`: **11 de 11 pasan** contra la carga del Excel.
+- **Riesgo:** las suites `api.test.ts` y `etl.integration.test.ts` ejecutan `TRUNCATE merma.fact_merma, merma.carga, ...` sobre `TEST_DATABASE_URL`. Si esa variable apunta a `merma_test`, borran la carga del Excel. Por eso solo corren si el nombre de la base contiene "test", y la base de referencia `merma_test` **no** debe usarse como `TEST_DATABASE_URL`.
+- Para la suite completa se usa una base aislada, `merma_ci_test`: `TEST_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_ci_test npm test` → 63 pasan, 11 omitidas (paridad). Esa base se puede reconstruir sin afectar `merma_test`.
+- `merma_test` conserva 1,795 hechos y 1 carga tras estas pruebas.
+
+## Cifras reales de proyección (API) frente al Excel
 
 | Concepto | Celda Excel | Excel | API | Diferencia | Causa |
 |---|---|---|---|---|---|
