@@ -338,9 +338,17 @@ export default function CargasPage() {
                 />
               </div>
               <p className="text-muted mt-3 text-[11px]">
+                Hojas reconocidas: {analisis.hojas?.join(", ") ?? "—"}.
+              </p>
+              <p className="text-muted mt-1 text-[11px]">
                 Costo del archivo: {money(analisis.costo_total)}. Posibles duplicados:{" "}
                 {integer(analisis.posibles_duplicados?.length ?? 0)}.
               </p>
+              {analisis.errores > 0 && (
+                <p className="mt-1 text-[11px] text-red-300">
+                  Al cargar se descartarán {integer(analisis.errores)} filas con error.
+                </p>
+              )}
             </Card>
           )}
 

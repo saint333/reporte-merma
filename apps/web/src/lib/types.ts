@@ -184,6 +184,7 @@ export type ReporteCarga = {
   archivo: string;
   hash: string;
   modo: "append" | "replace";
+  hojas?: string[];
   leidas: number;
   insertadas: number;
   omitidas_por_existir: number;

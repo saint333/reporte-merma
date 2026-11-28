@@ -54,6 +54,7 @@ export type Reporte = {
   archivo: string;
   hash: string;
   modo: Modo;
+  hojas: string[];
   leidas: number;
   insertadas: number;
   omitidas_por_existir: number;
@@ -571,6 +572,7 @@ export async function ejecutar(
       archivo: nombre,
       hash: archivoHash,
       modo,
+      hojas: [...HOJAS],
       leidas: lectura.leidas,
       insertadas: 0,
       omitidas_por_existir: 0,
