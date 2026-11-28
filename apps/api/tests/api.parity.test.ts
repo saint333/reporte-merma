@@ -1,3 +1,6 @@
+import ExcelJS, { type CellValue } from "exceljs";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -5,6 +8,30 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 
 const databaseUrl = process.env.PARITY_DATABASE_URL;
+const libro = fileURLToPath(
+  new URL(
+    "../../../REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx",
+    import.meta.url,
+  ),
+);
+const hayLibro = existsSync(libro);
+
+function numeroExcel(valor: CellValue): number | null {
+  if (typeof valor === "number") return valor;
+  if (valor && typeof valor === "object" && "result" in valor) {
+    return typeof valor.result === "number" ? valor.result : null;
+  }
+  return null;
+}
+
+function unidadPallet(
+  divisor: Map<number, number>,
+  codigo: number,
+  cantidad: number,
+): number {
+  const unidades = divisor.get(codigo);
+  return unidades ? cantidad / unidades : 0;
+}
 const suite = databaseUrl ? describe : describe.skip;
 
 suite("Paridad de la API con el reporte real", () => {
@@ -503,4 +530,86 @@ suite("Paridad de la API con el reporte real", () => {
       costo: "17999.6033",
     });
   });
+
+  it.skipIf(!hayLibro)(
+    "los pallets equivalentes concilian con la columna K del libro",
+    async () => {
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.readFile(libro);
+      const registro = wb.getWorksheet("REGISTRO_MERMAS");
+      const maestro = wb.getWorksheet("MAESTRO_MATERIALES");
+      expect(registro && maestro).toBeTruthy();
+
+      const divisor = new Map<number, number>();
+      maestro!.eachRow((fila, indice) => {
+        if (indice < 5 || indice > 112) return;
+        const codigo = numeroExcel(fila.getCell(1).value);
+        const unidades = numeroExcel(fila.getCell(8).value);
+        if (codigo !== null && unidades !== null) divisor.set(codigo, unidades);
+      });
+
+      let palletsExcel = 0;
+      let palletsExcel1622 = 0;
+      let palletsCalculados = 0;
+      const porSkuExcel = new Map<number, number>();
+
+      for (let indice = 5; indice <= 1799; indice++) {
+        const fila = registro!.getRow(indice);
+        if (!fila.getCell(4).value) continue;
+
+        const codigo = numeroExcel(fila.getCell(5).value);
+        if (codigo === null) continue;
+        const cantidad = numeroExcel(fila.getCell(10).value) ?? 0;
+        const pallets = numeroExcel(fila.getCell(11).value) ?? 0;
+        const calculado = unidadPallet(divisor, codigo, cantidad);
+
+        palletsExcel += pallets;
+        palletsCalculados += calculado;
+        if (indice <= 1622) palletsExcel1622 += pallets;
+        porSkuExcel.set(codigo, (porSkuExcel.get(codigo) ?? 0) + calculado);
+      }
+
+      // El rango que usan las fórmulas del dashboard (filas 5:1622) coincide al
+      // sexto decimal con el KPI de la campaña.
+      expect(palletsExcel1622.toFixed(6)).toBe("14.898022");
+      const campana = await app.inject({
+        method: "GET",
+        url: "/api/v1/kpis?desde=2026-05-08&hasta=2026-11-11",
+      });
+      expect(campana.json().data.pallets_equiv).toBe("14.898022");
+
+      // La última fila del libro (K1799) divide por el material de la fila
+      // anterior, así que su columna K queda 0.002906 por debajo del libro.
+      const formulaUltima = registro!.getCell("K1799").value as
+        | { formula?: string }
+        | null;
+      expect(formulaUltima?.formula).toContain("E1798");
+      expect(palletsExcel.toFixed(6)).toBe("17.300395");
+      expect(palletsCalculados.toFixed(6)).toBe("17.303301");
+
+      const completo = await app.inject({
+        method: "GET",
+        url: "/api/v1/kpis?desde=2026-05-08&hasta=2026-11-23",
+      });
+      expect(completo.json().data.pallets_equiv).toBe("17.303301");
+      expect(
+        Number(completo.json().data.pallets_equiv) - palletsExcel,
+      ).toBeCloseTo(0.002906, 6);
+
+      // Mismo divisor y mismas cantidades material por material.
+      const { rows } = await pool.query<{ codigo: string; pallets: string }>(
+        `select f.codigo_material::text as codigo,
+                sum(f.cantidad / m.unidades_por_pallet)::text as pallets
+           from merma.fact_merma f
+           join merma.dim_material m on m.codigo = f.codigo_material
+          group by 1`,
+      );
+      expect(rows).toHaveLength(porSkuExcel.size);
+      for (const fila of rows) {
+        const delLibro = porSkuExcel.get(Number(fila.codigo));
+        expect(delLibro).toBeDefined();
+        expect(Math.abs(delLibro! - Number(fila.pallets))).toBeLessThan(1e-9);
+      }
+    },
+  );
 });

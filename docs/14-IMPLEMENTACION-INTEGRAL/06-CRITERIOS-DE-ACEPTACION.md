@@ -14,7 +14,7 @@ Estado al cierre de las fases 1 a 4. "Parcial" significa que hay implementación
 | 8 | La importación valida y reporta errores | Parcial | Valida y muestra conteos. Falta descarga del reporte. |
 | 9 | Se puede registrar merma sin Excel | Hecho | Registro manual con vista previa de costo, pallets, semana y observaciones antes de confirmar. |
 | 10 | Datos del formulario se completan desde catálogos | Pendiente | Verificar autocompletado en el formulario. |
-| 11 | Costos y pallets se calculan correctamente | Parcial | Costo verificado con Excel. Pallets del alta manual verificados en prueba; falta conciliar el total con el Excel. |
+| 11 | Costos y pallets se calculan correctamente | Hecho | Costo verificado con Excel. Pallets conciliados en `api.parity.test.ts`: campaña 14.898022 exacto y libro completo 17.303301 contra 17.300395 del Excel, diferencia explicada por la fórmula desfasada `K1799` (ver H13 de `01`). |
 | 12 | Se pueden administrar materiales y motivos | Hecho | Catálogos en `/catalogos`; acumulados por material en `/materiales` con historial. |
 | 13 | Se pueden consultar y exportar registros | Hecho | CSV y Excel con filtros. |
 | 14 | Proyecciones documentadas y validadas | Pendiente | Falta conciliación. |

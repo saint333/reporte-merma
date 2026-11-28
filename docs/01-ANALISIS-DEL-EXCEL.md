@@ -264,6 +264,10 @@ Los datos llegan a la semana 48, pero `CONSOLIDADO_SEMANAL` solo lista 19–46 y
 
 `MAESTRO.M` (ABC) usa acumulados por posición. Reordenar el maestro cambia las clases A/B/C.
 
+### H13 · Fórmula de pallets desfasada en la última fila — **bajo**
+
+`K1799` divide la cantidad de la fila 1799 por el `UNID x PALLET` del material de la fila **1798** (`MATCH(E1798, …)` en lugar de `E1799`). Son 4 cajas de `24030041` divididas por 1,800 en vez de 780: la columna K del libro completo suma **17.300395**, mientras el cálculo correcto es **17.303301** (−0.002906). El rango de las fórmulas del dashboard (`5:1622`) no incluye esa fila, por eso el KPI de la campaña coincide exacto en **14.898022**. La app calcula con el material de cada evento; `api.parity.test.ts` concilia la campaña, el libro completo y los 79 SKUs con merma.
+
 ### H12 · Problemas menores
 
 - `REGISTRO` tiene el panel congelado en `A1777` (celda suelta al final, no en la cabecera).

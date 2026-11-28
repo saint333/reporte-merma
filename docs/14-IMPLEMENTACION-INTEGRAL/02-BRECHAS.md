@@ -64,7 +64,7 @@ Clic en gráfico para ir al detalle filtrado: **Pendiente** en general.
 
 | Requisito | Estado |
 |---|---|
-| Costo y pallets calculados en backend | Hecho en ETL y registros manuales (verificar pallets en registro manual). |
+| Costo y pallets calculados en backend | Hecho en ETL y registros manuales. Pallets conciliados con el Excel en `api.parity.test.ts` (ver H13 de `01`). |
 | Valor unitario histórico conservado | Verificar. |
 | Endpoints de consolidado semanal | Parcial (existe serie semanal; falta composición por familia y WoW completo). |
 | Auditoría de catálogos y acciones | Hecho (`catalogo_historial`, acciones correctivas). Falta auditoría uniforme de registros. |
