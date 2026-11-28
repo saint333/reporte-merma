@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
+import { useNavigate } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { Column } from "primereact/column";
@@ -55,6 +56,7 @@ export default function CatalogosPage() {
   const [materialEditando, setMaterialEditando] = useState<MaterialAdmin | null>(null);
   const toast = useRef<Toast>(null);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const motivos = useQuery(motivosAdminQuery);
   const materiales = useQuery({
@@ -129,6 +131,21 @@ export default function CatalogosPage() {
               body={(fila: MotivoAdmin) => (
                 <div className="flex gap-2">
                   <Button label="Editar" size="small" outlined onClick={() => setMotivoEditando(fila)} />
+                  {fila.accion_correctiva ? (
+                    <Button
+                      label="Crear acción"
+                      size="small"
+                      text
+                      onClick={() =>
+                        navigate(
+                          `/acciones-correctivas?${new URLSearchParams({
+                            motivo: fila.codigo,
+                            recomendacion: fila.accion_correctiva ?? "",
+                          })}`,
+                        )
+                      }
+                    />
+                  ) : null}
                   <Button
                     label={fila.activo ? "Desactivar" : "Activar"}
                     size="small"

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { Column } from "primereact/column";
@@ -10,6 +10,7 @@ import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { Tag } from "primereact/tag";
 import { Toast } from "primereact/toast";
+import { useSearchParams } from "react-router-dom";
 
 import { ErrorState, mensajeDeError } from "../components/feedback/ErrorState";
 import { PageHeader } from "../components/layout/PageHeader";
@@ -76,6 +77,23 @@ export function AccionesCorrectivasPage() {
   const [borrador, setBorrador] = useState<EntradaAccion>(VACIO);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [parametros, setParametros] = useSearchParams();
+
+  // Llegada desde el catálogo de motivos: abre una acción nueva precargada.
+  useEffect(() => {
+    const motivo = parametros.get("motivo");
+    if (!motivo) return;
+    const recomendacion = parametros.get("recomendacion");
+    setBorrador({
+      ...VACIO,
+      motivo_codigo: motivo,
+      titulo: `Corregir: ${motivo}`,
+      descripcion: recomendacion || null,
+    });
+    setError(null);
+    setEditando("nueva");
+    setParametros({}, { replace: true });
+  }, [parametros, setParametros]);
 
   const consulta = useQuery({
     ...accionesCorrectivasQuery(estado, prioridad, pagina, perPage),
