@@ -7,13 +7,13 @@ Estado según el brief: Hecho, Parcial, Pendiente o Decidir (ver `00-INDICE.md`)
 | Sección | Ruta sugerida | Ruta actual | Estado | Brecha |
 |---|---|---|---|---|
 | 4.1 Dashboard gerencial | `/dashboard` | `/` | Parcial | La ruta es distinta. Falta filtro global de familia y gestionabilidad aplicado a todos los componentes; falta bloque de acciones pendientes y matriz de gestionabilidad. |
-| 4.2 Registro de mermas | `/mermas/nuevo` | `/registros/nuevo` | Parcial | Existe registro manual. Falta vista previa de costo y pallets antes de guardar y confirmación previa. Autocompletado desde maestro a verificar. |
+| 4.2 Registro de mermas | `/mermas/nuevo` | `/registros/nuevo` | Parcial | Existe registro manual con vista previa de costo, pallets, semana, motivo resuelto y aviso de duplicado antes de confirmar (`POST /api/v1/registros/preview`). Falta autocompletado desde maestro a verificar. |
 | 4.3 Historial | `/mermas` | `/registros` | Parcial | Hay filtros, orden, paginación y exportación. Faltan selección de columnas y edición con historial visible en tabla. |
 | 4.4 Detalle de merma | `/mermas/:id` | `/registros/:id/editar` y `/productos/:codigo` | Parcial | No hay página de detalle de un registro. La edición está en `/registros/:id/editar`; el historial está por producto en `/productos/:codigo`. Falta vista de cálculos y trazabilidad por registro. |
 | 4.5 Análisis | `/analisis` | `/analisis` | Parcial | Existe análisis por dimensión. Falta comparación entre periodos y análisis por área responsable. |
-| 4.6 Materiales | `/materiales` | Sin ruta | Pendiente | No existe pantalla de maestro de materiales en la web (sí hay catálogo admin de materiales en `/catalogos`, sin acumulados ni detalle). |
+| 4.6 Materiales | `/materiales` | `/materiales` | Hecho | Acumulados por SKU con enlace al historial del producto; la administración del maestro sigue en `/catalogos`. |
 | 4.7 Motivos | `/catalogos/motivos` | `/catalogos` (pestaña) | Parcial | Existe administración. Ruta distinta. Falta convertir recomendación en acción correctiva. |
-| 4.8 Programas | `/programas` | Sin ruta | Pendiente | No hay administración ni análisis propio por programa. |
+| 4.8 Programas | `/programas` | `/programas` | Hecho | Acumulados por programa con enlace a sus registros. |
 | 4.9 Proyecciones | `/proyecciones` | Dentro de `/analisis` y dashboard (`GET /api/v1/proyeccion`) | Parcial | Hay tres escenarios (tendencial, base, meta) y prueba de paridad A/B/C contra el Excel (requiere `PARITY_DATABASE_URL`). Falta ruta propia, parámetros editables y cuadro de supuestos. |
 | 4.10 Acciones correctivas | `/acciones-correctivas` | `/acciones-correctivas` | Parcial | Implementado (fase 1). Falta conversión desde motivo y verificación visual. Evidencias como texto, no como archivo adjunto. |
 | 4.11 Importación | `/importaciones` | `/cargas` | Parcial | Ver sección 4.11 abajo. |

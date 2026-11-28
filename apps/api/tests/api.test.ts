@@ -695,6 +695,50 @@ suite("API contra Postgres de prueba", () => {
     expect(body.data.motivos[0]).toHaveProperty("gestionabilidad");
   });
 
+  it("POST /registros/preview calcula costo y pallets sin escribir", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/registros/preview",
+      payload: {
+        fecha: "2026-10-05",
+        codigo_material: 90000001,
+        cantidad: "12.5",
+        motivo: "rotura de embalajes",
+      },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().data).toMatchObject({
+      fecha: "2026-10-05",
+      semana_iso: 41,
+      codigo_material: 90000001,
+      cantidad: "12.5000",
+      motivo: "ROTURA DE EMBALAJES",
+      valor_unitario: "1.0000000000",
+      costo_total: "12.5000",
+      pallets_equiv: "0.012500",
+      duplicado: false,
+    });
+
+    const hechos = await pool.query<{ n: number }>(
+      "select count(*)::int as n from merma.fact_merma",
+    );
+    expect(hechos.rows[0]?.n).toBe(4);
+
+    const inexistente = await app.inject({
+      method: "POST",
+      url: "/api/v1/registros/preview",
+      payload: {
+        fecha: "2026-10-05",
+        codigo_material: 12345678,
+        cantidad: "1",
+        motivo: "ROTURA DE EMBALAJES",
+      },
+    });
+    expect(inexistente.statusCode).toBe(422);
+    expect(inexistente.json().error.codigo).toBe("MATERIAL_NO_REGISTRADO");
+  });
+
   it("POST /registros crea un evento manual y su carga de auditoría", async () => {
     const res = await app.inject({
       method: "POST",

@@ -35,10 +35,10 @@ Las fases 1 a 4 de este trabajo ya están hechas (ver `01-ESTADO-ACTUAL.md`). Es
 
 ## Fase E · Administración
 
-- Pantalla de materiales con acumulados y detalle histórico (`/materiales`).
-- Pantalla de programas (`/programas`).
+- Pantalla de materiales con acumulados y detalle histórico (`/materiales`). **Hecho**.
+- Pantalla de programas (`/programas`). **Hecho**.
 - Recomendación del motivo convertida en acción correctiva. **Hecho** (botón "Crear acción" en `/catalogos`, precarga en `/acciones-correctivas`).
-- Registro de mermas: vista previa de costo y pallets, confirmación.
+- Registro de mermas: vista previa de costo y pallets, confirmación. **Hecho** (`POST /api/v1/registros/preview`).
 
 **Salida:** pruebas de cálculo y de conversión de recomendación.
 

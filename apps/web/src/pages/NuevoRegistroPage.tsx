@@ -14,7 +14,10 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Card } from "primereact/card";
 import { Dato } from "../components/ui/Dato";
 import { Skeleton } from "primereact/skeleton";
-import { crearRegistroManual } from "../lib/api";
+import {
+  crearRegistroManual,
+  previsualizarRegistroManual,
+} from "../lib/api";
 import { hoyLima } from "../lib/fechas";
 import { dateLabel, decimal, money4 } from "../lib/formatters";
 import {
@@ -60,6 +63,33 @@ export default function NuevoRegistroPage() {
     null,
   );
   const [creado, setCreado] = useState<RegistroManualCreado | null>(null);
+
+  // La vista previa la calcula la API con las mismas reglas del alta manual,
+  // así el costo y los pallets que se confirman son los que se guardarán.
+  const previa = useQuery({
+    queryKey: [
+      "registro-previa",
+      valores.fecha,
+      valores.codigoMaterial,
+      valores.cantidad,
+      valores.motivo,
+    ],
+    queryFn: ({ signal }) =>
+      previsualizarRegistroManual(
+        {
+          fecha: valores.fecha,
+          codigo_material: Number(valores.codigoMaterial),
+          cantidad: valores.cantidad,
+          motivo: valores.motivo,
+        },
+        signal,
+      ),
+    enabled:
+      Boolean(valores.fecha && valores.codigoMaterial && valores.motivo) &&
+      Number(valores.cantidad) > 0,
+    retry: false,
+    staleTime: 0,
+  });
 
   function cambiar(parcial: Partial<ValoresRegistro>) {
     setValores((actual) => ({ ...actual, ...parcial }));
@@ -165,10 +195,14 @@ export default function NuevoRegistroPage() {
 
               <Button
                 type="submit"
-                label={enviando ? "Guardando registro…" : "Guardar registro"}
+                label={enviando ? "Guardando registro…" : "Confirmar y guardar"}
                 icon="pi pi-save"
                 loading={enviando}
-                disabled={enviando || catalogos.isPending}
+                disabled={
+                  enviando ||
+                  catalogos.isPending ||
+                  previa.data?.duplicado === true
+                }
                 className="mt-4"
               />
               {enviando && (
@@ -241,6 +275,63 @@ export default function NuevoRegistroPage() {
             </Card>
           ) : (
             <>
+            <Card
+              title="Vista previa"
+              subTitle="Calculada por la API con las mismas reglas del Excel"
+            >
+              {previa.isFetching && !previa.data ? (
+                <Skeleton className="h-20 w-full" />
+              ) : previa.error ? (
+                <p className="text-muted text-[12px]">
+                  {mensajeDeError(previa.error).mensaje}
+                </p>
+              ) : previa.data ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Dato
+                      etiqueta="Costo"
+                      valor={money4(previa.data.costo_total)}
+                      detalle="costo total"
+                    />
+                    <Dato
+                      etiqueta="Pallets"
+                      valor={decimal(previa.data.pallets_equiv, 4)}
+                      detalle="equivalentes"
+                    />
+                    <Dato
+                      etiqueta="Semana"
+                      valor={`S${previa.data.semana_iso}`}
+                      detalle={dateLabel(previa.data.fecha)}
+                    />
+                    <Dato
+                      etiqueta="Motivo"
+                      valor={previa.data.motivo}
+                      detalle={`valor ${money4(previa.data.valor_unitario)}`}
+                    />
+                  </div>
+
+                  {previa.data.duplicado && (
+                    <Message
+                      severity="error"
+                      text="Ya existe un evento con la misma fecha, material, cantidad y motivo."
+                    />
+                  )}
+
+                  {previa.data.observaciones.map((observacion) => (
+                    <Message
+                      key={observacion.codigo}
+                      severity="warn"
+                      text={observacion.mensaje}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted text-[11px]">
+                  Completa material, cantidad y motivo para ver el costo y los
+                  pallets antes de guardar.
+                </p>
+              )}
+            </Card>
             <Card
               title="Hoy"
               subTitle={`Registros cargados el ${dateLabel(hoy)}`}

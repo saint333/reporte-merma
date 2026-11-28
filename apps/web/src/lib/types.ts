@@ -233,6 +233,20 @@ export type Catalogos = {
   motivos: CatalogoMotivo[];
 };
 
+export type RegistroManualVista = {
+  fecha: string;
+  semana_iso: number;
+  codigo_material: number;
+  cantidad: string;
+  motivo: string;
+  motivo_original: string;
+  valor_unitario: string;
+  costo_total: string;
+  pallets_equiv: string;
+  observaciones: ObservacionRegistro[];
+  duplicado: boolean;
+};
+
 export type RegistroManualEntrada = {
   fecha: string;
   codigo_material: number;

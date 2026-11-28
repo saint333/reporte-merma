@@ -19,7 +19,10 @@ import {
   obtenerRegistro,
 } from "../services/edicion.js";
 import { consultarHistorialRegistro } from "../services/historial.js";
-import { crearRegistroManual } from "../services/manuales.js";
+import {
+  crearRegistroManual,
+  previsualizarRegistro,
+} from "../services/manuales.js";
 import {
   consultarRegistros,
   consultarRegistrosCsv,
@@ -126,6 +129,36 @@ export function registrarRegistros(
           pages,
         },
       };
+    },
+  );
+
+  app.post(
+    "/api/v1/registros/preview",
+    {
+      attachValidation: true,
+      schema: {
+        tags: ["Registros"],
+        summary: "Previsualiza costo y pallets de un registro manual",
+        description:
+          "Calcula semana ISO, valor unitario, costo total y pallets equivalentes con las mismas reglas del alta manual y del ETL, sin escribir nada. Devuelve el motivo resuelto, las observaciones y si el evento ya existe.",
+        body: {
+          type: "object",
+          additionalProperties: false,
+          required: ["fecha", "codigo_material", "cantidad", "motivo"],
+          properties: propiedadesRegistro,
+        },
+      },
+    },
+    async (request) => {
+      const entrada = parseRegistroManual(request.body);
+      return envelope(
+        await previsualizarRegistro(pool, {
+          fecha: entrada.fecha,
+          codigoMaterial: entrada.codigo_material,
+          cantidad: entrada.cantidad,
+          motivo: entrada.motivo,
+        }),
+      );
     },
   );
 

@@ -6,6 +6,7 @@ import type {
   RegistroEditado,
   RegistroManualCreado,
   RegistroManualEntrada,
+  RegistroManualVista,
   ReporteCarga,
   SnapshotRegistro,
 } from "./types";
@@ -213,6 +214,18 @@ export async function subirCarga(
   }
 
   return payload.data;
+}
+
+export async function previsualizarRegistroManual(
+  entrada: RegistroManualEntrada,
+  signal?: AbortSignal,
+): Promise<RegistroManualVista> {
+  return enviarJson<RegistroManualVista>(
+    "/api/v1/registros/preview",
+    "POST",
+    entrada,
+    signal,
+  );
 }
 
 export async function crearRegistroManual(

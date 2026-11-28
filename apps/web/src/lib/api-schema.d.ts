@@ -538,6 +538,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registros/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previsualiza costo y pallets de un registro manual
+         * @description Calcula semana ISO, valor unitario, costo total y pallets equivalentes con las mismas reglas del alta manual y del ETL, sin escribir nada. Devuelve el motivo resuelto, las observaciones y si el evento ya existe.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 2026-11-25 */
+                        fecha: string;
+                        /** @example 10012345 */
+                        codigo_material: number;
+                        /** @example 12.5 */
+                        cantidad: string | number;
+                        /** @example ROTURA DE EMBALAJES */
+                        motivo: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registros/{id}": {
         parameters: {
             query?: never;

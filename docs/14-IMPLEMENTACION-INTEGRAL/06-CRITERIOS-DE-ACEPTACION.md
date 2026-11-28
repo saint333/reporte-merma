@@ -12,10 +12,10 @@ Estado al cierre de las fases 1 a 4. "Parcial" significa que hay implementación
 | 6 | Filtros funcionan de manera consistente | Pendiente | Falta verificación de todos los componentes. |
 | 7 | Se puede importar el Excel histórico desde la app | Hecho | Verificado con el archivo real en base de prueba. |
 | 8 | La importación valida y reporta errores | Parcial | Valida y muestra conteos. Falta descarga del reporte. |
-| 9 | Se puede registrar merma sin Excel | Parcial | Existe registro manual. Falta vista previa completa. |
+| 9 | Se puede registrar merma sin Excel | Hecho | Registro manual con vista previa de costo, pallets, semana y observaciones antes de confirmar. |
 | 10 | Datos del formulario se completan desde catálogos | Pendiente | Verificar autocompletado en el formulario. |
-| 11 | Costos y pallets se calculan correctamente | Parcial | Costo verificado con Excel. Pallets por verificar. |
-| 12 | Se pueden administrar materiales y motivos | Parcial | Catálogos sí. Materiales sin acumulados ni detalle. |
+| 11 | Costos y pallets se calculan correctamente | Parcial | Costo verificado con Excel. Pallets del alta manual verificados en prueba; falta conciliar el total con el Excel. |
+| 12 | Se pueden administrar materiales y motivos | Hecho | Catálogos en `/catalogos`; acumulados por material en `/materiales` con historial. |
 | 13 | Se pueden consultar y exportar registros | Hecho | CSV y Excel con filtros. |
 | 14 | Proyecciones documentadas y validadas | Pendiente | Falta conciliación. |
 | 15 | Trazabilidad de operaciones | Parcial | Catálogos y acciones auditados. Registros no uniformemente. |
