@@ -24,6 +24,7 @@ import { registrarMeta } from "./routes/meta.js";
 import { registrarPareto } from "./routes/pareto.js";
 import { registrarProyeccion } from "./routes/proyeccion.js";
 import { registrarRegistros } from "./routes/registros.js";
+import { registrarReportes } from "./routes/reportes.js";
 import { registrarSalud } from "./routes/salud.js";
 import { registrarSeries } from "./routes/series.js";
 import { registrarSesion, type OpcionesSesion } from "./routes/sesion.js";
@@ -113,6 +114,10 @@ export async function buildApp(opciones: {
         },
         { name: "Alertas", description: "Calidad y concentración" },
         { name: "Cargas", description: "Carga del Excel desde la web" },
+        {
+          name: "Reportes",
+          description: "Libro Excel con el detalle agregado del rango filtrado",
+        },
       ],
     },
   });
@@ -151,6 +156,7 @@ export async function buildApp(opciones: {
   registrarPareto(app, pool);
   registrarProyeccion(app, pool);
   registrarRegistros(app, pool, { sesion });
+  registrarReportes(app, pool);
   registrarHistorial(app, pool);
   registrarAlertas(app, pool);
   registrarAcciones(app, pool, { sesion });

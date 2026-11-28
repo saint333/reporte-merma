@@ -258,10 +258,10 @@ export async function crearRegistroManual(
   return payload.data;
 }
 
-export async function descargarCsv(
+export async function descargarArchivo(
   params: Parametros,
-  nombre = "registros.csv",
-  ruta = "/api/v1/registros.csv",
+  nombre: string,
+  ruta: string,
 ): Promise<void> {
   let respuesta: Response;
 
@@ -290,6 +290,14 @@ export async function descargarCsv(
   enlace.click();
   enlace.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function descargarCsv(
+  params: Parametros,
+  nombre = "registros.csv",
+  ruta = "/api/v1/registros.csv",
+): Promise<void> {
+  await descargarArchivo(params, nombre, ruta);
 }
 
 export async function guardarAccion(

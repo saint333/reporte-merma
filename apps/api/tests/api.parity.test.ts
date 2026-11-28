@@ -612,4 +612,64 @@ suite("Paridad de la API con el reporte real", () => {
       }
     },
   );
+
+  it("el reporte Excel coincide con los KPIs bajo un filtro de familia", async () => {
+    const query = "desde=2026-05-08&hasta=2026-11-11&familia=ETIQUETAS";
+    const [kpis, pareto, reporte] = await Promise.all([
+      app.inject({ method: "GET", url: `/api/v1/kpis?${query}` }),
+      app.inject({ method: "GET", url: `/api/v1/pareto?${query}` }),
+      app.inject({ method: "GET", url: `/api/v1/reportes.xlsx?${query}` }),
+    ]);
+
+    expect(reporte.statusCode).toBe(200);
+    expect(reporte.headers["content-type"]).toContain("spreadsheetml");
+
+    const datos = new ExcelJS.Workbook();
+    await datos.xlsx.load(reporte.rawPayload as unknown as ArrayBuffer);
+
+    const resumen = new Map<string, CellValue>();
+    datos
+      .getWorksheet("Resumen")
+      ?.eachRow((fila) =>
+        resumen.set(String(fila.getCell(1).value), fila.getCell(2).value),
+      );
+    expect(resumen.get("Familia")).toBe("ETIQUETAS");
+    expect(resumen.get("Costo total")).toBeCloseTo(
+      Number(kpis.json().data.merma_total),
+      4,
+    );
+    expect(resumen.get("Eventos")).toBe(732);
+    expect(resumen.get("Materiales con merma")).toBe(41);
+
+    const materiales = datos.getWorksheet("Materiales");
+    expect(materiales?.rowCount).toBe(43);
+    expect(materiales?.getRow(2).getCell(1).value).toBe(28100006);
+    expect(materiales?.getRow(43).getCell(2).value).toBe("TOTAL");
+    expect(materiales?.getRow(43).getCell(8).value).toBeCloseTo(5635.0527, 4);
+
+    const criticos = datos.getWorksheet("Criticos");
+    expect(criticos?.getRow(2).getCell(2).value).toBe(28100006);
+    expect(criticos?.getRow(2).getCell(7).value).toBeCloseTo(939.719, 3);
+    const claseA = pareto.json().resumen.clase_a as number;
+    expect(criticos?.rowCount).toBe(claseA + 1);
+
+    const familias = datos.getWorksheet("Familias");
+    expect(familias?.rowCount).toBe(3);
+    expect(familias?.getRow(2).getCell(1).value).toBe("ETIQUETAS");
+    expect(familias?.getRow(2).getCell(3).value).toBeCloseTo(5635.0527, 4);
+    expect(familias?.getRow(2).getCell(5).value).toBeCloseTo(
+      Number(kpis.json().data.pallets_equiv),
+      6,
+    );
+
+    const gestion = datos.getWorksheet("Gestionabilidad");
+    expect(gestion?.getRow(gestion.rowCount).getCell(3).value).toBeCloseTo(
+      5635.0527,
+      4,
+    );
+
+    const proyeccion = datos.getWorksheet("Proyeccion");
+    expect(proyeccion?.rowCount).toBeGreaterThan(0);
+    expect(datos.worksheets).toHaveLength(10);
+  });
 });

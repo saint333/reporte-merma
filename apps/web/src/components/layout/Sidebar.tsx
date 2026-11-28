@@ -42,6 +42,12 @@ const SECCIONES: { etiqueta: string; items: Item[] }[] = [
     etiqueta: "Seguimiento",
     items: [{ to: "/acciones-correctivas", label: "Acciones correctivas", icono: "acciones" }],
   },
+  {
+    etiqueta: "Reportes",
+    items: [
+      { to: "/reportes", label: "Reporte gerencial", icono: "descargar" },
+    ],
+  },
 ];
 
 export function Sidebar({

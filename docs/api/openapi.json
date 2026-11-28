@@ -1342,6 +1342,78 @@
         }
       }
     },
+    "/api/v1/reportes.xlsx": {
+      "get": {
+        "summary": "Reporte gerencial en Excel con los filtros aplicados",
+        "tags": [
+          "Reportes"
+        ],
+        "description": "Libro con hojas de resumen, periodo, materiales, críticos, motivos, familias, programas, gestionabilidad, acciones y proyección para el rango filtrado.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "description": "Fecha inicial (YYYY-MM-DD)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "description": "Fecha final (YYYY-MM-DD)."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "mes",
+            "required": false,
+            "description": "Mes o meses separados por coma (YYYY-MM)."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "programa",
+            "required": false,
+            "description": "Programa o programas separados por coma."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "familia",
+            "required": false,
+            "description": "Familia o familias separadas por coma."
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "gestion",
+            "required": false,
+            "description": "Gestionabilidad o gestionabilidades separadas por coma."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/productos/{codigo}/historial": {
       "get": {
         "summary": "Historial de cambios de un producto",
@@ -1761,6 +1833,10 @@
     {
       "name": "Cargas",
       "description": "Carga del Excel desde la web"
+    },
+    {
+      "name": "Reportes",
+      "description": "Libro Excel con el detalle agregado del rango filtrado"
     }
   ]
 }

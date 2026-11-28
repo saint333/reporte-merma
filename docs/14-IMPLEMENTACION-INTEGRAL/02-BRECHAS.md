@@ -55,10 +55,10 @@ Clic en gráfico para ir al detalle filtrado: **Pendiente** en general.
 | Reporte | Estado |
 |---|---|
 | Registros exportados (Excel y CSV) | Hecho |
-| Por periodo, semanal, mensual | Pendiente |
-| Por material, motivo, programa, familia, gestionabilidad | Pendiente |
-| Materiales críticos, acciones correctivas, proyecciones | Pendiente |
-| Exportación PDF | Pendiente |
+| Por periodo, semanal, mensual | Hecho (hoja `Periodo` del reporte) |
+| Por material, motivo, programa, familia, gestionabilidad | Hecho (hojas `Materiales`, `Motivos`, `Familias`, `Programas`, `Gestionabilidad`) |
+| Materiales críticos, acciones correctivas, proyecciones | Hecho (hojas `Criticos`, `Acciones`, `Proyeccion`) |
+| Exportación PDF | Pendiente (sin librería aprobada) |
 
 ## Backend (secciones 7 y 9)
 

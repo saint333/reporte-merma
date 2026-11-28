@@ -837,6 +837,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reportes.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reporte gerencial en Excel con los filtros aplicados
+         * @description Libro con hojas de resumen, periodo, materiales, críticos, motivos, familias, programas, gestionabilidad, acciones y proyección para el rango filtrado.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Fecha inicial (YYYY-MM-DD). */
+                    desde: string;
+                    /** @description Fecha final (YYYY-MM-DD). */
+                    hasta: string;
+                    /** @description Mes o meses separados por coma (YYYY-MM). */
+                    mes?: string;
+                    /** @description Programa o programas separados por coma. */
+                    programa?: string;
+                    /** @description Familia o familias separadas por coma. */
+                    familia?: string;
+                    /** @description Gestionabilidad o gestionabilidades separadas por coma. */
+                    gestion?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/productos/{codigo}/historial": {
         parameters: {
             query?: never;

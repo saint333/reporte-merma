@@ -48,12 +48,12 @@ Las fases 1 a 4 de este trabajo ya están hechas (ver `01-ESTADO-ACTUAL.md`). Es
 
 ## Fase G · Reportes
 
-- Reportes por periodo, material, motivo, programa, familia, gestionabilidad, materiales críticos, acciones y proyecciones.
-- Exportación Excel con los mismos filtros; PDF si se aprueba una librería (ver nota).
+- Reportes por periodo, material, motivo, programa, familia, gestionabilidad, materiales críticos, acciones y proyecciones. **Hecho**: `GET /api/v1/reportes.xlsx` y pantalla `/reportes`; el libro compone los servicios existentes en diez hojas (Resumen, Periodo, Materiales, Criticos, Motivos, Familias, Programas, Gestionabilidad, Acciones, Proyeccion).
+- Exportación Excel con los mismos filtros; PDF si se aprueba una librería (ver nota). **Excel hecho**; PDF no se incluye.
 
 **Nota PDF:** el proyecto no tiene una librería PDF. Antes de agregarla hay que consultarla con el proceso de selección de servicios o aprobarla explícitamente, porque el brief pide no añadir librerías si ya existe una solución.
 
-**Salida:** prueba de exportación con filtros aplicados.
+**Salida:** prueba de exportación con filtros aplicados. **Hecho** en `api.test.ts` (fixture con filtro de familia y rechazo 422) y `api.parity.test.ts` (ETIQUETAS: 732 eventos, 5635.0527 y 41 materiales iguales al KPI).
 
 ## Orden recomendado
 

@@ -22,12 +22,13 @@ Estado al cierre de las fases 1 a 4. "Parcial" significa que hay implementación
 | 16 | Permisos en frontend y backend | No aplica | Fuera de alcance: el proyecto no tendrá roles (ver `04`). |
 | 17 | Sin datos ficticios en pantallas terminadas | Parcial | No se añadieron datos simulados. Revisar pantallas nuevas en navegador. |
 | 18 | Sin errores críticos de compilación o ejecución | Parcial | Compila. Errores de ejecución en navegador no revisados. |
-| 19 | Pruebas principales pasan | Hecho | 62 pasan, 11 omitidas (paridad sin `PARITY_DATABASE_URL`). |
+| 19 | Pruebas principales pasan | Hecho | 65 pasan, 16 omitidas (paridad sin `PARITY_DATABASE_URL`); con la base real, paridad 16/16. |
 | 20 | No se han roto funcionalidades existentes | Parcial | Pruebas existentes pasan. No hay prueba de regresión visual. |
+| 21 | Se puede descargar el reporte gerencial con los filtros activos | Hecho | `GET /api/v1/reportes.xlsx` y `/reportes`; diez hojas compuestas de los servicios existentes. Cifras conciliadas con el KPI en `api.test.ts` y `api.parity.test.ts` (ETIQUETAS: 732 eventos, 5635.0527, 41 materiales). |
 
 ## Resumen
 
-- Hechos: 4 (2, 7, 13, 19).
+- Hechos: 5 (2, 7, 13, 19, 21).
 - Parciales: 9.
 - Pendientes: 7 (5, 6, 10, 14, 16) más 17 y 18 que requieren revisión en navegador.
 

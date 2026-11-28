@@ -1,3 +1,4 @@
+import ExcelJS, { type CellValue } from "exceljs";
 import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -562,6 +563,105 @@ suite("API contra Postgres de prueba", () => {
       url: "/api/v1/registros?desde=2026-09-01&hasta=2026-09-30&sort=descripcion",
     });
     expect(ordenInvalido.statusCode).toBe(422);
+  });
+
+  it("GET /reportes.xlsx arma el libro con los filtros aplicados", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.xlsx?desde=2026-09-01&hasta=2026-09-30",
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("spreadsheetml");
+    expect(res.headers["content-disposition"]).toContain(
+      "reporte-merma-2026-09-01-2026-09-30.xlsx",
+    );
+
+    const libro = new ExcelJS.Workbook();
+    // exceljs declara su propio `Buffer` como ArrayBuffer; en ejecución acepta el Buffer de Node.
+    await libro.xlsx.load(res.rawPayload as unknown as ArrayBuffer);
+    expect(libro.worksheets.map((hoja) => hoja.name)).toEqual([
+      "Resumen",
+      "Periodo",
+      "Materiales",
+      "Criticos",
+      "Motivos",
+      "Familias",
+      "Programas",
+      "Gestionabilidad",
+      "Acciones",
+      "Proyeccion",
+    ]);
+
+    function resumen(nombre: string): Map<string, CellValue> {
+      const hoja = libro.getWorksheet(nombre);
+      if (!hoja) throw new Error(`Falta la hoja ${nombre}`);
+      const valores = new Map<string, CellValue>();
+      hoja.eachRow((fila) => {
+        valores.set(String(fila.getCell(1).value), fila.getCell(2).value);
+      });
+      return valores;
+    }
+
+    const indicadores = resumen("Resumen");
+    expect(indicadores.get("Periodo")).toBe("2026-09-01 a 2026-09-30");
+    expect(indicadores.get("Costo total")).toBe(200);
+    expect(indicadores.get("Eventos")).toBe(4);
+    expect(indicadores.get("Pallets equivalentes")).toBeCloseTo(0.25, 6);
+    expect(indicadores.get("Materiales con merma")).toBe(2);
+
+    const periodo = libro.getWorksheet("Periodo");
+    expect(periodo?.getRow(2).getCell(1).value).toBe("2026-09");
+    expect(periodo?.getRow(2).getCell(2).value).toBe(4);
+    expect(periodo?.getRow(2).getCell(3).value).toBe(200);
+    expect(periodo?.getRow(3).getCell(1).value).toBe("TOTAL");
+
+    const materiales = libro.getWorksheet("Materiales");
+    expect(materiales?.rowCount).toBe(4);
+    expect(materiales?.getRow(2).getCell(1).value).toBe(90000002);
+    expect(materiales?.getRow(4).getCell(2).value).toBe("TOTAL");
+    expect(materiales?.getRow(4).getCell(8).value).toBe(200);
+
+    const criticos = libro.getWorksheet("Criticos");
+    expect(criticos?.rowCount).toBe(2);
+    expect(criticos?.getRow(2).getCell(2).value).toBe(90000001);
+
+    const familias = libro.getWorksheet("Familias");
+    expect(familias?.getRow(2).getCell(1).value).toBe("BOLSAS");
+    expect(familias?.getRow(2).getCell(5).value).toBeCloseTo(0.15, 6);
+    expect(familias?.getRow(4).getCell(5).value).toBeCloseTo(0.25, 6);
+
+    const motivos = libro.getWorksheet("Motivos");
+    expect(motivos?.rowCount).toBe(4);
+    expect(motivos?.getRow(2).getCell(1).value).toBe("ROTURA DE EMBALAJES");
+
+    const gestion = libro.getWorksheet("Gestionabilidad");
+    expect(gestion?.getRow(2).getCell(1).value).toBe("Controlable");
+
+    const filtrado = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.xlsx?desde=2026-09-01&hasta=2026-09-30&familia=CLAMSHELL",
+    });
+    expect(filtrado.statusCode).toBe(200);
+
+    const acotado = new ExcelJS.Workbook();
+    await acotado.xlsx.load(filtrado.rawPayload as unknown as ArrayBuffer);
+    const resumenAcotado = new Map<string, CellValue>();
+    acotado
+      .getWorksheet("Resumen")
+      ?.eachRow((fila) =>
+        resumenAcotado.set(String(fila.getCell(1).value), fila.getCell(2).value),
+      );
+    expect(resumenAcotado.get("Familia")).toBe("CLAMSHELL");
+    expect(resumenAcotado.get("Costo total")).toBe(50);
+    expect(resumenAcotado.get("Eventos")).toBe(2);
+    expect(acotado.getWorksheet("Materiales")?.rowCount).toBe(3);
+
+    const invalido = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.xlsx?desde=2026-12-32&hasta=2026-09-30",
+    });
+    expect(invalido.statusCode).toBe(422);
   });
 
   it("publica OpenAPI 3.1 y Swagger UI", async () => {
