@@ -8,9 +8,11 @@ import { leerSesion } from "./lib/sesion";
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const RegistrosPage = lazy(() => import("./pages/RegistrosPage"));
 const NuevoRegistroPage = lazy(() => import("./pages/NuevoRegistroPage"));
+const RegistroDetallePage = lazy(() => import("./pages/RegistroDetallePage"));
 const EditarRegistroPage = lazy(() => import("./pages/EditarRegistroPage"));
 const HistorialProductoPage = lazy(() => import("./pages/HistorialProductoPage"));
 const AnalisisPage = lazy(() => import("./pages/AnalisisPage"));
+const ProyeccionesPage = lazy(() => import("./pages/ProyeccionesPage"));
 const CargasPage = lazy(() => import("./pages/CargasPage"));
 const CatalogosPage = lazy(() => import("./pages/CatalogosPage"));
 const MaterialesPage = lazy(() => import("./pages/MaterialesPage"));
@@ -39,9 +41,11 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: "registros", element: <RegistrosPage /> },
       { path: "registros/nuevo", element: <NuevoRegistroPage /> },
+      { path: "registros/:id", element: <RegistroDetallePage /> },
       { path: "registros/:id/editar", element: <EditarRegistroPage /> },
       { path: "productos/:codigo", element: <HistorialProductoPage /> },
       { path: "analisis", element: <AnalisisPage /> },
+      { path: "proyecciones", element: <ProyeccionesPage /> },
       { path: "programas", element: <ProgramasPage /> },
       { path: "reportes", element: <ReportesPage /> },
       { path: "cargas", element: <CargasPage /> },

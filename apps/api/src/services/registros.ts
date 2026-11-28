@@ -18,6 +18,9 @@ export type FilaRegistro = {
   motivo: string;
   gestion: string;
   area_responsable: string;
+  valor_unitario: string;
+  unidades_por_pallet: number;
+  pallets_equiv: string;
   costo_total: string;
   es_duplicado: boolean;
   origen_fila: number | null;
@@ -64,6 +67,9 @@ export const COLUMNAS_REGISTRO = `
          r.motivo_codigo as motivo,
          mo.gestionabilidad as gestion,
          mo.area_responsable,
+         r.valor_unitario::text as valor_unitario,
+         m.unidades_por_pallet,
+         coalesce(round(r.cantidad / nullif(m.unidades_por_pallet, 0), 6), 0)::text as pallets_equiv,
          r.costo_total::text as costo_total,
          r.es_duplicado,
          r.origen_fila

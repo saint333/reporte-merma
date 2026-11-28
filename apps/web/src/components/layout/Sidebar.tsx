@@ -35,6 +35,7 @@ const SECCIONES: { etiqueta: string; items: Item[] }[] = [
     etiqueta: "Estudios",
     items: [
       { to: "/analisis", label: "Análisis", icono: "analisis" },
+      { to: "/proyecciones", label: "Proyecciones", icono: "analisis" },
       { to: "/programas", label: "Programas", icono: "analisis" },
     ],
   },

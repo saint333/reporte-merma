@@ -244,12 +244,20 @@ function FormularioEdicion({ registro }: { registro: Registro }) {
               la API rechaza el cambio como duplicado.
             </li>
           </ul>
-          <Link
-            to={`/productos/${codigoHistorial}`}
-            className="text-cyan mt-4 inline-block text-xs font-semibold underline underline-offset-4"
-          >
-            Ver historial del producto
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <Link
+              to={`/registros/${registro.id}`}
+              className="text-cyan text-xs font-semibold underline underline-offset-4"
+            >
+              Ver detalle del evento
+            </Link>
+            <Link
+              to={`/productos/${codigoHistorial}`}
+              className="text-cyan text-xs font-semibold underline underline-offset-4"
+            >
+              Ver historial del producto
+            </Link>
+          </div>
         </Card>
       </div>
 

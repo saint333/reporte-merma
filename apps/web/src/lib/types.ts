@@ -160,6 +160,9 @@ export type Registro = {
   motivo: string;
   gestion: string;
   area_responsable: string;
+  valor_unitario: string;
+  unidades_por_pallet: number;
+  pallets_equiv: string;
   costo_total: string;
   es_duplicado: boolean;
   origen_fila: number | null;

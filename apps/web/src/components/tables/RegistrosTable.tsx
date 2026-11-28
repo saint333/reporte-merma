@@ -61,6 +61,16 @@ function Acciones({
     <div className="flex items-center gap-0.5">
       <Button
         type="button"
+        icon="pi pi-eye"
+        text
+        rounded
+        size="small"
+        severity="secondary"
+        aria-label={`Ver detalle del registro ${fila.id}`}
+        onClick={() => navigate(`/registros/${fila.id}`)}
+      />
+      <Button
+        type="button"
         icon="pi pi-pencil"
         text
         rounded
@@ -128,7 +138,14 @@ export function RegistrosTable({
                 onSort={onSort}
               />
             }
-            body={(fila: Registro) => dateLabel(fila.fecha)}
+            body={(fila: Registro) => (
+              <Link
+                to={`/registros/${fila.id}`}
+                className="text-cyan font-medium underline-offset-4 hover:underline"
+              >
+                {dateLabel(fila.fecha)}
+              </Link>
+            )}
             style={{ minWidth: "7rem" }}
           />
           <Column
@@ -265,6 +282,12 @@ export function RegistrosTable({
             </div>
             {acciones && (
               <div className="border-border mt-2 flex items-center gap-3 border-t pt-2 text-[11px]">
+                <Link
+                  to={`/registros/${fila.id}`}
+                  className="text-cyan font-semibold underline underline-offset-4"
+                >
+                  Ver
+                </Link>
                 <Link
                   to={`/registros/${fila.id}/editar`}
                   className="text-cyan font-semibold underline underline-offset-4"

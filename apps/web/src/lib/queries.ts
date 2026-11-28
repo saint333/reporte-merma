@@ -5,6 +5,7 @@ import { paramsFiltros } from "./filters";
 import type {
   AccionesRespuesta,
   Alerta,
+  CambioHistorial,
   CargaHistorial,
   Catalogos,
   HistorialProductoRespuesta,
@@ -169,13 +170,22 @@ export function paretoQuery(filtros: Filtros, limite = 15) {
   });
 }
 
-export function proyeccionQuery(filtros: Filtros) {
+export type ParametrosProyeccion = {
+  meta_reduccion?: number;
+  semanas_restantes?: number;
+  umbral_atipico?: number;
+};
+
+export function proyeccionQuery(
+  filtros: Filtros,
+  parametros: ParametrosProyeccion = {},
+) {
   return queryOptions({
-    queryKey: ["proyeccion", filtros],
+    queryKey: ["proyeccion", filtros, parametros],
     queryFn: ({ signal }) =>
       getJson<Envelope<Proyeccion>>(
         "/api/v1/proyeccion",
-        paramsFiltros(filtros),
+        { ...paramsFiltros(filtros), ...parametros },
         signal,
       ).then((respuesta) => respuesta.data),
     ...COMUN,
@@ -236,6 +246,20 @@ export function materialesQuery(filtros: Filtros) {
         paramsFiltros(filtros),
         signal,
       ),
+    ...COMUN,
+  });
+}
+
+export function historialRegistroQuery(id: number) {
+  return queryOptions({
+    queryKey: ["historial-registro", id],
+    queryFn: ({ signal }) =>
+      getJson<Envelope<CambioHistorial[]>>(
+        `/api/v1/registros/${id}/historial`,
+        {},
+        signal,
+      ).then((respuesta) => respuesta.data),
+    enabled: Number.isInteger(id) && id > 0,
     ...COMUN,
   });
 }

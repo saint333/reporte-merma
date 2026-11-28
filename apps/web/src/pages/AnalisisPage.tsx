@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 import { ChartCard } from "../components/charts/ChartCard";
 import { MonthlyBars } from "../components/charts/MonthlyBars";
@@ -9,6 +10,7 @@ import { ErrorState } from "../components/feedback/ErrorState";
 import { PageHeader } from "../components/layout/PageHeader";
 import { ParetoDrawer } from "../components/tables/ParetoDrawer";
 import { ParetoTable } from "../components/tables/ParetoTable";
+import { EscenariosProyeccion } from "../components/proyeccion/EscenariosProyeccion";
 import { Card } from "primereact/card";
 import { Skeleton } from "primereact/skeleton";
 import { Tag } from "primereact/tag";
@@ -20,7 +22,6 @@ import {
   serieMensualQuery,
   serieSemanalQuery,
 } from "../lib/queries";
-import { cx } from "../lib/cx";
 import type { FilaPareto } from "../lib/types";
 
 export default function AnalisisPage() {
@@ -41,13 +42,21 @@ export default function AnalisisPage() {
         titulo="Análisis y proyección"
         descripcion="Escenarios de cierre, tendencia semanal y concentración de la merma en el corte seleccionado"
         acciones={
-          parametros ? (
-            <Tag
-              value={`Meta de reducción ${percent(parametros.meta_reduccion, 0)}`}
-              severity="info"
-              className="tag-app"
-            />
-          ) : undefined
+          <>
+            {parametros && (
+              <Tag
+                value={`Meta de reducción ${percent(parametros.meta_reduccion, 0)}`}
+                severity="info"
+                className="tag-app"
+              />
+            )}
+            <Link
+              to="/proyecciones"
+              className="border-border text-ink hover:border-cyan/50 focus-visible:ring-cyan focus-visible:ring-offset-page inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              Ajustar supuestos
+            </Link>
+          </>
         }
       />
 
@@ -69,56 +78,9 @@ export default function AnalisisPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {proyeccion.data?.escenarios.map((escenario) => (
-                <div
-                  key={escenario.id}
-                  className={cx(
-                    "border-border rounded-md border p-4",
-                    escenario.id === "meta"
-                      ? "bg-green/5 border-green/30"
-                      : "bg-header/40",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-muted text-[10px] font-medium tracking-[0.1em] uppercase">
-                      {escenario.nombre}
-                    </p>
-                    {escenario.id === "meta" && (
-                      <Tag value="objetivo" severity="info" className="tag-app" />
-                    )}
-                  </div>
-                  <p
-                    className={cx(
-                      "mt-2 text-2xl font-semibold tabular-nums",
-                      escenario.id === "meta" ? "text-green" : "text-ink",
-                    )}
-                  >
-                    {money(escenario.cierre)}
-                  </p>
-                  <dl className="text-muted mt-3 space-y-1 text-[11px]">
-                    <div className="flex justify-between gap-2">
-                      <dt>Tasa semanal</dt>
-                      <dd className="text-ink tabular-nums">
-                        {money(escenario.tasa)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt>Próximas 6 semanas</dt>
-                      <dd className="text-ink tabular-nums">
-                        {money(escenario.proyeccion_6s)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt>Ahorro vs tendencial</dt>
-                      <dd className="text-ink tabular-nums">
-                        {money(escenario.ahorro)}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              ))}
-            </div>
+            <EscenariosProyeccion
+              escenarios={proyeccion.data?.escenarios ?? []}
+            />
 
             {parametros && (
               <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
