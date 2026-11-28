@@ -119,7 +119,7 @@ export const paramsDimension = {
   properties: {
     dimension: {
       type: "string",
-      enum: ["motivos", "familias", "programas", "gestion"],
+      enum: ["motivos", "familias", "programas", "gestion", "areas"],
     },
   },
 };

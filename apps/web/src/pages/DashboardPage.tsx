@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 
 import { FamiliaDonut } from "../components/charts/FamiliaDonut";
 import { ChartCard } from "../components/charts/ChartCard";
@@ -34,7 +35,17 @@ import type { FilaPareto } from "../lib/types";
 
 export default function DashboardPage() {
   const { filtros, limpiar } = useFiltros();
+  const navegar = useNavigate();
   const [sku, setSku] = useState<FilaPareto | null>(null);
+
+  function verDetalle(dimension: "programa" | "familia", clave: string) {
+    const params = new URLSearchParams({
+      desde: filtros.desde,
+      hasta: filtros.hasta,
+      [dimension]: clave,
+    });
+    void navegar(`/registros?${params.toString()}`);
+  }
 
   const kpis = useQuery(kpisQuery(filtros));
   const proyeccion = useQuery(proyeccionQuery(filtros));
@@ -47,6 +58,7 @@ export default function DashboardPage() {
   const familias = useQuery(corteQuery("familias", filtros));
   const programas = useQuery(corteQuery("programas", filtros));
   const gestion = useQuery(corteQuery("gestion", filtros));
+  const areas = useQuery(corteQuery("areas", filtros));
   const pareto = useQuery(paretoQuery(filtros));
   const alertas = useQuery(alertasQuery(filtros));
 
@@ -198,7 +210,7 @@ export default function DashboardPage() {
 
             <ChartCard
               titulo="Concentración por familia"
-              subtitulo="Participación del costo total del corte"
+              subtitulo="Participación del costo total del corte · clic para ver el detalle"
               altura="alta"
             >
               {familias.isPending ? (
@@ -213,15 +225,16 @@ export default function DashboardPage() {
                 <FamiliaDonut
                   filas={familias.data?.data ?? []}
                   total={familias.data?.total.costo ?? "0"}
+                  onSeleccionar={(clave) => verDetalle("familia", clave)}
                 />
               )}
             </ChartCard>
 
-            <ChartCard
-              titulo="Impacto por programa"
-              subtitulo="Costo y peso relativo de cada programa"
-              altura="alta"
-            >
+                          <ChartCard
+                titulo="Impacto por programa"
+                subtitulo="Costo y peso relativo de cada programa · clic para ver el detalle"
+                altura="alta"
+              >
               {programas.isPending ? (
                 <Skeleton className="h-full w-full" />
               ) : programas.error ? (
@@ -231,7 +244,32 @@ export default function DashboardPage() {
                   compact
                 />
               ) : (
-                <ProgramaBars filas={programas.data?.data ?? []} />
+                <ProgramaBars
+                  filas={programas.data?.data ?? []}
+                  onSeleccionar={(clave) => verDetalle("programa", clave)}
+                />
+              )}
+            </ChartCard>
+
+            <ChartCard
+              titulo="Impacto por área responsable"
+              subtitulo="Cada área con el costo que depende de su gestión"
+              altura="alta"
+            >
+              {areas.isPending ? (
+                <Skeleton className="h-full w-full" />
+              ) : areas.error ? (
+                <ErrorState
+                  error={areas.error}
+                  onRetry={() => void areas.refetch()}
+                  compact
+                />
+              ) : (
+                <ProgramaBars
+                  filas={areas.data?.data ?? []}
+                  etiqueta="área"
+                  anchoEtiquetas={150}
+                />
               )}
             </ChartCard>
           </div>

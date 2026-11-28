@@ -15,9 +15,11 @@ import { PieTooltip } from "./ChartTooltip";
 export function FamiliaDonut({
   filas,
   total,
+  onSeleccionar,
 }: {
   filas: FilaCorte[];
   total: string;
+  onSeleccionar?: (clave: string) => void;
 }) {
   const datos = filas.map((fila) => ({
     ...fila,
@@ -40,6 +42,13 @@ export function FamiliaDonut({
                 paddingAngle={2}
                 stroke="none"
                 isAnimationActive={false}
+                className={onSeleccionar ? "cursor-pointer" : undefined}
+                onClick={(dato) =>
+                  onSeleccionar?.(
+                    (dato as unknown as { payload?: { clave?: string } }).payload
+                      ?.clave ?? "",
+                  )
+                }
               >
                 {datos.map((fila, indice) => (
                   <Cell

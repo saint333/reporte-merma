@@ -423,4 +423,55 @@ suite("Paridad de la API con el reporte real", () => {
       "sin-datos",
     ]);
   });
+
+  it("un filtro global cambia KPI, corte y registros de forma consistente", async () => {
+    const query = "desde=2026-05-08&hasta=2026-11-11&familia=ETIQUETAS";
+
+    const kpis = await app.inject({ method: "GET", url: `/api/v1/kpis?${query}` });
+    const familia = await app.inject({
+      method: "GET",
+      url: `/api/v1/cortes/familias?${query}`,
+    });
+    const registros = await app.inject({
+      method: "GET",
+      url: `/api/v1/registros?${query}&per_page=1`,
+    });
+
+    expect(kpis.statusCode).toBe(200);
+    expect(familia.statusCode).toBe(200);
+    expect(registros.statusCode).toBe(200);
+
+    const filtrada = familia.json().data.find(
+      (fila: { clave: string }) => fila.clave === "ETIQUETAS",
+    );
+    expect(filtrada).toMatchObject({ eventos: 732, costo: "5635.0527" });
+    expect(kpis.json().data).toMatchObject({
+      eventos: 732,
+      merma_total: "5635.0527",
+    });
+    expect(registros.json().page.total).toBe(732);
+
+    const total = await app.inject({
+      method: "GET",
+      url: "/api/v1/kpis?desde=2026-05-08&hasta=2026-11-11",
+    });
+    expect(total.json().data.eventos).toBe(1618);
+    expect(total.json().data.eventos).toBeGreaterThan(kpis.json().data.eventos);
+  });
+
+  it("el corte por área responsable reparte el mismo costo del corte total", async () => {
+    const areas = await app.inject({
+      method: "GET",
+      url: "/api/v1/cortes/areas?desde=2026-05-08&hasta=2026-11-11",
+    });
+    expect(areas.statusCode).toBe(200);
+
+    const filas = areas.json().data as { clave: string; costo: string }[];
+    expect(filas.length).toBeGreaterThan(0);
+    expect(filas.some((fila) => fila.clave === "Packing / Estiba")).toBe(true);
+    expect(areas.json().total).toEqual({
+      eventos: 1618,
+      costo: "17999.6033",
+    });
+  });
 });

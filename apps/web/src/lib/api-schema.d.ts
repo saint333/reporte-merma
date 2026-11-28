@@ -275,7 +275,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    dimension: "motivos" | "familias" | "programas" | "gestion";
+                    dimension: "motivos" | "familias" | "programas" | "gestion" | "areas";
                 };
                 cookie?: never;
             };

@@ -141,7 +141,7 @@ export function serieSemanalQuery(filtros: Filtros) {
 }
 
 export function corteQuery(
-  dimension: "motivos" | "familias" | "programas" | "gestion",
+  dimension: "motivos" | "familias" | "programas" | "gestion" | "areas",
   filtros: Filtros,
 ) {
   return queryOptions({

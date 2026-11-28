@@ -3,7 +3,13 @@ import type { Pool } from "pg";
 
 import { where, type Filtros } from "../http/filtros.js";
 
-export const DIMENSIONES = ["motivos", "familias", "programas", "gestion"] as const;
+export const DIMENSIONES = [
+  "motivos",
+  "familias",
+  "programas",
+  "gestion",
+  "areas",
+] as const;
 export type Dimension = (typeof DIMENSIONES)[number];
 
 type Configuracion = {
@@ -35,6 +41,12 @@ const CONFIGURACIONES: Record<Dimension, Configuracion> = {
   gestion: {
     clave: "gestionabilidad",
     etiqueta: "gestionabilidad",
+    gestion: "null::text",
+    pallets: false,
+  },
+  areas: {
+    clave: "area_responsable",
+    etiqueta: "area_responsable",
     gestion: "null::text",
     pallets: false,
   },
@@ -70,7 +82,8 @@ export async function obtenerCorte(
              m.grupo_material,
              m.programa,
              mo.codigo as motivo,
-             mo.gestionabilidad
+             mo.gestionabilidad,
+             mo.area_responsable
       from merma.fact_merma r
       join merma.dim_material m on m.codigo = r.codigo_material
       join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo

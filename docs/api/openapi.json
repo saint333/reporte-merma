@@ -345,7 +345,8 @@
                 "motivos",
                 "familias",
                 "programas",
-                "gestion"
+                "gestion",
+                "areas"
               ]
             },
             "in": "path",

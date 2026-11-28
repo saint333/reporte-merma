@@ -24,11 +24,22 @@ import {
 
 const PALETA = [COLORES.purple, COLORES.cyan, COLORES.orange, COLORES.green, COLORES.amber];
 
-export function ProgramaBars({ filas }: { filas: FilaCorte[] }) {
+export function ProgramaBars({
+  filas,
+  etiqueta = "programa",
+  onSeleccionar,
+  anchoEtiquetas = 110,
+}: {
+  filas: FilaCorte[];
+  etiqueta?: string;
+  onSeleccionar?: (clave: string) => void;
+  anchoEtiquetas?: number;
+}) {
   const datos = filas.map((fila) => ({
     ...fila,
     costo: Number(fila.costo),
   }));
+  const interactivo = Boolean(onSeleccionar);
 
   return (
     <>
@@ -49,7 +60,7 @@ export function ProgramaBars({ filas }: { filas: FilaCorte[] }) {
           <YAxis
             type="category"
             dataKey="clave"
-            width={110}
+            width={anchoEtiquetas}
             tick={EJE_TICK_COMPACTO}
             tickLine={false}
             axisLine={false}
@@ -60,6 +71,13 @@ export function ProgramaBars({ filas }: { filas: FilaCorte[] }) {
             radius={[0, 3, 3, 0]}
             maxBarSize={22}
             isAnimationActive={false}
+            className={interactivo ? "cursor-pointer" : undefined}
+            onClick={(dato) =>
+              onSeleccionar?.(
+                (dato as unknown as { payload?: { clave?: string } }).payload
+                  ?.clave ?? "",
+              )
+            }
           >
             <LabelList
               dataKey="participacion"
@@ -75,9 +93,12 @@ export function ProgramaBars({ filas }: { filas: FilaCorte[] }) {
         </BarChart>
       </ResponsiveContainer>
       <ChartTable
-        titulo="Impacto de la merma por programa"
+        titulo={`Impacto de la merma por ${etiqueta}`}
         columnas={[
-          { clave: "clave", etiqueta: "Programa" },
+          {
+            clave: "clave",
+            etiqueta: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1),
+          },
           { clave: "costo", etiqueta: "Costo", formato: (v) => money(String(v)) },
           {
             clave: "participacion",
