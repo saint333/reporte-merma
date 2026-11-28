@@ -248,11 +248,12 @@ export async function crearRegistroManual(
 export async function descargarCsv(
   params: Parametros,
   nombre = "registros.csv",
+  ruta = "/api/v1/registros.csv",
 ): Promise<void> {
   let respuesta: Response;
 
   try {
-    respuesta = await fetch(construirUrl("/api/v1/registros.csv", params), {
+    respuesta = await fetch(construirUrl(ruta, params), {
       headers: cabeceraSesion(),
     });
   } catch {

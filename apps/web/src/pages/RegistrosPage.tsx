@@ -207,6 +207,31 @@ export default function RegistrosPage() {
     }
   }
 
+  async function exportarExcel() {
+    setExportando(true);
+    setErrorCsv(null);
+    try {
+      await descargarCsv(
+        {
+          ...paramsFiltros(filtros),
+          q: qUrl,
+          motivo: motivoUrl,
+          codigo: codigoUrl,
+        },
+        "registros.xlsx",
+        "/api/v1/registros.xlsx",
+      );
+    } catch (error) {
+      setErrorCsv(
+        error instanceof Error
+          ? error.message
+          : "No se pudo descargar el Excel.",
+      );
+    } finally {
+      setExportando(false);
+    }
+  }
+
   const total = registros.data?.page.total ?? 0;
   const paginas = registros.data?.page.pages ?? 0;
   const desde = total === 0 ? 0 : (page - 1) * perPage + 1;
@@ -244,6 +269,16 @@ export default function RegistrosPage() {
               loading={exportando}
               disabled={exportando || total === 0}
               onClick={() => void exportar()}
+            />
+            <Button
+              label="Descargar Excel"
+              icon="pi pi-file-excel"
+              size="small"
+              outlined
+              severity="secondary"
+              loading={exportando}
+              disabled={exportando || total === 0}
+              onClick={() => void exportarExcel()}
             />
           </>
         }

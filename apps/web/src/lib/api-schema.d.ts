@@ -683,6 +683,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registros.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta los registros filtrados a Excel (.xlsx) */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Fecha inicial (YYYY-MM-DD). */
+                    desde: string;
+                    /** @description Fecha final (YYYY-MM-DD). */
+                    hasta: string;
+                    /** @description Mes o meses separados por coma (YYYY-MM). */
+                    mes?: string;
+                    /** @description Programa o programas separados por coma. */
+                    programa?: string;
+                    /** @description Familia o familias separadas por coma. */
+                    familia?: string;
+                    /** @description Gestionabilidad o gestionabilidades separadas por coma. */
+                    gestion?: string;
+                    page?: number;
+                    per_page?: number;
+                    sort?: "fecha" | "costo_total" | "cantidad" | "semana_iso";
+                    order?: "asc" | "desc";
+                    /** @description Busca en descripción, código o motivo. */
+                    q?: string;
+                    /** @description Código exacto del motivo. */
+                    motivo?: string;
+                    /** @description Código exacto de material. */
+                    codigo?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/productos/{codigo}/historial": {
         parameters: {
             query?: never;

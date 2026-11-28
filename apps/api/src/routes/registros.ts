@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 
@@ -288,4 +289,39 @@ export function registrarRegistros(
         .send(aCsv(filas));
     },
   );
+
+  app.get(
+    "/api/v1/registros.xlsx",
+    {
+      attachValidation: true,
+      schema: {
+        tags: ["Registros"],
+        summary: "Exporta los registros filtrados a Excel (.xlsx)",
+        querystring: queryRegistros,
+        produces: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+      },
+    },
+    async (request, reply) => {
+      const query = parseRegistros(request.query);
+      const filas = await consultarRegistrosCsv(pool, query);
+
+      return reply
+        .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        .header("content-disposition", 'attachment; filename="registros.xlsx"')
+        .header("x-csv-truncado", filas.length >= LIMITE_CSV ? "true" : "false")
+        .send(await aXlsx(filas));
+    },
+  );
+}
+
+async function aXlsx(filas: FilaRegistro[]): Promise<Buffer> {
+  const libro = new ExcelJS.Workbook();
+  const hoja = libro.addWorksheet("Registros");
+  hoja.columns = COLUMNAS.map((columna) => ({
+    header: columna.titulo,
+    key: columna.clave,
+  }));
+  hoja.getRow(1).font = { bold: true };
+  hoja.addRows(filas);
+  return Buffer.from(await libro.xlsx.writeBuffer());
 }
