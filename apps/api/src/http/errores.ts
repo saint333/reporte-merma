@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { ZodError } from "zod";
 
 export class ErrorApi extends Error {
   constructor(
@@ -50,6 +51,19 @@ export function registrarErrores(app: FastifyInstance): void {
           codigo: error.codigo,
           mensaje: error.message,
           detalle: error.detalle,
+        },
+      });
+    }
+
+    if (error instanceof ZodError) {
+      return reply.code(422).send({
+        error: {
+          codigo: "VALIDACION_INVALIDA",
+          mensaje: "Datos inválidos",
+          detalle: error.issues.map((issue) => ({
+            campo: issue.path.join("."),
+            mensaje: issue.message,
+          })),
         },
       });
     }

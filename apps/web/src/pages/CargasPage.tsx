@@ -25,6 +25,27 @@ import type { CargaHistorial, ReporteCarga } from "../lib/types";
 
 type Modo = "append" | "replace";
 
+function csvDeErrores(filas: ReporteCarga["detalle_errores"]): string {
+  const escapar = (valor: string | number) => {
+    const texto = String(valor);
+    return /[",\r\n]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+  };
+  const lineas = ["fila,codigo,mensaje", ...filas.map((f) => [f.fila, f.codigo, f.mensaje].map(escapar).join(","))];
+  return `\uFEFF${lineas.join("\r\n")}\r\n`;
+}
+
+function descargarErrores(filas: ReporteCarga["detalle_errores"]) {
+  const blob = new Blob([csvDeErrores(filas)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = "errores_carga.csv";
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
 
 function Dato({
   etiqueta,
@@ -393,6 +414,14 @@ export default function CargasPage() {
                       </li>
                     ))}
                   </ul>
+                  <Button
+                    label="Descargar reporte de errores (CSV)"
+                    icon="pi pi-download"
+                    size="small"
+                    outlined
+                    className="mt-2"
+                    onClick={() => descargarErrores(reporte.detalle_errores)}
+                  />
                 </div>
               )}
 
