@@ -1172,6 +1172,77 @@
         }
       }
     },
+    "/api/v1/acciones-correctivas": {
+      "get": {
+        "summary": "Lista acciones correctivas con filtros y paginación",
+        "tags": [
+          "Acciones"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "summary": "Crea una acción correctiva",
+        "tags": [
+          "Acciones"
+        ],
+        "description": "Requiere sesión si la API tiene login configurado.",
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/acciones-correctivas/{id}": {
+      "patch": {
+        "summary": "Actualiza una acción correctiva",
+        "tags": [
+          "Acciones"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Elimina una acción correctiva",
+        "tags": [
+          "Acciones"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/cargas": {
       "post": {
         "summary": "Carga el Excel de mermas desde el navegador",

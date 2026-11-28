@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getJson } from "./api";
 import { paramsFiltros } from "./filters";
 import type {
+  AccionesRespuesta,
   Alerta,
   CargaHistorial,
   Catalogos,
@@ -268,5 +269,22 @@ export function registrosSkuQuery(
       ),
     enabled: codigo !== null,
     ...COMUN,
+  });
+}
+
+export function accionesCorrectivasQuery(
+  estado: string | undefined,
+  prioridad: string | undefined,
+  page: number,
+  perPage = 25,
+) {
+  return queryOptions({
+    queryKey: ["acciones-correctivas", estado, prioridad, page, perPage],
+    queryFn: ({ signal }) =>
+      getJson<AccionesRespuesta>(
+        "/api/v1/acciones-correctivas",
+        { estado, prioridad, page, per_page: perPage },
+        signal,
+      ),
   });
 }

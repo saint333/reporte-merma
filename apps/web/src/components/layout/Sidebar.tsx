@@ -33,6 +33,10 @@ const SECCIONES: { etiqueta: string; items: Item[] }[] = [
     etiqueta: "Estudios",
     items: [{ to: "/analisis", label: "Análisis", icono: "analisis" }],
   },
+  {
+    etiqueta: "Seguimiento",
+    items: [{ to: "/acciones-correctivas", label: "Acciones correctivas", icono: "acciones" }],
+  },
 ];
 
 export function Sidebar({

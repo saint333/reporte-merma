@@ -11,6 +11,7 @@ import type { Pool } from "pg";
 
 import { CacheApi } from "./http/cache.js";
 import { registrarErrores } from "./http/errores.js";
+import { registrarAcciones } from "./routes/acciones.js";
 import { registrarAlertas } from "./routes/alertas.js";
 import { registrarCargas } from "./routes/cargas.js";
 import { registrarCatalogos } from "./routes/catalogos.js";
@@ -148,6 +149,7 @@ export async function buildApp(opciones: {
   registrarRegistros(app, pool, { sesion });
   registrarHistorial(app, pool);
   registrarAlertas(app, pool);
+  registrarAcciones(app, pool, { sesion });
   registrarCargas(app, pool, { sesion, maxBytes: uploadMaxBytes });
 
   return app;

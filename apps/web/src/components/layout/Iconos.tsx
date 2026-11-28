@@ -5,6 +5,7 @@ export type IconoNombre =
   | "registros"
   | "analisis"
   | "cargas"
+  | "acciones"
   | "menu"
   | "cerrar"
   | "descargar"
@@ -30,6 +31,12 @@ const TRAZOS: Record<IconoNombre, ReactNode> = {
     <>
       <path d="M4 4v16h16" />
       <path d="M7.5 14.5l3.5-4 3 2.8 4.2-5.4" />
+    </>
+  ),
+  acciones: (
+    <>
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+      <path d="M9 3h6v4H9zM9 13l2 2 4-4" />
     </>
   ),
   cargas: (

@@ -1,6 +1,8 @@
 import { borrarSesion, guardarSesion, tokenSesion, type Sesion } from "./sesion";
 import type {
+  AccionCorrectiva,
   EdicionRegistroEntrada,
+  EntradaAccion,
   RegistroEditado,
   RegistroManualCreado,
   RegistroManualEntrada,
@@ -274,4 +276,27 @@ export async function descargarCsv(
   enlace.click();
   enlace.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function guardarAccion(
+  id: number | null,
+  entrada: EntradaAccion,
+  signal?: AbortSignal,
+): Promise<AccionCorrectiva> {
+  const { data } = await enviarJson<{ data: AccionCorrectiva }>(
+    id === null ? "/api/v1/acciones-correctivas" : `/api/v1/acciones-correctivas/${id}`,
+    id === null ? "POST" : "PATCH",
+    entrada,
+    signal,
+  );
+  return data;
+}
+
+export async function eliminarAccion(id: number, signal?: AbortSignal): Promise<void> {
+  await enviarJson<{ eliminado: number }>(
+    `/api/v1/acciones-correctivas/${id}`,
+    "DELETE",
+    undefined,
+    signal,
+  );
 }

@@ -12,6 +12,7 @@ const EditarRegistroPage = lazy(() => import("./pages/EditarRegistroPage"));
 const HistorialProductoPage = lazy(() => import("./pages/HistorialProductoPage"));
 const AnalisisPage = lazy(() => import("./pages/AnalisisPage"));
 const CargasPage = lazy(() => import("./pages/CargasPage"));
+const AccionesCorrectivasPage = lazy(() => import("./pages/AccionesCorrectivasPage").then((m) => ({ default: m.AccionesCorrectivasPage })));
 
 function RutaProtegida({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
       { path: "productos/:codigo", element: <HistorialProductoPage /> },
       { path: "analisis", element: <AnalisisPage /> },
       { path: "cargas", element: <CargasPage /> },
+      { path: "acciones-correctivas", element: <AccionesCorrectivasPage /> },
       {
         path: "*",
         element: (

@@ -311,3 +311,56 @@ export type HistorialProductoRespuesta = {
   meta: ApiMeta & { material: CatalogoMaterial };
   page: Pagina;
 };
+
+export const PRIORIDADES_ACCION = ["Alta", "Media", "Baja"] as const;
+export const ESTADOS_ACCION = [
+  "Pendiente",
+  "En proceso",
+  "En revisión",
+  "Completada",
+  "Cancelada",
+] as const;
+
+export type PrioridadAccion = (typeof PRIORIDADES_ACCION)[number];
+
+export type EstadoAccion = (typeof ESTADOS_ACCION)[number];
+
+export type AccionCorrectiva = {
+  id: number;
+  titulo: string;
+  motivo_codigo: string | null;
+  codigo_material: number | null;
+  familia: string | null;
+  area_responsable: string;
+  responsable: string | null;
+  prioridad: PrioridadAccion;
+  estado: EstadoAccion;
+  descripcion: string | null;
+  fecha_creacion: string;
+  fecha_objetivo: string | null;
+  resultado: string | null;
+  ahorro_estimado: string | null;
+  ahorro_comprobado: string | null;
+  actualizado_en: string;
+};
+
+export type EntradaAccion = {
+  titulo: string;
+  motivo_codigo: string | null;
+  codigo_material: number | null;
+  familia: string | null;
+  area_responsable: string;
+  responsable: string | null;
+  prioridad: PrioridadAccion;
+  estado: EstadoAccion;
+  descripcion: string | null;
+  fecha_objetivo: string | null;
+  resultado: string | null;
+  ahorro_estimado: number | null;
+  ahorro_comprobado: number | null;
+};
+
+export type AccionesRespuesta = {
+  data: AccionCorrectiva[];
+  meta: ApiMeta & { total: number; page: number; per_page: number };
+};
