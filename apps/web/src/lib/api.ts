@@ -111,7 +111,7 @@ export async function getJson<T>(
 
 async function enviarJson<T>(
   path: string,
-  metodo: "POST" | "PATCH" | "DELETE",
+  metodo: "POST" | "PUT" | "PATCH" | "DELETE",
   cuerpo: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
@@ -297,6 +297,41 @@ export async function eliminarAccion(id: number, signal?: AbortSignal): Promise<
     `/api/v1/acciones-correctivas/${id}`,
     "DELETE",
     undefined,
+    signal,
+  );
+}
+
+export async function guardarMotivo(
+  codigo: string,
+  entrada: import("./types").EntradaMotivo,
+  signal?: AbortSignal,
+): Promise<import("./types").MotivoAdmin> {
+  return enviarJson(
+    `/api/v1/admin/catalogos/motivos/${encodeURIComponent(codigo)}`,
+    "PUT",
+    entrada,
+    signal,
+  );
+}
+
+export async function guardarMaterial(
+  codigo: number,
+  entrada: import("./types").EntradaMaterial,
+  signal?: AbortSignal,
+): Promise<import("./types").MaterialAdmin> {
+  return enviarJson(`/api/v1/admin/catalogos/materiales/${codigo}`, "PUT", entrada, signal);
+}
+
+export async function cambiarActivoCatalogo(
+  tabla: "motivos" | "materiales",
+  codigo: string,
+  activo: boolean,
+  signal?: AbortSignal,
+): Promise<{ codigo: string; activo: boolean }> {
+  return enviarJson(
+    `/api/v1/admin/catalogos/${tabla}/${encodeURIComponent(codigo)}/activo`,
+    "PATCH",
+    { activo },
     signal,
   );
 }

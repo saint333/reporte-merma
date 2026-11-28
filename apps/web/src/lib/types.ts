@@ -364,3 +364,48 @@ export type AccionesRespuesta = {
   data: AccionCorrectiva[];
   meta: ApiMeta & { total: number; page: number; per_page: number };
 };
+
+export type MotivoAdmin = {
+  codigo: string;
+  categoria: string;
+  area_responsable: string;
+  gestionabilidad: (typeof GESTIONABILIDADES)[number];
+  accion_correctiva: string | null;
+  activo: boolean;
+};
+
+export type MaterialAdmin = {
+  codigo: number;
+  descripcion: string;
+  um: string;
+  cod_subgrupo: string | null;
+  grupo_material: string;
+  programa: string;
+  unidades_por_pallet: number;
+  activo: boolean;
+  valor_unitario: string;
+};
+
+export type EntradaMotivo = {
+  categoria: string;
+  area_responsable: string;
+  gestionabilidad: (typeof GESTIONABILIDADES)[number];
+  accion_correctiva: string | null;
+};
+
+export type EntradaMaterial = {
+  descripcion: string;
+  um: string;
+  valor_unitario: number;
+  cod_subgrupo: string | null;
+  grupo_material: string;
+  programa: string;
+  unidades_por_pallet: number;
+};
+
+export const GESTIONABILIDADES = [
+  "Controlable",
+  "Estándar Técnico",
+  "Por Auditar",
+  "Recuperable Proveedor",
+] as const;

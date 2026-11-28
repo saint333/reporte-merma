@@ -15,6 +15,7 @@ import { registrarAcciones } from "./routes/acciones.js";
 import { registrarAlertas } from "./routes/alertas.js";
 import { registrarCargas } from "./routes/cargas.js";
 import { registrarCatalogos } from "./routes/catalogos.js";
+import { registrarCatalogosAdmin } from "./routes/catalogos-admin.js";
 import { registrarCortes } from "./routes/cortes.js";
 import { registrarHistorial } from "./routes/historial.js";
 import { registrarKpis } from "./routes/kpis.js";
@@ -150,6 +151,7 @@ export async function buildApp(opciones: {
   registrarHistorial(app, pool);
   registrarAlertas(app, pool);
   registrarAcciones(app, pool, { sesion });
+  registrarCatalogosAdmin(app, pool, { sesion });
   registrarCargas(app, pool, { sesion, maxBytes: uploadMaxBytes });
 
   return app;

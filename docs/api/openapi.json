@@ -1243,6 +1243,115 @@
         }
       }
     },
+    "/api/v1/admin/catalogos/motivos": {
+      "get": {
+        "summary": "Lista todos los motivos, incluidos inactivos",
+        "tags": [
+          "Catálogo"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalogos/materiales": {
+      "get": {
+        "summary": "Lista materiales, incluidos inactivos, con búsqueda por descripción o código",
+        "tags": [
+          "Catálogo"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalogos/motivos/{codigo}": {
+      "put": {
+        "summary": "Edita categoría, área, gestionabilidad y acción de un motivo",
+        "tags": [
+          "Catálogo"
+        ],
+        "description": "Requiere sesión si la API tiene login configurado.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "in": "path",
+            "name": "codigo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalogos/materiales/{codigo}": {
+      "put": {
+        "summary": "Edita los datos maestros de un material",
+        "tags": [
+          "Catálogo"
+        ],
+        "description": "Requiere sesión si la API tiene login configurado.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,18}$"
+            },
+            "in": "path",
+            "name": "codigo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalogos/{tabla}/{codigo}/activo": {
+      "patch": {
+        "summary": "Activa o desactiva un motivo o material",
+        "tags": [
+          "Catálogo"
+        ],
+        "description": "Requiere sesión si la API tiene login configurado.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "tabla",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "codigo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/cargas": {
       "post": {
         "summary": "Carga el Excel de mermas desde el navegador",
