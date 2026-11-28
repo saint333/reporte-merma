@@ -1365,7 +1365,8 @@
               "type": "string",
               "enum": [
                 "append",
-                "replace"
+                "replace",
+                "dry-run"
               ],
               "default": "append"
             },

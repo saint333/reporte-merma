@@ -1106,7 +1106,7 @@ export interface paths {
         post: {
             parameters: {
                 query?: {
-                    modo?: "append" | "replace";
+                    modo?: "append" | "replace" | "dry-run";
                     confirmar?: "true" | "false";
                 };
                 header?: never;

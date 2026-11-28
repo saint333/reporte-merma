@@ -186,7 +186,7 @@ export async function eliminarRegistro(
 
 export async function subirCarga(
   archivo: File,
-  modo: "append" | "replace",
+  modo: "append" | "replace" | "dry-run",
   signal?: AbortSignal,
 ): Promise<ReporteCarga> {
   const form = new FormData();

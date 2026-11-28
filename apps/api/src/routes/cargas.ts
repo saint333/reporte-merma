@@ -8,8 +8,9 @@ import { ErrorApi, esErrorDeBase } from "../http/errores.js";
 import { isoLima } from "../http/fechas.js";
 import { envelope } from "../http/respuesta.js";
 import { extraerBearer } from "./sesion.js";
+import { verificarToken } from "../http/sesion.js";
 
-const MODOS = new Set<Modo>(["append", "replace"]);
+const MODOS = new Set<Modo>(["append", "replace", "dry-run"]);
 
 const EXTENSION = /\.xlsx$/i;
 
@@ -102,7 +103,7 @@ export function registrarCargas(
           properties: {
             modo: {
               type: "string",
-              enum: ["append", "replace"],
+              enum: ["append", "replace", "dry-run"],
               default: "append",
             },
             confirmar: { type: "string", enum: ["true", "false"] },
@@ -126,7 +127,7 @@ export function registrarCargas(
       if (!MODOS.has(modo)) {
         throw new ErrorApi(
           "MODO_INVALIDO",
-          "El modo debe ser append o replace.",
+          "El modo debe ser append, replace o dry-run.",
           null,
           422,
         );
@@ -156,11 +157,16 @@ export function registrarCargas(
         throw new ErrorApi("ARCHIVO_VACIO", "El archivo está vacío.", null, 400);
       }
 
+      const usuario = opciones.sesion
+        ? (verificarToken(extraerBearer(request.headers.authorization), opciones.sesion.secreto)?.usuario ?? "desconocido")
+        : "desarrollo";
+
       let reporte: Reporte;
       try {
         reporte = await ejecutar({ bytes, nombre }, modo, {
           pool,
           guardarReporte: false,
+          usuario,
         });
       } catch (error) {
         if (esErrorDeBase(error)) throw error;
@@ -173,6 +179,10 @@ export function registrarCargas(
           null,
           422,
         );
+      }
+
+      if (modo === "dry-run") {
+        return reply.code(200).send(envelope(reporte));
       }
 
       // Los KPIs y series cacheados quedan obsoletos en cuanto entran datos nuevos.

@@ -25,6 +25,7 @@ import type { CargaHistorial, ReporteCarga } from "../lib/types";
 
 type Modo = "append" | "replace";
 
+
 function Dato({
   etiqueta,
   valor,
@@ -70,11 +71,32 @@ export default function CargasPage() {
     null,
   );
   const [reporte, setReporte] = useState<ReporteCarga | null>(null);
+  const [analisis, setAnalisis] = useState<ReporteCarga | null>(null);
+  const [analizando, setAnalizando] = useState(false);
   const formulario = useRef<HTMLFormElement>(null);
   const archivoRef = useRef<FileUpload>(null);
   const cargaPrevia = archivo
     ? (cargas.data ?? []).find((carga) => carga.archivo === archivo.name)
     : undefined;
+
+  async function analizar() {
+    if (!archivo) {
+      setError({ mensaje: "Selecciona el archivo .xlsx del reporte de mermas." });
+      return;
+    }
+
+    setAnalizando(true);
+    setError(null);
+    setAnalisis(null);
+
+    try {
+      setAnalisis(await subirCarga(archivo, "dry-run"));
+    } catch (fallo) {
+      setError(mensajeDeError(fallo));
+    } finally {
+      setAnalizando(false);
+    }
+  }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -237,6 +259,18 @@ export default function CargasPage() {
                 />
               )}
 
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  label={analizando ? "Analizando…" : "Analizar sin importar"}
+                  icon="pi pi-search"
+                  outlined
+                  loading={analizando}
+                  disabled={enviando || analizando || !archivo}
+                  onClick={() => void analizar()}
+                />
+              </div>
+
               <Button
                 type="submit"
                 label={enviando ? "Procesando archivo…" : "Cargar datos"}
@@ -255,6 +289,40 @@ export default function CargasPage() {
         </Card>
 
         <div className="space-y-4">
+          {analisis && (
+            <Card
+              title="Análisis del archivo"
+              subTitle="Vista previa: no se escribió nada en la base."
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <Dato
+                  etiqueta="Leídas"
+                  valor={integer(analisis.leidas)}
+                  detalle="filas de REGISTRO_MERMAS"
+                />
+                <Dato
+                  etiqueta="Válidas"
+                  valor={integer(analisis.por_estado?.ok ?? 0)}
+                  detalle="listas para importar"
+                />
+                <Dato
+                  etiqueta="Observadas"
+                  valor={integer(analisis.filas_observadas)}
+                  detalle="se importan con aviso"
+                />
+                <Dato
+                  etiqueta="Errores"
+                  valor={integer(analisis.errores)}
+                  detalle="filas que se descartan"
+                />
+              </div>
+              <p className="text-muted mt-3 text-[11px]">
+                Costo del archivo: {money(analisis.costo_total)}. Posibles duplicados:{" "}
+                {integer(analisis.posibles_duplicados?.length ?? 0)}.
+              </p>
+            </Card>
+          )}
+
           {reporte ? (
             <Card
               title={

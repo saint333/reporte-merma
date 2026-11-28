@@ -527,6 +527,7 @@ export async function ejecutar(
     pool: Pool;
     reportDir?: string;
     guardarReporte?: boolean;
+    usuario?: string | null;
   },
 ): Promise<Reporte> {
   const inicio = Date.now();
@@ -534,6 +535,7 @@ export async function ejecutar(
     pool,
     reportDir = DIR_REPORTES,
     guardarReporte = true,
+    usuario = null,
   } = opciones;
   const destinoReporte = guardarReporte ? reportDir : null;
 
@@ -657,8 +659,8 @@ export async function ejecutar(
     const { rows } = await client.query<{ id: number }>(
       `insert into merma.carga
          (archivo, hash_archivo, filas_leidas, filas_insertadas, filas_duplicadas,
-          filas_observadas, desde, hasta, estado, detalle)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, 'en_proceso', '{}'::jsonb)
+          filas_observadas, desde, hasta, estado, detalle, usuario)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, 'en_proceso', '{}'::jsonb, $9)
        returning id::int as id`,
       [
         reporte.archivo,
@@ -669,6 +671,7 @@ export async function ejecutar(
         reporte.filas_observadas,
         reporte.desde,
         reporte.hasta,
+        usuario,
       ],
     );
 
