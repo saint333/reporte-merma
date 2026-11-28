@@ -122,6 +122,12 @@ export default function AnalisisPage() {
 
             {parametros && (
               <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
+                Escenarios: tendencial usa el promedio global; base usa el promedio sin semanas atípicas; meta aplica la reducción objetivo solo a la merma controlable.
+              </p>
+            )}
+
+            {parametros && (
+              <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
                 Acumulado {money(parametros.acumulado)} en{" "}
                 {parametros.semanas_observadas} semanas · promedio ajustado{" "}
                 {money(parametros.promedio_ajustado)} ·{" "}
