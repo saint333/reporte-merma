@@ -114,9 +114,48 @@ function normalizarEncabezado(texto: string): string {
     .trim();
 }
 
+type RespaldoEncabezado = { fila: number; columnas: Record<string, number> };
+
+// Libros del formato anterior sin fila de encabezado: se usan las posiciones
+// fijas que tenía el ETL original.
+const RESPALDO_LEGADO: Record<string, RespaldoEncabezado> = {
+  REGISTRO_MERMAS: {
+    fila: 4,
+    columnas: { fecha: 4, codigo: 5, cantidad: 10, motivo: 12 },
+  },
+  MAESTRO_MATERIALES: {
+    fila: 4,
+    columnas: {
+      codigo: 1,
+      descripcion: 2,
+      um: 3,
+      valorUnitario: 4,
+      codSubgrupo: 5,
+      grupoMaterial: 6,
+      programa: 7,
+      unidadesPorPallet: 8,
+    },
+  },
+  CATALOGO_MOTIVOS: {
+    fila: 4,
+    columnas: {
+      motivo: 1,
+      categoria: 2,
+      areaResponsable: 3,
+      gestionabilidad: 4,
+      accionCorrectiva: 5,
+    },
+  },
+};
+
+function respaldoLegado(ws: ExcelJS.Worksheet): RespaldoEncabezado | undefined {
+  return RESPALDO_LEGADO[ws.name.trim().toUpperCase()];
+}
+
 function detectarEncabezado(
   ws: ExcelJS.Worksheet,
   campos: Campo[],
+  respaldo?: RespaldoEncabezado,
 ): { fila: number; columnas: Record<string, number> } {
   const limite = Math.min(ws.rowCount, 15);
   let mejor: { fila: number; columnas: Record<string, number>; faltan: number } | null =
@@ -143,6 +182,8 @@ function detectarEncabezado(
     if (faltan === 0) return { fila: r, columnas };
     if (!mejor || faltan < mejor.faltan) mejor = { fila: r, columnas, faltan };
   }
+
+  if (respaldo) return respaldo;
 
   const requeridas = campos
     .filter((campo) => campo.obligatorio !== false)
@@ -232,7 +273,11 @@ function celda(fila: ExcelJS.Row, columna: number): string {
 }
 
 function leerCatalogo(ws: ExcelJS.Worksheet): Motivo[] {
-  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_CATALOGO);
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(
+    ws,
+    CAMPOS_CATALOGO,
+    respaldoLegado(ws),
+  );
   if (!columnas.motivo || !columnas.categoria || !columnas.areaResponsable || !columnas.gestionabilidad) {
     throw new Error(`Faltan columnas obligatorias en la hoja ${ws.name}`);
   }
@@ -269,7 +314,11 @@ function leerMaestro(
   ws: ExcelJS.Worksheet,
   existentes: Map<number, Material>,
 ): Map<number, Material> {
-  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_MAESTRO);
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(
+    ws,
+    CAMPOS_MAESTRO,
+    respaldoLegado(ws),
+  );
   if (
     !columnas.codigo ||
     !columnas.descripcion ||
@@ -369,7 +418,11 @@ function leerRegistro(
   catalogo: Set<string>,
   alias: Map<string, string>,
 ) {
-  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_REGISTRO);
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(
+    ws,
+    CAMPOS_REGISTRO,
+    respaldoLegado(ws),
+  );
   if (!columnas.fecha || !columnas.codigo || !columnas.cantidad || !columnas.motivo) {
     throw new Error(`Faltan columnas obligatorias en la hoja ${ws.name}`);
   }
@@ -734,7 +787,7 @@ export async function ejecutar(
   }
   // Se valida el encabezado antes de tocar la base para reportar el error de
   // formato de inmediato.
-  detectarEncabezado(hojas.registro, CAMPOS_REGISTRO);
+  detectarEncabezado(hojas.registro, CAMPOS_REGISTRO, respaldoLegado(hojas.registro));
 
   const { rows: motivoRows } = await pool.query<{
     codigo: string;
