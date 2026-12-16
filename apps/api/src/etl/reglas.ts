@@ -19,6 +19,8 @@ export type Material = {
   grupoMaterial: string;
   programa: string;
   unidadesPorPallet: number;
+  valorUnitarioFaltante?: boolean;
+  unidadesPorPalletFaltante?: boolean;
 };
 
 export type Motivo = {
@@ -72,7 +74,12 @@ export function validarFila(entrada: {
   codigo: number;
   cantidad: Decimal;
   motivoOriginal: string;
-  material: Pick<Material, "unidadesPorPallet"> | undefined;
+  material:
+    | Pick<
+        Material,
+        "unidadesPorPallet" | "valorUnitarioFaltante" | "unidadesPorPalletFaltante"
+      >
+    | undefined;
   catalogo: Set<string>;
   alias: Map<string, string>;
   esDuplicado: boolean;
@@ -144,10 +151,18 @@ export function validarFila(entrada: {
     });
   }
 
-  if (material.unidadesPorPallet === 1) {
+  if (material.unidadesPorPallet === 1 && !material.unidadesPorPalletFaltante) {
     observaciones.push({
       codigo: "PALLET_SINGULAR",
       mensaje: "El material tiene 1 unidad por pallet; el indicador de pallets es referencial",
+    });
+  }
+
+  if (material.valorUnitarioFaltante) {
+    observaciones.push({
+      codigo: "VALOR_UNITARIO_FALTANTE",
+      mensaje:
+        "El material no tiene valor unitario en el maestro; el costo de la fila se registra en 0",
     });
   }
 

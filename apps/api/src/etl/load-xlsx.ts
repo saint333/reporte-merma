@@ -18,11 +18,140 @@ import {
   type Motivo,
 } from "./reglas.js";
 
-const HOJAS = [
-  "REGISTRO_MERMAS",
-  "MAESTRO_MATERIALES",
-  "CATALOGO_MOTIVOS",
-] as const;
+type HojaRol = "registro" | "maestro" | "catalogo";
+
+type HojasReconocidas = Record<HojaRol, ExcelJS.Worksheet | null>;
+
+function claveHoja(nombre: string): string {
+  return nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ")
+    .trim();
+}
+
+// El libro del cliente y el formato anterior usan nombres distintos (incluso
+// con errores de tipeo en las hojas), así que las hojas se reconocen por rol.
+function resolverHojas(wb: ExcelJS.Workbook): HojasReconocidas {
+  const hojas = wb.worksheets.map((ws) => ({ ws, clave: claveHoja(ws.name) }));
+  const buscar = (predicado: (clave: string) => boolean) =>
+    hojas.find((hoja) => predicado(hoja.clave))?.ws ?? null;
+
+  return {
+    registro: buscar(
+      (clave) =>
+        (clave.includes("REGISTRO") || clave.includes("REJISTRO")) &&
+        (clave.includes("MERMA") || clave.includes("DIARIO")),
+    ),
+    maestro: buscar(
+      (clave) =>
+        clave === "DATOS" ||
+        (clave.includes("MAESTRO") && clave.includes("MATERIAL")),
+    ),
+    catalogo: buscar(
+      (clave) =>
+        (clave.includes("CATALOGO") || clave.includes("CATALAGO")) &&
+        clave.includes("MOTIVO"),
+    ),
+  };
+}
+
+type Campo = { clave: string; alias: string[]; obligatorio?: boolean };
+
+const CAMPOS_REGISTRO: Campo[] = [
+  { clave: "fecha", alias: ["FECHA"] },
+  {
+    clave: "codigo",
+    alias: ["ID FRUSYS", "CODIGO FRUSYS", "COD FRUSYS", "CODIGO", "CODIGO MATERIAL"],
+  },
+  { clave: "cantidad", alias: ["CANTIDAD", "CANT"] },
+  { clave: "motivo", alias: ["MOTIVO", "MOTIVO MERMA", "MOTIVO DE MERMA"] },
+];
+
+const CAMPOS_MAESTRO: Campo[] = [
+  {
+    clave: "codigo",
+    alias: ["CODIGO FRUSYS", "ID FRUSYS", "COD FRUSYS", "CODIGO", "CODIGO MATERIAL"],
+  },
+  { clave: "descripcion", alias: ["DESCRIPCION"] },
+  { clave: "um", alias: ["U M", "UM", "UND", "UNIDAD", "UNIDAD DE MEDIDA"] },
+  { clave: "valorUnitario", alias: ["VALOR UNITARIO", "VALOR UNIT", "COSTO UNITARIO"] },
+  { clave: "grupoMaterial", alias: ["GRUPO MATERIAL", "GRUPO", "FAMILIA"] },
+  { clave: "programa", alias: ["PROGRAMA"] },
+  { clave: "codSubgrupo", alias: ["COD SUBGRUPO", "SUBGRUPO"], obligatorio: false },
+  {
+    clave: "unidadesPorPallet",
+    alias: [
+      "UNID X PALLET",
+      "UNIDADES X PALLET",
+      "UNIDADES POR PALLET",
+      "UNID POR PALLET",
+      "UNID PALLET",
+    ],
+    obligatorio: false,
+  },
+];
+
+const CAMPOS_CATALOGO: Campo[] = [
+  { clave: "motivo", alias: ["MOTIVO"] },
+  { clave: "categoria", alias: ["CATEGORIA DE PERDIDA", "CATEGORIA"] },
+  { clave: "areaResponsable", alias: ["AREA RESPONSABLE", "AREA"] },
+  { clave: "gestionabilidad", alias: ["GESTIONABILIDAD"] },
+  {
+    clave: "accionCorrectiva",
+    alias: ["ACCION CORRECTIVA RECOMENDADA", "ACCION CORRECTIVA"],
+    obligatorio: false,
+  },
+];
+
+function normalizarEncabezado(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ")
+    .trim();
+}
+
+function detectarEncabezado(
+  ws: ExcelJS.Worksheet,
+  campos: Campo[],
+): { fila: number; columnas: Record<string, number> } {
+  const limite = Math.min(ws.rowCount, 15);
+  let mejor: { fila: number; columnas: Record<string, number>; faltan: number } | null =
+    null;
+
+  for (let r = 1; r <= limite; r++) {
+    const fila = ws.getRow(r);
+    const columnas: Record<string, number> = {};
+
+    for (let c = 1; c <= ws.columnCount; c++) {
+      const texto = normalizarEncabezado(celda(fila, c));
+      if (!texto) continue;
+
+      for (const campo of campos) {
+        if (campo.clave in columnas) continue;
+        if (campo.alias.includes(texto)) columnas[campo.clave] = c;
+      }
+    }
+
+    const faltan = campos.filter(
+      (campo) => campo.obligatorio !== false && !(campo.clave in columnas),
+    ).length;
+
+    if (faltan === 0) return { fila: r, columnas };
+    if (!mejor || faltan < mejor.faltan) mejor = { fila: r, columnas, faltan };
+  }
+
+  const requeridas = campos
+    .filter((campo) => campo.obligatorio !== false)
+    .map((campo) => campo.clave)
+    .join(", ");
+  throw new Error(
+    `No se encontró el encabezado en la hoja ${ws.name} (columnas requeridas: ${requeridas})`,
+  );
+}
 
 const DIR_REPORTES = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -102,74 +231,118 @@ function celda(fila: ExcelJS.Row, columna: number): string {
   return textoDe(fila.getCell(columna).value).replace(/\s+/g, " ").trim();
 }
 
-function leerCatalogo(wb: ExcelJS.Workbook): Motivo[] {
-  const ws = wb.getWorksheet("CATALOGO_MOTIVOS");
-  if (!ws) throw new Error("Falta la hoja CATALOGO_MOTIVOS");
+function leerCatalogo(ws: ExcelJS.Worksheet): Motivo[] {
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_CATALOGO);
+  if (!columnas.motivo || !columnas.categoria || !columnas.areaResponsable || !columnas.gestionabilidad) {
+    throw new Error(`Faltan columnas obligatorias en la hoja ${ws.name}`);
+  }
 
   const motivos: Motivo[] = [];
-  for (let r = 5; r <= Math.min(ws.rowCount, 100); r++) {
+  for (let r = filaEncabezado + 1; r <= ws.rowCount; r++) {
     const fila = ws.getRow(r);
-    const codigo = normalizar(celda(fila, 1));
+    const codigo = normalizar(celda(fila, columnas.motivo));
     if (!codigo) continue;
 
-    const gestionabilidad = celda(fila, 4);
+    const gestionabilidad = celda(fila, columnas.gestionabilidad);
     if (!GESTIONES.has(gestionabilidad)) {
       throw new Error(
-        `Gestión inválida en CATALOGO_MOTIVOS!D${r}: "${gestionabilidad}"`,
+        `Gestión inválida en ${ws.name} fila ${r}: "${gestionabilidad}"`,
       );
     }
 
     motivos.push({
       codigo,
-      categoria: celda(fila, 2),
-      areaResponsable: celda(fila, 3),
+      categoria: celda(fila, columnas.categoria),
+      areaResponsable: celda(fila, columnas.areaResponsable),
       gestionabilidad,
-      accionCorrectiva: celda(fila, 5) || null,
+      accionCorrectiva: columnas.accionCorrectiva
+        ? celda(fila, columnas.accionCorrectiva) || null
+        : null,
     });
   }
 
-  if (motivos.length === 0) throw new Error("CATALOGO_MOTIVOS no tiene filas");
+  if (motivos.length === 0) throw new Error(`${ws.name} no tiene filas`);
   return motivos;
 }
 
-function leerMaestro(wb: ExcelJS.Workbook): Map<number, Material> {
-  const ws = wb.getWorksheet("MAESTRO_MATERIALES");
-  if (!ws) throw new Error("Falta la hoja MAESTRO_MATERIALES");
+function leerMaestro(
+  ws: ExcelJS.Worksheet,
+  existentes: Map<number, Material>,
+): Map<number, Material> {
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_MAESTRO);
+  if (
+    !columnas.codigo ||
+    !columnas.descripcion ||
+    !columnas.um ||
+    !columnas.valorUnitario ||
+    !columnas.grupoMaterial ||
+    !columnas.programa
+  ) {
+    throw new Error(`Faltan columnas obligatorias en la hoja ${ws.name}`);
+  }
 
   const materiales = new Map<number, Material>();
-  for (let r = 5; r <= Math.min(ws.rowCount, 500); r++) {
+  for (let r = filaEncabezado + 1; r <= ws.rowCount; r++) {
     const fila = ws.getRow(r);
-    const codigoCrudo = fila.getCell(1).value;
-    if (typeof codigoCrudo !== "number" && typeof codigoCrudo !== "string") continue;
+    const codigoTexto = celda(fila, columnas.codigo);
+    if (!codigoTexto) continue;
 
-    const codigo = Number(codigoCrudo);
+    const codigo = Number(codigoTexto);
     if (!Number.isInteger(codigo)) continue;
 
-    const valorUnitario = celda(fila, 4);
-    const unidadesPorPallet = Number(fila.getCell(8).value);
-    const descripcion = celda(fila, 2);
-    const um = celda(fila, 3);
-    const grupoMaterial = normalizar(celda(fila, 6));
-    const programa = normalizar(celda(fila, 7));
+    const valorUnitario = celda(fila, columnas.valorUnitario);
+    const descripcion = celda(fila, columnas.descripcion);
+    const um = celda(fila, columnas.um);
+    const grupoMaterial = normalizar(celda(fila, columnas.grupoMaterial));
+    const programa = normalizar(celda(fila, columnas.programa));
+    const existente = existentes.get(codigo);
 
     let valor: Decimal;
-    try {
-      valor = new Decimal(valorUnitario);
-    } catch {
-      throw new Error(`Valor unitario inválido en MAESTRO_MATERIALES!D${r}`);
+    let valorUnitarioFaltante = false;
+    if (!valorUnitario) {
+      // El libro final trae materiales nuevos sin precio. Se conserva el precio
+      // ya cargado o se usa 0 y la fila queda observada.
+      if (existente) {
+        valor = new Decimal(existente.valorUnitario);
+      } else {
+        valor = new Decimal(0);
+        valorUnitarioFaltante = true;
+      }
+    } else {
+      try {
+        valor = new Decimal(valorUnitario);
+      } catch {
+        throw new Error(`Valor unitario inválido en ${ws.name} fila ${r}`);
+      }
+
+      if (!valor.isFinite() || valor.isNegative()) {
+        throw new Error(`Valor unitario inválido en ${ws.name} fila ${r}`);
+      }
     }
 
-    if (!valor.isFinite() || valor.isNegative()) {
-      throw new Error(`Valor unitario inválido en MAESTRO_MATERIALES!D${r}`);
+    let unidadesPorPallet: number;
+    let unidadesPorPalletFaltante = false;
+    if (columnas.unidadesPorPallet) {
+      unidadesPorPallet = Number(celda(fila, columnas.unidadesPorPallet));
+      if (!Number.isInteger(unidadesPorPallet) || unidadesPorPallet <= 0) {
+        throw new Error(`Unidades por pallet inválidas en ${ws.name} fila ${r}`);
+      }
+    } else {
+      // El formato nuevo no trae la columna: se conserva el valor ya cargado
+      // y, si el material es nuevo, se usa 1 como referencia mínima.
+      unidadesPorPallet = existente?.unidadesPorPallet ?? 1;
+      unidadesPorPalletFaltante = !existente;
     }
-    if (!Number.isInteger(unidadesPorPallet) || unidadesPorPallet <= 0) {
-      throw new Error(`Unidades por pallet inválidas en MAESTRO_MATERIALES!H${r}`);
-    }
+
+    const codSubgrupo = columnas.codSubgrupo
+      ? celda(fila, columnas.codSubgrupo) || null
+      : (existente?.codSubgrupo ?? null);
+
     if (!descripcion || !um || !grupoMaterial || !programa) {
-      throw new Error(`Datos incompletos en MAESTRO_MATERIALES fila ${r}`);
+      throw new Error(`Datos incompletos en ${ws.name} fila ${r}`);
     }
     if (materiales.has(codigo)) {
-      throw new Error(`Código duplicado en MAESTRO_MATERIALES: ${codigo}`);
+      throw new Error(`Código duplicado en ${ws.name}: ${codigo}`);
     }
 
     materiales.set(codigo, {
@@ -177,25 +350,29 @@ function leerMaestro(wb: ExcelJS.Workbook): Map<number, Material> {
       descripcion,
       um,
       valorUnitario: valor.toFixed(10),
-      codSubgrupo: celda(fila, 5) || null,
+      codSubgrupo,
       grupoMaterial,
       programa,
       unidadesPorPallet,
+      valorUnitarioFaltante,
+      unidadesPorPalletFaltante,
     });
   }
 
-  if (materiales.size === 0) throw new Error("MAESTRO_MATERIALES no tiene filas");
+  if (materiales.size === 0) throw new Error(`${ws.name} no tiene filas`);
   return materiales;
 }
 
 function leerRegistro(
-  wb: ExcelJS.Workbook,
+  ws: ExcelJS.Worksheet,
   materiales: Map<number, Material>,
   catalogo: Set<string>,
   alias: Map<string, string>,
 ) {
-  const ws = wb.getWorksheet("REGISTRO_MERMAS");
-  if (!ws) throw new Error("Falta la hoja REGISTRO_MERMAS");
+  const { fila: filaEncabezado, columnas } = detectarEncabezado(ws, CAMPOS_REGISTRO);
+  if (!columnas.fecha || !columnas.codigo || !columnas.cantidad || !columnas.motivo) {
+    throw new Error(`Faltan columnas obligatorias en la hoja ${ws.name}`);
+  }
 
   const eventos: Evento[] = [];
   const errores: Detalle[] = [];
@@ -225,10 +402,11 @@ function leerRegistro(
     grupo.set(motivo, actual);
   };
 
-  for (let r = 5; r <= ws.rowCount; r++) {
+  for (let r = filaEncabezado + 1; r <= ws.rowCount; r++) {
     const fila = ws.getRow(r);
-    const fechaCruda = fila.getCell(4).value;
+    const fechaCruda = fila.getCell(columnas.fecha).value;
     if (fechaCruda === null || fechaCruda === undefined) continue;
+    if (typeof fechaCruda === "string" && fechaCruda.trim() === "") continue;
 
     leidas += 1;
     const fecha = fechaISO(fechaCruda);
@@ -242,10 +420,11 @@ function leerRegistro(
       continue;
     }
 
-    const codigo = Number(fila.getCell(5).value);
+    const codigoTexto = celda(fila, columnas.codigo);
+    const codigo = Number(codigoTexto);
     let cantidad: Decimal | null = null;
     try {
-      cantidad = new Decimal(celda(fila, 10) || "0");
+      cantidad = new Decimal(celda(fila, columnas.cantidad) || "0");
     } catch {
       cantidad = null;
     }
@@ -254,13 +433,13 @@ function leerRegistro(
       errores.push({
         fila: r,
         codigo: "CANTIDAD_INVALIDA",
-        mensaje: `La cantidad "${celda(fila, 10)}" no es numérica`,
+        mensaje: `La cantidad "${celda(fila, columnas.cantidad)}" no es numérica`,
       });
       porEstado.error += 1;
       continue;
     }
 
-    const motivoOriginal = celda(fila, 12);
+    const motivoOriginal = celda(fila, columnas.motivo);
     const material = materiales.get(codigo);
     // El hash identifica el evento, no la forma de escribirlo: se calcula con
     // el motivo resuelto del catálogo para que coincida con el alta manual y
@@ -547,18 +726,81 @@ export async function ejecutar(
   // @types/node 22 declara Buffer genérico y ExcelJS espera el Buffer clásico.
   await wb.xlsx.load(bytes as unknown as Parameters<typeof wb.xlsx.load>[0]);
 
-  const faltantes = HOJAS.filter((hoja) => !wb.getWorksheet(hoja));
-  if (faltantes.length > 0) {
-    throw new Error(`Faltan hojas en el archivo: ${faltantes.join(", ")}`);
+  const hojas = resolverHojas(wb);
+  if (!hojas.registro) {
+    throw new Error(
+      "Faltan hojas en el archivo: registro diario (REGISTRO_MERMAS o REJISTRO DIARIO)",
+    );
   }
+  // Se valida el encabezado antes de tocar la base para reportar el error de
+  // formato de inmediato.
+  detectarEncabezado(hojas.registro, CAMPOS_REGISTRO);
 
-  const motivos = leerCatalogo(wb);
-  const materiales = leerMaestro(wb);
+  const { rows: motivoRows } = await pool.query<{
+    codigo: string;
+    categoria: string;
+    area_responsable: string;
+    gestionabilidad: string;
+    accion_correctiva: string | null;
+  }>(
+    `select codigo, categoria, area_responsable, gestionabilidad, accion_correctiva
+       from merma.dim_motivo`,
+  );
+  const motivosDb: Motivo[] = motivoRows.map((fila) => ({
+    codigo: fila.codigo,
+    categoria: fila.categoria,
+    areaResponsable: fila.area_responsable,
+    gestionabilidad: fila.gestionabilidad,
+    accionCorrectiva: fila.accion_correctiva,
+  }));
+  const motivosLibro = hojas.catalogo ? leerCatalogo(hojas.catalogo) : null;
+  const motivos = motivosLibro ?? motivosDb;
+
+  const { rows: materialRows } = await pool.query<{
+    codigo: string;
+    descripcion: string;
+    um: string;
+    valor_unitario: string;
+    cod_subgrupo: string | null;
+    grupo_material: string;
+    programa: string;
+    unidades_por_pallet: number;
+  }>(
+    `select codigo::text as codigo, descripcion, um, valor_unitario::text as valor_unitario,
+            cod_subgrupo, grupo_material, programa, unidades_por_pallet
+       from merma.dim_material`,
+  );
+  const materialesDb = new Map<number, Material>(
+    materialRows.map((fila) => [
+      Number(fila.codigo),
+      {
+        codigo: Number(fila.codigo),
+        descripcion: fila.descripcion,
+        um: fila.um,
+        valorUnitario: fila.valor_unitario,
+        codSubgrupo: fila.cod_subgrupo,
+        grupoMaterial: fila.grupo_material,
+        programa: fila.programa,
+        unidadesPorPallet: fila.unidades_por_pallet,
+      },
+    ]),
+  );
+  const materialesLibro = hojas.maestro
+    ? leerMaestro(hojas.maestro, materialesDb)
+    : new Map<number, Material>();
+  const materiales = new Map([...materialesDb, ...materialesLibro]);
+
+  const hojasReconocidas = [
+    hojas.registro.name,
+    hojas.maestro?.name,
+    hojas.catalogo?.name,
+  ].filter((hoja): hoja is string => Boolean(hoja));
+
   const client = await pool.connect();
   let enTransaccion = false;
 
   try {
-    const { rows: aliasRows } = await client.query<{
+    const { rows: aliasRows } = await pool.query<{
       alias: string;
       motivo_codigo: string;
     }>("select alias, motivo_codigo from merma.dim_motivo_alias");
@@ -567,12 +809,12 @@ export async function ejecutar(
     );
     const catalogo = new Set(motivos.map((motivo) => motivo.codigo));
 
-    const lectura = leerRegistro(wb, materiales, catalogo, alias);
+    const lectura = leerRegistro(hojas.registro, materiales, catalogo, alias);
     const reporte: Reporte = {
       archivo: nombre,
       hash: archivoHash,
       modo,
-      hojas: [...HOJAS],
+      hojas: hojasReconocidas,
       leidas: lectura.leidas,
       insertadas: 0,
       omitidas_por_existir: 0,
@@ -642,8 +884,8 @@ export async function ejecutar(
     await client.query("begin");
     enTransaccion = true;
 
-    await upsertCatalogo(client, motivos);
-    await upsertMaestro(client, materiales);
+    if (motivosLibro) await upsertCatalogo(client, motivosLibro);
+    if (materialesLibro.size > 0) await upsertMaestro(client, materialesLibro);
 
     if (modo === "replace" && previas.length > 0) {
       const ids = previas.map((fila) => fila.id);

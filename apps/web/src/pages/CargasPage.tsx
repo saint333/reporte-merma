@@ -196,7 +196,7 @@ export default function CargasPage() {
                 <p className="text-muted mt-1 text-[11px]">
                   {archivo
                     ? `${archivo.name} · ${(archivo.size / 1024).toFixed(0)} KB`
-                    : "Hasta 20 MB. Debe incluir REGISTRO_MERMAS, MAESTRO_MATERIALES y CATALOGO_MOTIVOS."}
+                    : "Hasta 20 MB. Acepta REGISTRO_MERMAS o REJISTRO DIARIO; el maestro y el catálogo son opcionales si ya están cargados."}
                 </p>
               </div>
 
@@ -319,7 +319,7 @@ export default function CargasPage() {
                 <Dato
                   etiqueta="Leídas"
                   valor={integer(analisis.leidas)}
-                  detalle="filas de REGISTRO_MERMAS"
+                  detalle="filas del registro diario"
                 />
                 <Dato
                   etiqueta="Válidas"
@@ -444,8 +444,9 @@ export default function CargasPage() {
             <Card title="Qué hace la carga">
               <ul className="text-muted space-y-2 text-[11px] leading-relaxed">
                 <li>
-                  Valida las tres hojas, el catálogo de motivos y el maestro de
-                  materiales antes de escribir.
+                  Valida la hoja de registro diario y, si vienen, el catálogo de
+                  motivos y el maestro de materiales; si no vienen, usa los ya
+                  cargados.
                 </li>
                 <li>
                   Registra el archivo, su hash y los contadores en{" "}
@@ -457,8 +458,8 @@ export default function CargasPage() {
                   dashboard muestre los datos nuevos de inmediato.
                 </li>
                 <li>
-                  Rechaza el archivo completo si alguna hoja falta o un valor
-                  unitario es inválido.
+                  Rechaza el archivo completo si falta la hoja de registro diario
+                  o un valor unitario es inválido.
                 </li>
               </ul>
             </Card>

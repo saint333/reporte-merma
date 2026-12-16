@@ -158,9 +158,9 @@ describe("archivo inválido", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it("falla si faltan hojas", async () => {
+  it("falla si falta la hoja de registro", async () => {
     const wb = new ExcelJS.Workbook();
-    wb.addWorksheet("REGISTRO_MERMAS").addRow(["solo una hoja"]);
+    wb.addWorksheet("OTRA_HOJA").addRow(["solo una hoja"]);
     const ruta = path.join(dir, "incompleto.xlsx");
     await wb.xlsx.writeFile(ruta);
 
@@ -170,5 +170,185 @@ describe("archivo inválido", () => {
         reportDir: dir,
       }),
     ).rejects.toThrow(/Faltan hojas/);
+  });
+
+  it("acepta el libro nuevo con REJISTRO DIARIO, DATOS y CATALAGO DE MOTIVOS", async () => {
+    const wb = new ExcelJS.Workbook();
+
+    const catalogo = wb.addWorksheet("CATALAGO DE MOTIVOS");
+    catalogo.addRow(["CATÁLOGO DE MOTIVOS"]);
+    catalogo.addRow([]);
+    catalogo.addRow([]);
+    catalogo.addRow([
+      "MOTIVO",
+      "CATEGORÍA DE PÉRDIDA",
+      "ÁREA RESPONSABLE",
+      "GESTIONABILIDAD",
+      "ACCIÓN CORRECTIVA RECOMENDADA",
+    ]);
+    catalogo.addRow([
+      "ROTURA DE EMBALAJES",
+      "Operativa",
+      "Packing",
+      "Controlable",
+      "Acción",
+    ]);
+
+    const datos = wb.addWorksheet("DATOS");
+    datos.addRow([
+      "CODIGO FRUSYS",
+      "DESCRIPCION",
+      "U.M",
+      "VALOR UNITARIO",
+      "GRUPO MATERIAL",
+      "PROGRAMA",
+    ]);
+    datos.addRow([13060001, "BOLSA", "UNI", 0.5, "BOLSAS", "GENÉRICO"]);
+
+    const registro = wb.addWorksheet("REJISTRO DIARIO");
+    registro.addRow(["REGISTRO DIARIO DE MERMAS"]);
+    registro.addRow([]);
+    registro.addRow([
+      "AÑO",
+      "MES",
+      "SEMANA ISO",
+      "FECHA",
+      "ID FRUSYS",
+      "DESCRIPCION",
+      "UND",
+      "GRUPO MATERIAL",
+      "PROGRAMA",
+      "CANTIDAD",
+      "MOTIVO",
+      "GESTIONABILIDAD",
+      "AREA RESPONSABLE",
+      "VALOR UNITARIO",
+      "COSTO TOTAL",
+    ]);
+    registro.addRow([
+      2026,
+      "2026-09",
+      36,
+      new Date("2026-09-01T00:00:00Z"),
+      13060001,
+      "BOLSA",
+      "UNI",
+      "BOLSAS",
+      "GENÉRICO",
+      10,
+      "ROTURA DE EMBALAJES",
+      "Controlable",
+      "Packing",
+      0.5,
+      5,
+    ]);
+    registro.addRow([null, null, null, null, null, null, null, null, null, { formula: "SUBTOTAL(109,J4:J4)", result: 10 }]);
+    wb.addWorksheet("RESUMEN A SEMANA").addRow(["SEMANA ISO", 36]);
+
+    const ruta = path.join(dir, "nuevo.xlsx");
+    await wb.xlsx.writeFile(ruta);
+
+    const cliente = { query: async () => ({ rows: [] }), release: () => undefined };
+    const pool = {
+      query: async (sql: string) => {
+        if (sql.includes("dim_motivo_alias")) return { rows: [] };
+        if (sql.includes("dim_motivo")) return { rows: [] };
+        if (sql.includes("dim_material")) return { rows: [] };
+        return { rows: [] };
+      },
+      connect: async () => cliente,
+    } as unknown as Pool;
+
+    const reporte = await ejecutar({ ruta }, "dry-run", {
+      pool,
+      reportDir: dir,
+      guardarReporte: false,
+    });
+
+    expect(reporte.leidas).toBe(1);
+    expect(reporte.errores).toBe(0);
+    expect(reporte.hojas).toEqual([
+      "REJISTRO DIARIO",
+      "DATOS",
+      "CATALAGO DE MOTIVOS",
+    ]);
+    expect(reporte.costo_total).toBe("5.0000");
+  });
+
+  it("usa el maestro y el catálogo de la base si esas hojas no vienen", async () => {
+    const wb = new ExcelJS.Workbook();
+    const registro = wb.addWorksheet("REJISTRO DIARIO");
+    registro.addRow(["REJISTRO DIARIO"]);
+    registro.addRow([]);
+    registro.addRow([
+      "AÑO",
+      "MES",
+      "SEMANA ISO",
+      "FECHA",
+      "ID FRUSYS",
+      "CANTIDAD",
+      "MOTIVO",
+    ]);
+    registro.addRow([
+      2026,
+      "2026-09",
+      36,
+      new Date("2026-09-02T00:00:00Z"),
+      13060001,
+      4,
+      "ROTURA DE EMBALAJES",
+    ]);
+
+    const ruta = path.join(dir, "sin-catalogos.xlsx");
+    await wb.xlsx.writeFile(ruta);
+
+    const cliente = { query: async () => ({ rows: [] }), release: () => undefined };
+    const pool = {
+      query: async (sql: string) => {
+        if (sql.includes("dim_motivo_alias")) return { rows: [] };
+        if (sql.includes("dim_motivo")) {
+          return {
+            rows: [
+              {
+                codigo: "ROTURA DE EMBALAJES",
+                categoria: "Operativa",
+                area_responsable: "Packing",
+                gestionabilidad: "Controlable",
+                accion_correctiva: null,
+              },
+            ],
+          };
+        }
+        if (sql.includes("dim_material")) {
+          return {
+            rows: [
+              {
+                codigo: "13060001",
+                descripcion: "BOLSA",
+                um: "UNI",
+                valor_unitario: "0.5",
+                cod_subgrupo: null,
+                grupo_material: "BOLSAS",
+                programa: "GENÉRICO",
+                unidades_por_pallet: 84000,
+              },
+            ],
+          };
+        }
+        return { rows: [] };
+      },
+      connect: async () => cliente,
+    } as unknown as Pool;
+
+    const reporte = await ejecutar({ ruta }, "dry-run", {
+      pool,
+      reportDir: dir,
+      guardarReporte: false,
+    });
+
+    expect(reporte.leidas).toBe(1);
+    expect(reporte.errores).toBe(0);
+    expect(reporte.hojas).toEqual(["REJISTRO DIARIO"]);
+    expect(reporte.costo_total).toBe("2.0000");
   });
 });
