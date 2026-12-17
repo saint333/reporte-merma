@@ -749,6 +749,34 @@ suite("API contra Postgres de prueba", () => {
     expect(invalido.statusCode).toBe(422);
   });
 
+  it("GET /reportes.pdf arma el reporte gerencial con los filtros aplicados", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.pdf?desde=2026-09-01&hasta=2026-09-30",
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("application/pdf");
+    expect(res.headers["content-disposition"]).toContain(
+      "reporte-gerencial-mermas-2026-09-01-2026-09-30.pdf",
+    );
+    expect(res.rawPayload.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    expect(res.rawPayload.length).toBeGreaterThan(5_000);
+
+    const filtrado = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.pdf?desde=2026-09-01&hasta=2026-09-30&familia=CLAMSHELL",
+    });
+    expect(filtrado.statusCode).toBe(200);
+    expect(filtrado.rawPayload.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+
+    const invalido = await app.inject({
+      method: "GET",
+      url: "/api/v1/reportes.pdf?desde=2026-12-32&hasta=2026-09-30",
+    });
+    expect(invalido.statusCode).toBe(422);
+  });
+
   it("publica OpenAPI 3.1 y Swagger UI", async () => {
     const spec = await app.inject({ method: "GET", url: "/openapi.json" });
     expect(spec.statusCode).toBe(200);

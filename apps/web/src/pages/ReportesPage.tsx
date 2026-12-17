@@ -51,21 +51,30 @@ const HOJAS = [
 
 export default function ReportesPage() {
   const { filtros, hayFiltros } = useFiltros();
-  const [descargando, setDescargando] = useState(false);
+  const [descargando, setDescargando] = useState<"excel" | "pdf" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  async function descargar() {
-    setDescargando(true);
+  async function descargar(formato: "excel" | "pdf") {
+    setDescargando(formato);
     setError(null);
     setAviso(null);
     try {
-      await descargarArchivo(
-        paramsFiltros(filtros),
-        `reporte-merma-${filtros.desde}-${filtros.hasta}.xlsx`,
-        "/api/v1/reportes.xlsx",
-      );
-      setAviso("El libro se generó con los filtros aplicados.");
+      if (formato === "excel") {
+        await descargarArchivo(
+          paramsFiltros(filtros),
+          `reporte-merma-${filtros.desde}-${filtros.hasta}.xlsx`,
+          "/api/v1/reportes.xlsx",
+        );
+        setAviso("El libro Excel se generó con los filtros aplicados.");
+      } else {
+        await descargarArchivo(
+          paramsFiltros(filtros),
+          `reporte-gerencial-mermas-${filtros.desde}-${filtros.hasta}.pdf`,
+          "/api/v1/reportes.pdf",
+        );
+        setAviso("El reporte PDF se generó con los filtros aplicados.");
+      }
     } catch (fallo) {
       setError(
         fallo instanceof Error
@@ -73,7 +82,7 @@ export default function ReportesPage() {
           : "No se pudo generar el reporte.",
       );
     } finally {
-      setDescargando(false);
+      setDescargando(null);
     }
   }
 
@@ -89,16 +98,27 @@ export default function ReportesPage() {
       <PageHeader
         eyebrow="Reportes"
         titulo="Reporte gerencial"
-        descripcion="Descarga un libro Excel con el detalle agregado del rango: periodo, materiales, cortes, acciones y proyección, bajo los filtros activos."
+        descripcion="Descarga el reporte gerencial del rango: en Excel con el detalle completo o en PDF con indicadores, gráficos, proyección y recomendaciones, bajo los filtros activos."
         acciones={
-          <Button
-            label={descargando ? "Generando…" : "Descargar Excel"}
-            icon="pi pi-file-excel"
-            size="small"
-            loading={descargando}
-            disabled={descargando}
-            onClick={() => void descargar()}
-          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              label={descargando === "excel" ? "Generando…" : "Descargar Excel"}
+              icon="pi pi-file-excel"
+              size="small"
+              loading={descargando === "excel"}
+              disabled={descargando !== null}
+              onClick={() => void descargar("excel")}
+            />
+            <Button
+              label={descargando === "pdf" ? "Generando…" : "Descargar PDF"}
+              icon="pi pi-file-pdf"
+              size="small"
+              severity="danger"
+              loading={descargando === "pdf"}
+              disabled={descargando !== null}
+              onClick={() => void descargar("pdf")}
+            />
+          </div>
         }
       />
 
@@ -164,6 +184,20 @@ export default function ReportesPage() {
           </p>
         </Card>
       </div>
+
+      <Card
+        title="Contenido del PDF"
+        subTitle="Informe listo para presentar a gerencia, con gráficos y recomendaciones"
+      >
+        <ul className="grid gap-2 text-[11px] leading-relaxed text-muted sm:grid-cols-2">
+          <li>Resumen ejecutivo con indicadores y principales hallazgos.</li>
+          <li>Evolución mensual del costo con gráfico de barras.</li>
+          <li>Pareto de materiales críticos y detalle de la clase A.</li>
+          <li>Motivos, familias, programas y gestionabilidad.</li>
+          <li>Proyección de cierre con escenarios.</li>
+          <li>Acciones correctivas y recomendaciones para el próximo corte.</li>
+        </ul>
+      </Card>
     </div>
   );
 }

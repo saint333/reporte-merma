@@ -122,10 +122,24 @@ function escribirCorte(
   total.font = { bold: true };
 }
 
-export async function construirReporte(
+export type DatosReporte = {
+  kpis: Awaited<ReturnType<typeof obtenerKpis>>;
+  serie: Awaited<ReturnType<typeof obtenerSerieMensual>>;
+  materiales: Awaited<ReturnType<typeof obtenerMateriales>>;
+  pareto: Awaited<ReturnType<typeof obtenerPareto>>;
+  motivos: Awaited<ReturnType<typeof obtenerCorte>>;
+  familias: Awaited<ReturnType<typeof obtenerCorte>>;
+  programas: Awaited<ReturnType<typeof obtenerCorte>>;
+  gestion: Awaited<ReturnType<typeof obtenerCorte>>;
+  acciones: Awaited<ReturnType<typeof listarAcciones>>;
+  proyeccion: Awaited<ReturnType<typeof obtenerProyeccion>> | null;
+  proyeccionError: string | null;
+};
+
+export async function recolectarReporte(
   pool: Pool,
   filtros: Filtros,
-): Promise<{ buffer: Buffer; nombre: string }> {
+): Promise<DatosReporte> {
   const [
     kpis,
     serie,
@@ -156,6 +170,39 @@ export async function construirReporte(
     if (!(error instanceof SerieInsuficiente)) throw error;
     proyeccionError = error.message;
   }
+
+  return {
+    kpis,
+    serie,
+    materiales,
+    pareto,
+    motivos,
+    familias,
+    programas,
+    gestion,
+    acciones,
+    proyeccion,
+    proyeccionError,
+  };
+}
+
+export async function construirReporte(
+  pool: Pool,
+  filtros: Filtros,
+): Promise<{ buffer: Buffer; nombre: string }> {
+  const {
+    kpis,
+    serie,
+    materiales,
+    pareto,
+    motivos,
+    familias,
+    programas,
+    gestion,
+    acciones,
+    proyeccion,
+    proyeccionError,
+  } = await recolectarReporte(pool, filtros);
 
   const libro = new ExcelJS.Workbook();
   libro.creator = "Control de Mermas";
