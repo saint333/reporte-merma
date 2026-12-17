@@ -256,7 +256,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Cantidad de merma por material en el rango o semana ISO */
+        /** Cantidad de merma por material en el rango o semana ISO, con filtro opcional de días de la semana */
         get: {
             parameters: {
                 query: {
@@ -272,6 +272,8 @@ export interface paths {
                     familia?: string;
                     /** @description Gestionabilidad o gestionabilidades separadas por coma. */
                     gestion?: string;
+                    /** @description Días de la semana ISO separados por coma (1 = lunes … 7 = domingo). */
+                    dias?: string;
                 };
                 header?: never;
                 path?: never;

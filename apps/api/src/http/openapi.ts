@@ -47,6 +47,19 @@ export const querySerieSemanal = {
   },
 };
 
+export const queryResumenSemanal = {
+  ...queryBase,
+  properties: {
+    ...propiedadesBase,
+    dias: {
+      type: "string",
+      pattern: "^[1-7](,[1-7])*$",
+      description:
+        "Días de la semana ISO separados por coma (1 = lunes … 7 = domingo).",
+    },
+  },
+};
+
 export const queryPareto = {
   ...queryBase,
   properties: {

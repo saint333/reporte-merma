@@ -147,13 +147,17 @@ export function serieSemanalQuery(filtros: Filtros) {
   });
 }
 
-export function resumenSemanalQuery(filtros: Filtros) {
+export function resumenSemanalQuery(filtros: Filtros, dias?: number[]) {
+  const params = {
+    ...paramsFiltros(filtros),
+    dias: dias && dias.length > 0 ? dias.join(",") : "",
+  };
   return queryOptions({
-    queryKey: ["resumen-semanal", filtros],
+    queryKey: ["resumen-semanal", filtros, params.dias],
     queryFn: ({ signal }) =>
       getJson<RespuestaResumenSemanal>(
         "/api/v1/resumen-semanal",
-        paramsFiltros(filtros),
+        params,
         signal,
       ),
     ...COMUN,

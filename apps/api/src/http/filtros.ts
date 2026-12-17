@@ -2,7 +2,6 @@ import { Decimal } from "decimal.js";
 import { z } from "zod";
 
 import { FiltroInvalido } from "./errores.js";
-import { hoyLima, sumarDias } from "./fechas.js";
 
 const fecha = z
   .string()
@@ -39,15 +38,10 @@ export const baseFiltros = z.strictObject({
 export function validarRango<T extends { desde: string; hasta: string }>(
   esquema: z.ZodType<T>,
 ) {
-  return esquema
-    .refine((filtros) => filtros.desde <= filtros.hasta, {
-      message: "desde no puede superar a hasta",
-      path: ["desde"],
-    })
-    .refine((filtros) => filtros.hasta <= sumarDias(hoyLima(), 1), {
-      message: "hasta no puede ser una fecha futura",
-      path: ["hasta"],
-    });
+  return esquema.refine((filtros) => filtros.desde <= filtros.hasta, {
+    message: "desde no puede superar a hasta",
+    path: ["desde"],
+  });
 }
 
 export const esquemaFiltros = validarRango(baseFiltros);
@@ -92,6 +86,16 @@ export const esquemaProyeccion = validarRango(
   }),
 );
 
+const diasSemana = csv
+  .pipe(z.array(z.string().regex(/^[1-7]$/, "Día ISO esperado entre 1 y 7")))
+  .transform((valores) => valores.map(Number));
+
+export const esquemaResumenSemanal = validarRango(
+  baseFiltros.extend({
+    dias: diasSemana.optional(),
+  }),
+);
+
 const cantidadManual = z
   .union([z.string(), z.number()])
   .transform((valor) => String(valor).trim())
@@ -127,6 +131,7 @@ export type RegistrosQuery = z.infer<typeof esquemaRegistros>;
 export type ParetoQuery = z.infer<typeof esquemaPareto>;
 export type SerieSemanalQuery = z.infer<typeof esquemaSerieSemanal>;
 export type ProyeccionQuery = z.infer<typeof esquemaProyeccion>;
+export type ResumenSemanalQuery = z.infer<typeof esquemaResumenSemanal>;
 export type RegistroManualBody = z.infer<typeof esquemaRegistroManual>;
 export type EditarRegistroBody = z.infer<typeof esquemaEditarRegistro>;
 
@@ -165,6 +170,10 @@ export function parseSerieSemanal(query: unknown): SerieSemanalQuery {
 
 export function parseProyeccion(query: unknown): ProyeccionQuery {
   return parseConEsquema(esquemaProyeccion, query);
+}
+
+export function parseResumenSemanal(query: unknown): ResumenSemanalQuery {
+  return parseConEsquema(esquemaResumenSemanal, query);
 }
 
 export function parseRegistroManual(body: unknown): RegistroManualBody {

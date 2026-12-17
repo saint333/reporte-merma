@@ -237,13 +237,23 @@ suite("API contra Postgres de prueba", () => {
       semana_pico: null,
       variacion_ultima_semana: null,
     });
+
+    const futuro = await app.inject({
+      method: "GET",
+      url: "/api/v1/kpis?desde=2030-01-01&hasta=2030-01-31",
+    });
+    expect(futuro.statusCode).toBe(200);
+    expect(futuro.json().data).toMatchObject({
+      merma_total: "0.0000",
+      eventos: 0,
+      semana_pico: null,
+    });
   });
 
   it("GET /kpis rechaza filtros inválidos con 422", async () => {
     const urls = [
       "/api/v1/kpis?desde=2026-09-01",
       "/api/v1/kpis?desde=2026-09-30&hasta=2026-09-01",
-      "/api/v1/kpis?desde=2026-09-01&hasta=2030-01-01",
       "/api/v1/kpis?desde=2026-09-01&hasta=2026-09-30&mes=2026-13",
       "/api/v1/kpis?desde=2026-02-31&hasta=2026-09-30",
       "/api/v1/kpis?desde=2026-09-01&hasta=2026-09-30&programa=NO%20EXISTE",
@@ -401,6 +411,38 @@ suite("API contra Postgres de prueba", () => {
       expect.objectContaining({ codigo: 90000001, cantidad: "100.0000" }),
     ]);
     expect(semana36.json().total).toEqual({ eventos: 1, cantidad: "100.0000" });
+
+    const lunes = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-09-01&hasta=2026-09-30&dias=1",
+    });
+    expect(lunes.statusCode).toBe(200);
+    expect(lunes.json().data).toEqual([]);
+    expect(lunes.json().total).toEqual({ eventos: 0, cantidad: "0.0000" });
+    expect(lunes.json().meta.filtros.dias).toEqual([1]);
+
+    const martes = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-09-01&hasta=2026-09-30&dias=2",
+    });
+    expect(martes.statusCode).toBe(200);
+    expect(martes.json().total).toEqual({ eventos: 4, cantidad: "200.0000" });
+    expect(martes.json().meta.filtros.dias).toEqual([2]);
+
+    const diasInvalidos = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-09-01&hasta=2026-09-30&dias=9",
+    });
+    expect(diasInvalidos.statusCode).toBe(422);
+    expect(diasInvalidos.json().error.codigo).toBe("FILTRO_INVALIDO");
+
+    const futura = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2030-01-07&hasta=2030-01-13",
+    });
+    expect(futura.statusCode).toBe(200);
+    expect(futura.json().data).toEqual([]);
+    expect(futura.json().total).toEqual({ eventos: 0, cantidad: "0.0000" });
 
     const invalido = await app.inject({
       method: "GET",

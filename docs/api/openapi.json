@@ -277,7 +277,7 @@
     },
     "/api/v1/resumen-semanal": {
       "get": {
-        "summary": "Cantidad de merma por material en el rango o semana ISO",
+        "summary": "Cantidad de merma por material en el rango o semana ISO, con filtro opcional de días de la semana",
         "tags": [
           "Series"
         ],
@@ -337,6 +337,16 @@
             "name": "gestion",
             "required": false,
             "description": "Gestionabilidad o gestionabilidades separadas por coma."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-7](,[1-7])*$"
+            },
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "description": "Días de la semana ISO separados por coma (1 = lunes … 7 = domingo)."
           }
         ],
         "responses": {

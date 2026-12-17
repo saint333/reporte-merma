@@ -1,7 +1,7 @@
 import { Decimal } from "decimal.js";
 import type { Pool } from "pg";
 
-import { where, type Filtros } from "../http/filtros.js";
+import { where, type ResumenSemanalQuery } from "../http/filtros.js";
 
 export type FilaResumenSemanal = {
   codigo: number;
@@ -13,12 +13,21 @@ export type FilaResumenSemanal = {
 
 export async function obtenerResumenSemanal(
   pool: Pool,
-  filtros: Filtros,
+  filtros: ResumenSemanalQuery,
 ): Promise<{
   filas: FilaResumenSemanal[];
   total: { eventos: number; cantidad: string };
 }> {
   const filtro = where(filtros);
+  const condiciones = [filtro.sql];
+  const params = [...filtro.params];
+
+  if (filtros.dias?.length) {
+    params.push(filtros.dias);
+    condiciones.push(
+      `extract(isodow from r.fecha)::int = any($${params.length}::int[])`,
+    );
+  }
 
   const { rows } = await pool.query<FilaResumenSemanal>(
     `
@@ -30,7 +39,7 @@ export async function obtenerResumenSemanal(
         from merma.fact_merma r
         join merma.dim_material m on m.codigo = r.codigo_material
         join merma.dim_motivo mo on mo.codigo = r.motivo_codigo
-       where ${filtro.sql}
+       where ${condiciones.join(" and ")}
     )
     select codigo,
            descripcion,
@@ -41,7 +50,7 @@ export async function obtenerResumenSemanal(
      group by codigo, descripcion, um
      order by codigo
     `,
-    filtro.params,
+    params,
   );
 
   const total = rows.reduce(
