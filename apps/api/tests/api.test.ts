@@ -556,6 +556,7 @@ suite("API contra Postgres de prueba", () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
 
+    expect(body.meta.alcance).toBe("filtrado");
     expect(body.data.parametros).toEqual({
       acumulado: "200.0000",
       semanas_observadas: 4,
@@ -589,6 +590,85 @@ suite("API contra Postgres de prueba", () => {
     });
     expect(insuficiente.statusCode).toBe(422);
     expect(insuficiente.json().error.codigo).toBe("SERIE_INSUFICIENTE");
+  });
+
+  it("GET /proyeccion aplica los filtros de dimensión", async () => {
+    const carga = await pool.query<{ id: number }>(
+      "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se encontró la carga de prueba");
+
+    const hashes = ["filtro-proyeccion-36", "filtro-proyeccion-37"];
+    try {
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2026-09-01', 36, '2026-09', 90000002, 10, 'ROTURA DE EMBALAJES', 1, 10, 100, $2),
+           ($1, '2026-09-08', 37, '2026-09', 90000002, 10, 'ROTURA DE EMBALAJES', 1, 10, 101, $3)`,
+        [cargaId, hashes[0], hashes[1]],
+      );
+
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/proyeccion?desde=2026-09-01&hasta=2026-09-30&programa=UNIFRUTTI",
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.meta.alcance).toBe("filtrado");
+      expect(body.data.parametros).toEqual({
+        acumulado: "70.0000",
+        semanas_observadas: 4,
+        promedio_global: "17.5000",
+        promedio_ajustado: "17.5000",
+        semanas_excluidas: [],
+        semanas_restantes: 6,
+        meta_reduccion: 0.25,
+        proporcion_controlable: "1.0000",
+      });
+      expect(body.data.escenarios[0]).toMatchObject({
+        id: "tendencial",
+        tasa: "17.5000",
+        cierre: "175.0000",
+      });
+      expect(body.data.escenarios[2]).toMatchObject({
+        id: "meta",
+        tasa: "13.1250",
+        proyeccion_6s: "78.7500",
+        cierre: "148.7500",
+        ahorro: "26.2500",
+      });
+    } finally {
+      await pool.query(
+        "delete from merma.fact_merma where hash_fila = any($1::text[])",
+        [hashes],
+      );
+    }
+
+    const porFamilia = await app.inject({
+      method: "GET",
+      url: "/api/v1/proyeccion?desde=2026-09-01&hasta=2026-09-30&familia=CLAMSHELL",
+    });
+    expect(porFamilia.statusCode).toBe(422);
+    expect(porFamilia.json().error.codigo).toBe("SERIE_INSUFICIENTE");
+
+    const porGestion = await app.inject({
+      method: "GET",
+      url: `/api/v1/proyeccion?desde=2026-09-01&hasta=2026-09-30&gestion=${encodeURIComponent(
+        "Estándar Técnico",
+      )}`,
+    });
+    expect(porGestion.statusCode).toBe(422);
+    expect(porGestion.json().error.codigo).toBe("SERIE_INSUFICIENTE");
+
+    const porMes = await app.inject({
+      method: "GET",
+      url: "/api/v1/proyeccion?desde=2026-09-01&hasta=2026-09-30&mes=2026-08",
+    });
+    expect(porMes.statusCode).toBe(422);
+    expect(porMes.json().error.codigo).toBe("SERIE_INSUFICIENTE");
   });
 
   it("GET /registros pagina, filtra y exporta CSV", async () => {

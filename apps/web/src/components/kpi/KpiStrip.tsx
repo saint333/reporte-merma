@@ -86,7 +86,7 @@ export function KpiStrip({
               Ahorro {money(cierre.ahorro)} vs tendencial
             </>
           ) : (
-            "Proyección global"
+            "Sin proyección"
           )
         }
         tono="green"

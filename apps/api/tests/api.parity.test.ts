@@ -349,7 +349,20 @@ suite("Paridad de la API con el reporte real", () => {
         "GENÉRICO",
       )}`,
     });
-    expect(conFiltro.json().data).toEqual(res.json().data);
+    expect(conFiltro.statusCode).toBe(200);
+    const filtrado = conFiltro.json();
+    expect(filtrado.meta.alcance).toBe("filtrado");
+    expect(filtrado.data).not.toEqual(res.json().data);
+
+    const kpisFiltrados = await app.inject({
+      method: "GET",
+      url: `/api/v1/kpis?desde=2026-05-08&hasta=2026-11-11&programa=${encodeURIComponent(
+        "GENÉRICO",
+      )}`,
+    });
+    expect(filtrado.data.parametros.acumulado).toBe(
+      kpisFiltrados.json().data.merma_total,
+    );
   });
 
   it("GET /registros pagina, filtra y exporta CSV", async () => {

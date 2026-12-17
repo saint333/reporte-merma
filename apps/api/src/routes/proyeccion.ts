@@ -27,8 +27,8 @@ export function registrarProyeccion(app: FastifyInstance, pool: Pool): void {
 
       return envelope(data, {
         filtros: filtrosMeta(filtros),
-        alcance: "global",
-        nota: "La proyección usa solo el rango de fechas e ignora programa, familia, mes y gestión.",
+        alcance: "filtrado",
+        nota: "La proyección usa el rango de fechas y los filtros de dimensión seleccionados.",
       });
     },
   );

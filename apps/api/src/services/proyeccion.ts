@@ -2,7 +2,7 @@ import { Decimal } from "decimal.js";
 import type { Pool } from "pg";
 
 import { SerieInsuficiente } from "../http/errores.js";
-import { whereRango, type ProyeccionQuery } from "../http/filtros.js";
+import { where, type ProyeccionQuery } from "../http/filtros.js";
 
 const REDONDEO = Decimal.ROUND_HALF_UP;
 
@@ -13,19 +13,21 @@ function dinero(valor: Decimal): string {
 type FilaSemana = { semana_iso: number; costo: string };
 
 export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
-  const rango = whereRango(filtros.desde, filtros.hasta);
+  const filtro = where(filtros);
 
   const [semanas, controlable, parametros] = await Promise.all([
     pool.query<FilaSemana>(
       `
-      select semana_iso,
-             sum(costo_total)::numeric(16,4)::text as costo
+      select r.semana_iso,
+             sum(r.costo_total)::numeric(16,4)::text as costo
       from merma.fact_merma r
-      where ${rango.sql}
-      group by semana_iso
-      order by semana_iso
+      join merma.dim_material m on m.codigo = r.codigo_material
+      join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
+      where ${filtro.sql}
+      group by r.semana_iso
+      order by r.semana_iso
       `,
-      rango.params,
+      filtro.params,
     ),
     pool.query<{ controlable: string }>(
       `
@@ -34,10 +36,11 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
                0
              )::numeric(16,4)::text as controlable
       from merma.fact_merma r
-      join merma.dim_motivo mo on mo.codigo = r.motivo_codigo
-      where ${rango.sql}
+      join merma.dim_material m on m.codigo = r.codigo_material
+      join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
+      where ${filtro.sql}
       `,
-      rango.params,
+      filtro.params,
     ),
     pool.query<{ clave: string; valor: string }>(
       `select clave, valor::text as valor

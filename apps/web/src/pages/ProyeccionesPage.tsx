@@ -59,7 +59,7 @@ export default function ProyeccionesPage() {
       <PageHeader
         eyebrow="Estudios"
         titulo="Proyecciones de cierre"
-        descripcion={`Escenarios sobre ${corte}. Solo el rango de fechas interviene en el cálculo.`}
+        descripcion={`Escenarios sobre ${corte} con los filtros activos.`}
         acciones={
           parametros ? (
             <Tag
@@ -222,8 +222,8 @@ export default function ProyeccionesPage() {
             />
           </div>
           <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
-            La proyección usa solo el rango de fechas del corte: los filtros de
-            programa, familia, mes y gestión no intervienen en el cálculo.
+            La proyección usa el rango de fechas y los filtros activos de
+            programa, familia, mes y gestión.
           </p>
         </Card>
       )}
