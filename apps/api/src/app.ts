@@ -25,6 +25,7 @@ import { registrarPareto } from "./routes/pareto.js";
 import { registrarProyeccion } from "./routes/proyeccion.js";
 import { registrarRegistros } from "./routes/registros.js";
 import { registrarReportes } from "./routes/reportes.js";
+import { registrarResumenSemanal } from "./routes/resumen-semanal.js";
 import { registrarSalud } from "./routes/salud.js";
 import { registrarSeries } from "./routes/series.js";
 import { registrarSesion, type OpcionesSesion } from "./routes/sesion.js";
@@ -35,6 +36,7 @@ const RUTAS_CACHEABLES = new Set([
   "/api/v1/kpis",
   "/api/v1/series/mensual",
   "/api/v1/series/semanal",
+  "/api/v1/resumen-semanal",
   "/api/v1/cortes/:dimension",
   "/api/v1/pareto",
   "/api/v1/proyeccion",
@@ -151,6 +153,7 @@ export async function buildApp(opciones: {
   registrarCatalogos(app, pool);
   registrarKpis(app, pool);
   registrarSeries(app, pool);
+  registrarResumenSemanal(app, pool);
   registrarCortes(app, pool);
   registrarMateriales(app, pool);
   registrarPareto(app, pool);

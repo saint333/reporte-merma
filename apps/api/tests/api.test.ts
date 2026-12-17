@@ -366,6 +366,49 @@ suite("API contra Postgres de prueba", () => {
     expect(sinWow.json().data[0]).not.toHaveProperty("wow_pct");
   });
 
+  it("GET /resumen-semanal agrupa cantidades por material ordenadas por código", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-09-01&hasta=2026-09-30",
+    });
+    expect(res.statusCode).toBe(200);
+
+    const body = res.json();
+    expect(body.data).toEqual([
+      {
+        codigo: 90000001,
+        descripcion: "BOLSA TEST",
+        um: "UNI",
+        eventos: 2,
+        cantidad: "150.0000",
+      },
+      {
+        codigo: 90000002,
+        descripcion: "CLAMSHELL TEST",
+        um: "UNI",
+        eventos: 2,
+        cantidad: "50.0000",
+      },
+    ]);
+    expect(body.total).toEqual({ eventos: 4, cantidad: "200.0000" });
+
+    const semana36 = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-08-31&hasta=2026-09-06",
+    });
+    expect(semana36.statusCode).toBe(200);
+    expect(semana36.json().data).toEqual([
+      expect.objectContaining({ codigo: 90000001, cantidad: "100.0000" }),
+    ]);
+    expect(semana36.json().total).toEqual({ eventos: 1, cantidad: "100.0000" });
+
+    const invalido = await app.inject({
+      method: "GET",
+      url: "/api/v1/resumen-semanal?desde=2026-09-01",
+    });
+    expect(invalido.statusCode).toBe(422);
+  });
+
   it("GET /cortes/:dimension agrupa y ordena por costo", async () => {
     const motivos = await app.inject({
       method: "GET",

@@ -72,6 +72,14 @@ export type SerieSemanal = {
   es_atipica: boolean;
 };
 
+export type FilaResumenSemanal = {
+  codigo: number;
+  descripcion: string;
+  um: string;
+  eventos: number;
+  cantidad: string;
+};
+
 export type ResumenSemanal = {
   semanas: number;
   promedio: string;

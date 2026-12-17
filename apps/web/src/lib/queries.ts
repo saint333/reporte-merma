@@ -12,6 +12,7 @@ import type {
   Envelope,
   FilaCorte,
   FilaPareto,
+  FilaResumenSemanal,
   Filtros,
   Kpis,
   MetaData,
@@ -50,6 +51,11 @@ export type RespuestaCorte = {
 export type RespuestaPareto = {
   data: FilaPareto[];
   resumen: ResumenPareto;
+};
+
+export type RespuestaResumenSemanal = {
+  data: FilaResumenSemanal[];
+  total: { eventos: number; cantidad: string };
 };
 
 export type RespuestaRegistros = {
@@ -134,6 +140,19 @@ export function serieSemanalQuery(filtros: Filtros) {
     queryFn: ({ signal }) =>
       getJson<RespuestaSemanal>(
         "/api/v1/series/semanal",
+        paramsFiltros(filtros),
+        signal,
+      ),
+    ...COMUN,
+  });
+}
+
+export function resumenSemanalQuery(filtros: Filtros) {
+  return queryOptions({
+    queryKey: ["resumen-semanal", filtros],
+    queryFn: ({ signal }) =>
+      getJson<RespuestaResumenSemanal>(
+        "/api/v1/resumen-semanal",
         paramsFiltros(filtros),
         signal,
       ),

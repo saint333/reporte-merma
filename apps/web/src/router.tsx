@@ -13,6 +13,7 @@ const EditarRegistroPage = lazy(() => import("./pages/EditarRegistroPage"));
 const HistorialProductoPage = lazy(() => import("./pages/HistorialProductoPage"));
 const AnalisisPage = lazy(() => import("./pages/AnalisisPage"));
 const ProyeccionesPage = lazy(() => import("./pages/ProyeccionesPage"));
+const ResumenSemanalPage = lazy(() => import("./pages/ResumenSemanalPage"));
 const CargasPage = lazy(() => import("./pages/CargasPage"));
 const CatalogosPage = lazy(() => import("./pages/CatalogosPage"));
 const MaterialesPage = lazy(() => import("./pages/MaterialesPage"));
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: "productos/:codigo", element: <HistorialProductoPage /> },
       { path: "analisis", element: <AnalisisPage /> },
       { path: "proyecciones", element: <ProyeccionesPage /> },
+      { path: "resumen-semanal", element: <ResumenSemanalPage /> },
       { path: "programas", element: <ProgramasPage /> },
       { path: "reportes", element: <ReportesPage /> },
       { path: "cargas", element: <CargasPage /> },
