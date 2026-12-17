@@ -150,7 +150,7 @@ export function Sidebar({
                           "group focus-visible:ring-cyan relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
                           isActive
                             ? "bg-cyan/10 text-cyan"
-                            : "text-muted hover:bg-white/5 hover:text-ink",
+                            : "text-muted hover:bg-ink/5 hover:text-ink",
                         )
                       }
                     >

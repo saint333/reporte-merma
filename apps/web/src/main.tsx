@@ -4,14 +4,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PrimeReact, { addLocale, locale } from "primereact/api";
 import { RouterProvider } from "react-router-dom";
 
-import "primereact/resources/themes/lara-dark-teal/theme.css";
 import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import "./styles.css";
 
 import { habilitarRippleRaton } from "./lib/ripple";
+import { aplicarTema, leerPreferenciaTema } from "./lib/tema";
 import { router } from "./router";
 
+aplicarTema(leerPreferenciaTema());
 PrimeReact.ripple = true;
 habilitarRippleRaton();
 

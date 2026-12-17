@@ -6,7 +6,7 @@ export const EJE_TICK_COMPACTO = { fill: COLORES.muted, fontSize: 10 } as const;
 
 /** Grilla horizontal suave, igual en todos los gráficos cartesianos. */
 export const GRILLA = {
-  stroke: "#1E293B",
+  stroke: "var(--color-border)",
   strokeDasharray: "3 3",
 } as const;
 

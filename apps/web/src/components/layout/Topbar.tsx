@@ -1,6 +1,9 @@
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
+import { Menu } from "primereact/menu";
+import type { MenuItem } from "primereact/menuitem";
 import { useNavigate } from "react-router-dom";
 
 import logo from "../../assets/logo.jpg";
@@ -9,8 +12,21 @@ import { dateTimeLabel } from "../../lib/formatters";
 import { useFiltros } from "../../lib/filters";
 import { metaQuery } from "../../lib/queries";
 import { leerSesion } from "../../lib/sesion";
+import { useTema, type PreferenciaTema } from "../../lib/tema";
 
 const TITULO = import.meta.env.VITE_APP_TITLE ?? "Control de Mermas";
+
+const ETIQUETAS_TEMA: Record<PreferenciaTema, string> = {
+  oscuro: "Oscuro",
+  claro: "Claro",
+  sistema: "Sistema",
+};
+
+const ICONOS_TEMA: Record<PreferenciaTema, string> = {
+  oscuro: "pi pi-moon",
+  claro: "pi pi-sun",
+  sistema: "pi pi-desktop",
+};
 
 export function Topbar({
   onAbrirMenu,
@@ -23,6 +39,28 @@ export function Topbar({
   const meta = useQuery(metaQuery);
   const navigate = useNavigate();
   const usuario = leerSesion()?.usuario;
+  const menuTema = useRef<Menu>(null);
+  const { preferencia, cambiar } = useTema();
+
+  const itemsTema: MenuItem[] = (
+    Object.keys(ETIQUETAS_TEMA) as PreferenciaTema[]
+  ).map((valor) => ({
+    label: ETIQUETAS_TEMA[valor],
+    icon: ICONOS_TEMA[valor],
+    command: () => cambiar(valor),
+    template: (item, opciones) => (
+      <button
+        type="button"
+        className={opciones.className}
+        onClick={opciones.onClick}
+        role="menuitem"
+      >
+        <span className={`${item.icon} mr-2 text-xs`} />
+        <span className="flex-1 text-left">{item.label}</span>
+        {preferencia === valor ? <span className="pi pi-check text-xs" /> : null}
+      </button>
+    ),
+  }));
 
   function salir() {
     cerrarSesion();
@@ -83,6 +121,23 @@ export function Topbar({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+        <Button
+          type="button"
+          icon={ICONOS_TEMA[preferencia]}
+          text
+          rounded
+          severity="secondary"
+          onClick={(evento) => menuTema.current?.toggle(evento)}
+          aria-label={`Cambiar tema (actual: ${ETIQUETAS_TEMA[preferencia]})`}
+          aria-haspopup="true"
+          title={`Tema: ${ETIQUETAS_TEMA[preferencia]}`}
+        />
+        <Menu
+          ref={menuTema}
+          model={itemsTema}
+          popup
+          popupAlignment="right"
+        />
         <label className="flex shrink-0 items-center gap-2 text-[10px] tracking-[0.08em] text-muted uppercase">
           <span className="hidden sm:block">Corte</span>
           <Dropdown

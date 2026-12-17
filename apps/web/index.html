@@ -10,6 +10,26 @@
       content="Control de mermas de materiales: KPIs, tendencias, Pareto y calidad de datos."
     />
     <link rel="icon" type="image/jpeg" href="/src/assets/logo.jpg" />
+    <link
+      id="tema-prime"
+      rel="stylesheet"
+      href="/themes/lara-dark-teal.css"
+    />
+    <script>
+      try {
+        var preferencia = localStorage.getItem("merma-tema") || "sistema";
+        var oscuro =
+          preferencia === "oscuro" ||
+          (preferencia === "sistema" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = oscuro ? "dark" : "light";
+        if (!oscuro) {
+          document
+            .getElementById("tema-prime")
+            .setAttribute("href", "/themes/lara-light-teal.css");
+        }
+      } catch (error) {}
+    </script>
     <title>Control de Mermas · Lambayeque</title>
   </head>
   <body>
