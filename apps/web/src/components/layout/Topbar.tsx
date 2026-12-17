@@ -3,6 +3,7 @@ import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
 import { useNavigate } from "react-router-dom";
 
+import logo from "../../assets/logo.jpg";
 import { cerrarSesion } from "../../lib/api";
 import { dateTimeLabel } from "../../lib/formatters";
 import { useFiltros } from "../../lib/filters";
@@ -58,6 +59,11 @@ export function Topbar({
             className="lg:hidden!"
           />
 
+          <img
+            src={logo}
+            alt="Unifrutti"
+            className="size-7 shrink-0 rounded-md bg-white object-contain p-0.5 lg:hidden"
+          />
           <div className="min-w-0">
             <p className="text-ink truncate text-[13px] font-semibold tracking-tight lg:hidden">
               {TITULO}

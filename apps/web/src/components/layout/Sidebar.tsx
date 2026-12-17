@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { NavLink } from "react-router-dom";
 
+import logo from "../../assets/logo.jpg";
 import { cx } from "../../lib/cx";
 import { dateTimeLabel, integer } from "../../lib/formatters";
 import { metaQuery, saludQuery } from "../../lib/queries";
@@ -102,16 +103,11 @@ export function Sidebar({
         )}
       >
         <div className="border-border flex items-center gap-3 border-b px-4 py-4">
-          <span
-            aria-hidden="true"
-            className="bg-cyan/10 ring-cyan/25 grid size-10 shrink-0 place-items-center rounded-xl ring-1"
-          >
-            <span className="flex items-end gap-[3px]">
-              <span className="bg-cyan/60 h-2 w-1 rounded-full" />
-              <span className="bg-cyan/80 h-3.5 w-1 rounded-full" />
-              <span className="bg-cyan h-5 w-1 rounded-full" />
-            </span>
-          </span>
+          <img
+            src={logo}
+            alt="Unifrutti"
+            className="size-10 shrink-0 rounded-xl bg-white object-contain p-0.5"
+          />
 
           <div className="min-w-0 flex-1">
             <p className="text-ink truncate text-[13px] font-semibold tracking-tight">

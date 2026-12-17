@@ -5,6 +5,7 @@ import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
 import { Password } from "primereact/password";
 
+import logo from "../assets/logo.jpg";
 import { ApiError, iniciarSesion } from "../lib/api";
 import { leerSesion } from "../lib/sesion";
 
@@ -46,6 +47,11 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <main className="border-border bg-surface w-full max-w-sm rounded-xl border p-6 shadow-sm">
+        <img
+          src={logo}
+          alt="Unifrutti"
+          className="mb-4 h-16 w-auto rounded-lg bg-white object-contain"
+        />
         <p className="text-muted text-[10px] font-semibold tracking-[0.16em] uppercase">
           Reporte gerencial
         </p>
