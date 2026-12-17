@@ -429,7 +429,7 @@ suite("Paridad de la API con el reporte real", () => {
 
     const { data } = res.json();
     expect(data.map((alerta: { id: string }) => alerta.id)).toEqual([
-      "sin-clasificar",
+      "por-auditar",
       "duplicados",
       "motivo-huerfano",
       "pico-semanal",
@@ -439,7 +439,11 @@ suite("Paridad de la API con el reporte real", () => {
     expect(data[0]).toMatchObject({
       valor: "1118.1265",
       eventos: 7,
-      titulo: "7 registros sin motivo por $1,118.13",
+      titulo: "7 registros por auditar ($1,118.13)",
+      accion: {
+        texto: "Ver registros",
+        filtro: "/registros?gestion=Por%20Auditar",
+      },
     });
     expect(data[1]).toMatchObject({ valor: "24.3581", eventos: 4 });
     expect(data[2]).toMatchObject({

@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 
 import { where, type Filtros } from "../http/filtros.js";
 
-type SinClasificar = {
+type PorAuditar = {
   fecha: string;
   semana_iso: number;
   n: number;
@@ -77,9 +77,9 @@ export async function obtenerAlertas(
     join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
   `;
 
-  const [sinClasificar, duplicados, resumen, topSku, semanas, carga] =
+  const [porAuditar, duplicados, resumen, topSku, semanas, carga] =
     await Promise.all([
-      pool.query<SinClasificar>(
+      pool.query<PorAuditar>(
         `
         select r.fecha::text as fecha,
                r.semana_iso,
@@ -215,29 +215,29 @@ export async function obtenerAlertas(
   const alertas: Alerta[] = [];
   const totalDecimal = new Decimal(total.costo);
 
-  if (sinClasificar.rows.length > 0) {
-    const eventos = sinClasificar.rows.reduce((suma, fila) => suma + fila.n, 0);
-    const costo = sinClasificar.rows.reduce(
+  if (porAuditar.rows.length > 0) {
+    const eventos = porAuditar.rows.reduce((suma, fila) => suma + fila.n, 0);
+    const costo = porAuditar.rows.reduce(
       (suma, fila) => suma.plus(fila.costo),
       new Decimal(0),
     );
-    const fechas = [...new Set(sinClasificar.rows.map((fila) => fila.fecha))];
+    const fechas = [...new Set(porAuditar.rows.map((fila) => fila.fecha))];
     const detalle =
       fechas.length === 1
         ? `Todos del ${fechaCorta(fechas[0] ?? "")} (semana ${
-            sinClasificar.rows[0]?.semana_iso
-          }). Requiere cierre con Jefatura de Turno.`
-        : `Repartidos en ${fechas.length} fechas. Requiere cierre con Jefatura de Turno.`;
+            porAuditar.rows[0]?.semana_iso
+          }). Requiere revisar la clasificación con el área responsable.`
+        : `Repartidos en ${fechas.length} fechas. Requiere revisar la clasificación con el área responsable.`;
 
     alertas.push({
-      id: "sin-clasificar",
+      id: "por-auditar",
       severidad: "alta",
       icono: "alert-triangle",
-      titulo: `${eventos} registros sin motivo por ${monto(costo.toFixed(4))}`,
+      titulo: `${eventos} ${eventos === 1 ? "registro" : "registros"} por auditar (${monto(costo.toFixed(4))})`,
       detalle,
       accion: {
         texto: "Ver registros",
-        filtro: "/registros?motivo=SIN%20CLASIFICAR",
+        filtro: "/registros?gestion=Por%20Auditar",
       },
       valor: costo.toDecimalPlaces(4, Decimal.ROUND_HALF_UP).toFixed(4),
       eventos,

@@ -87,7 +87,7 @@ GET {{host}}/api/v1/registros.csv?desde={{desde}}&hasta={{hasta}}
 ### 15. Alertas de calidad y concentración
 GET {{host}}/api/v1/alertas?desde={{desde}}&hasta={{hasta}}
 
-### esperado: 7 registros sin motivo por $1,118.13 · 4 duplicados · S40 al 31.0%
+### esperado: 7 registros por auditar ($1,118.13) · 4 duplicados · S40 al 31.0%
 
 ### 16. Historial de cargas
 GET {{host}}/api/v1/cargas

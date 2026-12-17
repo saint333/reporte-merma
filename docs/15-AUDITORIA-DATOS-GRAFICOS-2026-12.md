@@ -92,6 +92,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - **Corrección sugerida:** decidir la regla de negocio:
   - Si “por auditar” es el concepto válido: cambiar título a “Registros por auditar”, contar por `gestionabilidad = 'Por Auditar'`, enlazar con `/registros?gestion=Por%20Auditar` y unificar el bloque del dashboard para usar la misma consulta.
   - Si solo `SIN CLASIFICAR` es el concepto: filtrar `mo.codigo = 'SIN CLASIFICAR'`.
+- **Estado (2026-12-17): resuelto.** Se aplicó la opción de **Por Auditar** como concepto válido: la alerta (ahora `por-auditar`) cuenta todos los motivos con gestionabilidad `Por Auditar`, titula “registros por auditar” y enlaza a `/registros?gestion=Por%20Auditar`. El bloque del dashboard “Pendientes por auditar” usa el mismo corte `gestion=Por Auditar`, por lo que alerta, enlace y bloque comparten conteo. En el libro nuevo la campaña muestra 10 registros / $1,051.94 (todos `RECEPCION`) y el rango completo 27 / $1,298.21 (16 `RECEPCION` + 11 `MANTENIMIENTO`).
   - Actualizar pruebas y textos.
 
 ### H-03 · Alta · El PDF informa que la clase A concentra 100% del costo
@@ -186,7 +187,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 ### Fase 1 — Correcciones de confianza (prioridad inmediata)
 
 - [x] **H-01** Aplicar filtros de dimensión a la proyección. Criterio cumplido: con `familia=ETIQUETAS`, el acumulado es $5,535.7477 y el reporte filtrado coincide; el KPI y el dashboard usan la proyección filtrada.
-- [ ] **H-02** Unificar regla `Por Auditar` vs `SIN CLASIFICAR`. Criterio: alerta, enlace y bloque del dashboard muestran el mismo conteo y el enlace lista esos registros.
+- [x] **H-02** Unificar regla `Por Auditar` vs `SIN CLASIFICAR`. Criterio cumplido: la alerta `por-auditar`, el enlace `/registros?gestion=Por%20Auditar` y el bloque del dashboard usan el corte de gestión `Por Auditar`.
 - [ ] **H-03** Corregir resumen de clase A en PDF. Criterio: PDF de campaña debe decir 17 SKUs, $12,459.1116 y 79.56%.
 - [ ] **H-04** Tratar semanas parciales en WoW, alerta, KPI y proyección. Criterio: rango completo no muestra “caída 93.1%” por una semana de 1 día; campaña no compara 3 días contra 7.
 - [ ] **H-05** Formatear alerta de variación como porcentaje, no como dinero.

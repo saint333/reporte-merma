@@ -52,12 +52,12 @@ export default function DashboardPage() {
   const mensual = useQuery(serieMensualQuery(filtros));
   const semanal = useQuery(serieSemanalQuery(filtros));
   const motivos = useQuery(corteQuery("motivos", filtros));
-  const sinClasificar = motivos.data?.data.find(
-    (fila) => fila.clave === "SIN CLASIFICAR",
-  );
   const familias = useQuery(corteQuery("familias", filtros));
   const programas = useQuery(corteQuery("programas", filtros));
   const gestion = useQuery(corteQuery("gestion", filtros));
+  const porAuditar = gestion.data?.data.find(
+    (fila) => fila.clave === "Por Auditar",
+  );
   const areas = useQuery(corteQuery("areas", filtros));
   const pareto = useQuery(paretoQuery(filtros));
   const alertas = useQuery(alertasQuery(filtros));
@@ -133,14 +133,14 @@ export default function DashboardPage() {
               }
             >
               {/* En xl, la lista no puede superar el alto del gráfico de la misma fila (300 px). */}
-              {sinClasificar && sinClasificar.eventos > 0 && (
+              {porAuditar && porAuditar.eventos > 0 && (
                 <div className="border-border bg-header/40 mb-3 rounded-md border p-3">
                   <p className="text-ink text-xs font-semibold">
-                    Pendientes de clasificar
+                    Pendientes por auditar
                   </p>
                   <p className="text-muted mt-1 text-[11px]">
-                    {integer(sinClasificar.eventos)} eventos ·{" "}
-                    {money(sinClasificar.costo)} sin motivo del catálogo
+                    {integer(porAuditar.eventos)} eventos ·{" "}
+                    {money(porAuditar.costo)} en gestión Por Auditar
                   </p>
                 </div>
               )}

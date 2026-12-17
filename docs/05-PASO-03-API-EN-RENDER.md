@@ -383,10 +383,10 @@ Reglas:
 ```json
 {
   "data": [
-    { "id": "sin-clasificar", "severidad": "alta", "icono": "alert-triangle",
-      "titulo": "7 registros sin motivo por $1,118.13",
-      "detalle": "Todos del 02/10/2026 (semana 40). Requiere cierre con Jefatura de Turno.",
-      "accion": { "texto": "Ver registros", "filtro": "/registros?motivo=SIN%20CLASIFICAR" },
+    { "id": "por-auditar", "severidad": "alta", "icono": "alert-triangle",
+      "titulo": "7 registros por auditar ($1,118.13)",
+      "detalle": "Todos del 02/10/2026 (semana 40). Requiere revisar la clasificación con el área responsable.",
+      "accion": { "texto": "Ver registros", "filtro": "/registros?gestion=Por%20Auditar" },
       "valor": "1118.1265", "eventos": 7 },
     { "id": "duplicados", "severidad": "media",
       "titulo": "4 posibles duplicados", "valor": "0.0000", "eventos": 4 },
@@ -406,7 +406,7 @@ Reglas de generación (todas con datos, ninguna hardcodeada):
 
 | ID | Regla |
 |---|---|
-| `sin-clasificar` | `gestion = 'Por Auditar'` y agrupación por fecha |
+| `por-auditar` | `gestion = 'Por Auditar'` y agrupación por fecha |
 | `duplicados` | `es_duplicado = true` |
 | `motivo-huerfano` | `motivo_original` no existe en `dim_motivo` ni en alias |
 | `pico-semanal` | semana con mayor costo; `severidad` alta si > 25% del total |

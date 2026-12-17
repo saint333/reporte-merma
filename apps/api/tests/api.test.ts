@@ -941,6 +941,66 @@ suite("API contra Postgres de prueba", () => {
     ]);
   });
 
+  it("GET /alertas reporta los registros Por Auditar con enlace a gestión", async () => {
+    const carga = await pool.query<{ id: number }>(
+      "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se encontró la carga de prueba");
+
+    const hashes = ["alerta-por-auditar-30"];
+    try {
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2026-09-30', 40, '2026-09', 90000002, 25, 'SIN CLASIFICAR', 1, 25, 102, $2)`,
+        [cargaId, hashes[0]],
+      );
+
+      const alertas = await app.inject({
+        method: "GET",
+        url: "/api/v1/alertas?desde=2026-09-30&hasta=2026-09-30&programa=UNIFRUTTI",
+      });
+      expect(alertas.statusCode).toBe(200);
+      const alerta = alertas
+        .json()
+        .data.find((item: { id: string }) => item.id === "por-auditar");
+      expect(alerta).toMatchObject({
+        id: "por-auditar",
+        valor: "25.0000",
+        eventos: 1,
+        titulo: "1 registro por auditar ($25.00)",
+        accion: {
+          texto: "Ver registros",
+          filtro: "/registros?gestion=Por%20Auditar",
+        },
+      });
+
+      const registros = await app.inject({
+        method: "GET",
+        url: "/api/v1/registros?desde=2026-09-30&hasta=2026-09-30&programa=UNIFRUTTI&gestion=Por%20Auditar",
+      });
+      expect(registros.statusCode).toBe(200);
+      expect(registros.json().page.total).toBe(1);
+
+      const gestion = await app.inject({
+        method: "GET",
+        url: "/api/v1/cortes/gestion?desde=2026-09-30&hasta=2026-09-30&programa=UNIFRUTTI",
+      });
+      const fila = gestion
+        .json()
+        .data.find((item: { clave: string }) => item.clave === "Por Auditar");
+      expect(fila).toMatchObject({ clave: "Por Auditar", eventos: 1, costo: "25.0000" });
+    } finally {
+      await pool.query(
+        "delete from merma.fact_merma where hash_fila = any($1::text[])",
+        [hashes],
+      );
+    }
+  });
+
   it("GET /cargas lista el historial de cargas", async () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/cargas" });
 
