@@ -120,6 +120,8 @@ export type ResumenPareto = {
   clase_c: number;
   costo_top: string;
   participacion_top: string;
+  costo_clase_a: string;
+  participacion_clase_a: string;
 };
 
 export type Proyeccion = {

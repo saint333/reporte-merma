@@ -28,6 +28,8 @@ export type ResumenPareto = {
   clase_c: number;
   costo_top: string;
   participacion_top: string;
+  costo_clase_a: string;
+  participacion_clase_a: string;
 };
 
 function prioridad(clase: string): string {
@@ -155,7 +157,15 @@ export async function obtenerPareto(
              coalesce(
                sum(costo / nullif(total_global, 0)) filter (where rank <= $${parametroLimite}),
                0
-             )::numeric(12,6)::text as participacion_top
+             )::numeric(12,6)::text as participacion_top,
+             coalesce(
+               sum(costo) filter (where clase_abc like 'A%'),
+               0
+             )::numeric(16,4)::text as costo_clase_a,
+             coalesce(
+               sum(costo / nullif(total_global, 0)) filter (where clase_abc like 'A%'),
+               0
+             )::numeric(12,6)::text as participacion_clase_a
       from clasificado
       `,
       [...filtro.params, filtros.limite],
@@ -177,6 +187,8 @@ export async function obtenerPareto(
         clase_c: 0,
         costo_top: "0.0000",
         participacion_top: "0.000000",
+        costo_clase_a: "0.0000",
+        participacion_clase_a: "0.000000",
       },
   };
 }

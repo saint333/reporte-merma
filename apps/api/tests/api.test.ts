@@ -538,6 +538,8 @@ suite("API contra Postgres de prueba", () => {
       clase_c: 1,
       costo_top: "200.0000",
       participacion_top: "1.000000",
+      costo_clase_a: "150.0000",
+      participacion_clase_a: "0.750000",
     });
 
     const invalido = await app.inject({

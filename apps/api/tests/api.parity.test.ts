@@ -295,6 +295,8 @@ suite("Paridad de la API con el reporte real", () => {
       clase_c: 41,
       costo_top: "14596.5068",
       participacion_top: "0.810935",
+      costo_clase_a: "14276.9289",
+      participacion_clase_a: "0.793180",
     });
   });
 

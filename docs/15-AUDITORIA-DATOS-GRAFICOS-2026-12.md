@@ -101,6 +101,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - **Comprobación campaña:** clase A = 17 SKUs; costo clase A = **$12,459.1116**, que es **79.56%** del total. El PDF muestra 100.0% ($15,659.4153). El límite `1000` anula el resumen por clase.
 - **Impacto:** cifra falsa en el reporte gerencial PDF sobre el peso real del grupo crítico. El Excel no usa ese texto, pero la narrativa PDF sí.
 - **Corrección sugerida:** no derivar el peso de clase A desde `resumen` con `limite=1000`. Calcular en Pareto un resumen separado por clase (`costo_clase_a`, `participacion_clase_a`) o agregar en el servicio de reporte las filas con `clase_abc.startsWith("A")`. Añadir prueba de regresión con la campaña (17 SKUs, 79.56%, $12,459.11).
+- **Estado (2026-12-17): resuelto.** `obtenerPareto` agrega `costo_clase_a` y `participacion_clase_a` al resumen y el PDF usa esos campos en la narrativa Pareto. Comprobado con el libro nuevo, campaña: 17 SKUs, $12,459.1116 y 79.56% del costo total; el PDF se genera correctamente. Se actualizaron tipos del frontend y pruebas de resumen/Pareto.
 
 ### H-04 · Alta · Variación semanal, alerta WoW y promedio usan semanas incompletas como si fueran completas
 
@@ -188,7 +189,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - [x] **H-01** Aplicar filtros de dimensión a la proyección. Criterio cumplido: con `familia=ETIQUETAS`, el acumulado es $5,535.7477 y el reporte filtrado coincide; el KPI y el dashboard usan la proyección filtrada.
 - [x] **H-02** Unificar regla `Por Auditar` vs `SIN CLASIFICAR`. Criterio cumplido: la alerta `por-auditar`, el enlace `/registros?gestion=Por%20Auditar` y el bloque del dashboard usan el corte de gestión `Por Auditar`.
-- [ ] **H-03** Corregir resumen de clase A en PDF. Criterio: PDF de campaña debe decir 17 SKUs, $12,459.1116 y 79.56%.
+- [x] **H-03** Corregir resumen de clase A en PDF. Criterio cumplido: el PDF de campaña indica 17 materiales críticos, $12,459.1116 y 79.56%.
 - [ ] **H-04** Tratar semanas parciales en WoW, alerta, KPI y proyección. Criterio: rango completo no muestra “caída 93.1%” por una semana de 1 día; campaña no compara 3 días contra 7.
 - [ ] **H-05** Formatear alerta de variación como porcentaje, no como dinero.
 

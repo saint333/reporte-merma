@@ -35,6 +35,12 @@ const DINERO = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const DINERO_EXACTO = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 4,
+  maximumFractionDigits: 4,
+});
 const ENTERO = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const DECIMAL = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -85,6 +91,16 @@ function decimal(valor: string | number | null | undefined): string {
 
 function porcentaje(valor: number): string {
   return `${(valor * 100).toFixed(1)}%`;
+}
+
+function porcentajeExacto(valor: number): string {
+  return `${(valor * 100).toFixed(2)}%`;
+}
+
+export function textoResumenPareto(
+  resumen: DatosReporte["pareto"]["resumen"],
+): string {
+  return `El análisis Pareto identifica ${entero(resumen.skus)} materiales con merma en el periodo. La clase A agrupa ${entero(resumen.clase_a)} materiales críticos que concentran ${porcentajeExacto(n(resumen.participacion_clase_a))} del costo total (${DINERO_EXACTO.format(n(resumen.costo_clase_a))}).`;
 }
 
 function fechaCorta(iso: string | null | undefined): string {
@@ -1066,10 +1082,7 @@ export async function construirReportePdf(
     fila.clase_abc.startsWith("A"),
   );
   if (datos.pareto.filas.length > 0) {
-    parrafo(
-      ctx,
-      `El análisis Pareto identifica ${entero(datos.pareto.resumen.skus)} materiales con merma en el periodo. La clase A agrupa ${entero(datos.pareto.resumen.clase_a)} materiales críticos que concentran ${porcentaje(n(datos.pareto.resumen.participacion_top))} del costo total (${dinero(datos.pareto.resumen.costo_top)}).`,
-    );
+    parrafo(ctx, textoResumenPareto(datos.pareto.resumen));
     const topPareto = datos.pareto.filas.slice(0, 10);
     graficoPareto(
       ctx,
