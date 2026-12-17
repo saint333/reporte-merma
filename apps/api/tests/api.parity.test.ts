@@ -98,7 +98,7 @@ suite("Paridad de la API con el reporte real", () => {
       skus_con_merma: 79,
       skus_total: 108,
       semana_pico: { semana_iso: 40, costo: "5579.3052" },
-      variacion_ultima_semana: -0.5537,
+      variacion_ultima_semana: -0.1478,
     });
     expect(meta.filas_base).toBe(1795);
     expect(meta.filtros.desde).toBe("2026-05-08");
@@ -173,13 +173,17 @@ suite("Paridad de la API con el reporte real", () => {
       eventos: 1,
       costo: "0.2904",
       es_atipica: false,
+      es_parcial: true,
+      dias_en_rango: 3,
     });
     expect(body.data[27]).toMatchObject({
       semana_iso: 46,
       inicio: "2026-11-09",
       eventos: 57,
       costo: "488.2063",
-      wow_pct: -0.5537,
+      wow_pct: -0.1478,
+      es_parcial: true,
+      dias_en_rango: 3,
     });
 
     const pico = body.data.find(
@@ -192,8 +196,8 @@ suite("Paridad de la API con el reporte real", () => {
     });
     expect(body.resumen).toEqual({
       semanas: 28,
-      promedio: "642.8430",
-      promedio_ajustado: "342.6986",
+      promedio: "666.1047",
+      promedio_ajustado: "367.7497",
       umbral: "3000.00",
     });
   });
@@ -311,9 +315,10 @@ suite("Paridad de la API con el reporte real", () => {
     expect(parametros).toEqual({
       acumulado: "17999.6033",
       semanas_observadas: 28,
-      promedio_global: "642.8430",
-      promedio_ajustado: "342.6986",
+      promedio_global: "666.1047",
+      promedio_ajustado: "367.7497",
       semanas_excluidas: [39, 40],
+      semanas_parciales: [19, 46],
       semanas_restantes: 6,
       meta_reduccion: 0.25,
       proporcion_controlable: "0.6240",
@@ -322,26 +327,26 @@ suite("Paridad de la API con el reporte real", () => {
       {
         id: "tendencial",
         nombre: "A. Tendencial histórico",
-        tasa: "642.8430",
-        proyeccion_6s: "3857.0579",
-        cierre: "21856.6612",
+        tasa: "666.1047",
+        proyeccion_6s: "3996.6283",
+        cierre: "21996.2316",
         ahorro: "0.0000",
       },
       {
         id: "base",
         nombre: "B. Base operativo",
-        tasa: "342.6986",
-        proyeccion_6s: "2056.1914",
-        cierre: "20055.7947",
-        ahorro: "1800.8664",
+        tasa: "367.7497",
+        proyeccion_6s: "2206.4981",
+        cierre: "20206.1014",
+        ahorro: "1790.1302",
       },
       {
         id: "meta",
         nombre: "C. Meta optimizada",
-        tasa: "289.2376",
-        proyeccion_6s: "1735.4256",
-        cierre: "19735.0289",
-        ahorro: "2121.6323",
+        tasa: "310.3807",
+        proyeccion_6s: "1862.2844",
+        cierre: "19861.8877",
+        ahorro: "2134.3439",
       },
     ]);
 
@@ -422,7 +427,7 @@ suite("Paridad de la API con el reporte real", () => {
     expect(csv.body.split("\r\n").filter(Boolean)).toHaveLength(1619);
   });
 
-  it("GET /alertas reproduce las seis alertas del archivo", async () => {
+  it("GET /alertas reproduce las cinco alertas del archivo", async () => {
     const res = await app.inject({
       method: "GET",
       url: "/api/v1/alertas?desde=2026-05-08&hasta=2026-11-11",
@@ -436,7 +441,6 @@ suite("Paridad de la API con el reporte real", () => {
       "motivo-huerfano",
       "pico-semanal",
       "concentracion-sku",
-      "variacion-wow",
     ]);
     expect(data[0]).toMatchObject({
       valor: "1118.1265",
@@ -459,7 +463,6 @@ suite("Paridad de la API con el reporte real", () => {
       severidad: "alta",
     });
     expect(data[4]).toMatchObject({ valor: "3885.0000", eventos: 6 });
-    expect(data[5]).toMatchObject({ valor: "-0.5537", severidad: "media" });
 
     const vacio = await app.inject({
       method: "GET",

@@ -70,6 +70,8 @@ export type SerieSemanal = {
   wow_costo?: string | null;
   wow_pct?: number | null;
   es_atipica: boolean;
+  es_parcial: boolean;
+  dias_en_rango: number;
 };
 
 export type FilaResumenSemanal = {
@@ -131,6 +133,7 @@ export type Proyeccion = {
     promedio_global: string;
     promedio_ajustado: string;
     semanas_excluidas: number[];
+    semanas_parciales: number[];
     semanas_restantes: number;
     meta_reduccion: number;
     proporcion_controlable: string;

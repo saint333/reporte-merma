@@ -352,8 +352,15 @@ suite("API contra Postgres de prueba", () => {
       wow_costo: null,
       wow_pct: null,
       es_atipica: false,
+      es_parcial: true,
+      dias_en_rango: 6,
     });
-    expect(body.data[1].wow_pct).toBe(-0.5);
+    expect(body.data[1]).toMatchObject({
+      wow_costo: "-50.0000",
+      wow_pct: -0.5,
+      es_parcial: false,
+      dias_en_rango: 7,
+    });
     expect(body.data[4]).toMatchObject({
       semana_iso: 40,
       inicio: "2026-09-28",
@@ -361,11 +368,13 @@ suite("API contra Postgres de prueba", () => {
       costo: "0.0000",
       wow_pct: -1,
       es_atipica: false,
+      es_parcial: true,
+      dias_en_rango: 3,
     });
     expect(body.resumen).toEqual({
       semanas: 5,
-      promedio: "40.0000",
-      promedio_ajustado: "40.0000",
+      promedio: "43.3333",
+      promedio_ajustado: "43.3333",
       umbral: "3000.00",
     });
 
@@ -374,6 +383,76 @@ suite("API contra Postgres de prueba", () => {
       url: "/api/v1/series/semanal?desde=2026-09-01&hasta=2026-09-30&incluir_wow=false",
     });
     expect(sinWow.json().data[0]).not.toHaveProperty("wow_pct");
+  });
+
+  it("WoW compara el mismo tramo cuando la última semana es parcial", async () => {
+    const carga = await pool.query<{ id: number }>(
+      "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se encontró la carga de prueba");
+
+    const hashes = ["h4-parcial-36"];
+    try {
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2026-09-02', 36, '2026-09', 90000001, 100, 'ROTURA DE EMBALAJES', 1, 100, 103, $2)`,
+        [cargaId, hashes[0]],
+      );
+
+      const rango = "desde=2026-08-31&hasta=2026-09-08";
+      const kpis = await app.inject({
+        method: "GET",
+        url: `/api/v1/kpis?${rango}`,
+      });
+      expect(kpis.statusCode).toBe(200);
+      expect(kpis.json().data.variacion_ultima_semana).toBe(-0.5);
+
+      const serie = await app.inject({
+        method: "GET",
+        url: `/api/v1/series/semanal?${rango}`,
+      });
+      expect(serie.statusCode).toBe(200);
+      expect(serie.json().data).toMatchObject([
+        {
+          semana_iso: 36,
+          costo: "200.0000",
+          es_parcial: false,
+          dias_en_rango: 7,
+        },
+        {
+          semana_iso: 37,
+          costo: "50.0000",
+          wow_costo: "-50.0000",
+          wow_pct: -0.5,
+          es_parcial: true,
+          dias_en_rango: 2,
+        },
+      ]);
+
+      const alertas = await app.inject({
+        method: "GET",
+        url: `/api/v1/alertas?${rango}`,
+      });
+      expect(alertas.statusCode).toBe(200);
+      const variacion = alertas
+        .json()
+        .data.find((alerta: { id: string }) => alerta.id === "variacion-wow");
+      expect(variacion).toMatchObject({
+        titulo: "Caída de 50.0% en la última semana",
+        detalle:
+          "Semana 37 frente a la semana 36, comparando los mismos 2 días de la semana.",
+        valor: "-0.5000",
+      });
+    } finally {
+      await pool.query(
+        "delete from merma.fact_merma where hash_fila = any($1::text[])",
+        [hashes],
+      );
+    }
   });
 
   it("GET /resumen-semanal agrupa cantidades por material ordenadas por código", async () => {
@@ -562,9 +641,10 @@ suite("API contra Postgres de prueba", () => {
     expect(body.data.parametros).toEqual({
       acumulado: "200.0000",
       semanas_observadas: 4,
-      promedio_global: "50.0000",
-      promedio_ajustado: "50.0000",
+      promedio_global: "54.1667",
+      promedio_ajustado: "54.1667",
       semanas_excluidas: [],
+      semanas_parciales: [36],
       semanas_restantes: 6,
       meta_reduccion: 0.25,
       proporcion_controlable: "0.7500",
@@ -572,18 +652,18 @@ suite("API contra Postgres de prueba", () => {
     expect(body.data.escenarios[0]).toEqual({
       id: "tendencial",
       nombre: "A. Tendencial histórico",
-      tasa: "50.0000",
-      proyeccion_6s: "300.0000",
-      cierre: "500.0000",
+      tasa: "54.1667",
+      proyeccion_6s: "325.0000",
+      cierre: "525.0000",
       ahorro: "0.0000",
     });
     expect(body.data.escenarios[2]).toEqual({
       id: "meta",
       nombre: "C. Meta optimizada",
-      tasa: "40.6250",
-      proyeccion_6s: "243.7500",
-      cierre: "443.7500",
-      ahorro: "56.2500",
+      tasa: "44.0104",
+      proyeccion_6s: "264.0625",
+      cierre: "464.0625",
+      ahorro: "60.9375",
     });
 
     const insuficiente = await app.inject({
@@ -623,24 +703,25 @@ suite("API contra Postgres de prueba", () => {
       expect(body.data.parametros).toEqual({
         acumulado: "70.0000",
         semanas_observadas: 4,
-        promedio_global: "17.5000",
-        promedio_ajustado: "17.5000",
+        promedio_global: "17.9167",
+        promedio_ajustado: "17.9167",
         semanas_excluidas: [],
+        semanas_parciales: [36],
         semanas_restantes: 6,
         meta_reduccion: 0.25,
         proporcion_controlable: "1.0000",
       });
       expect(body.data.escenarios[0]).toMatchObject({
         id: "tendencial",
-        tasa: "17.5000",
-        cierre: "175.0000",
+        tasa: "17.9167",
+        cierre: "177.5000",
       });
       expect(body.data.escenarios[2]).toMatchObject({
         id: "meta",
-        tasa: "13.1250",
-        proyeccion_6s: "78.7500",
-        cierre: "148.7500",
-        ahorro: "26.2500",
+        tasa: "13.4375",
+        proyeccion_6s: "80.6250",
+        cierre: "150.6250",
+        ahorro: "26.8750",
       });
     } finally {
       await pool.query(

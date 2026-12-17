@@ -1294,7 +1294,7 @@ export async function construirReportePdf(
     const p = datos.proyeccion.parametros;
     parrafo(
       ctx,
-      `La proyección usa ${entero(p.semanas_observadas)} semanas observadas, con un promedio semanal global de ${dinero(p.promedio_global)} y un promedio ajustado de ${dinero(p.promedio_ajustado)} (excluye ${p.semanas_excluidas.length > 0 ? `las semanas ${p.semanas_excluidas.map((semana) => `S${semana}`).join(", ")}` : "ninguna semana atípica"}). Quedan ${entero(p.semanas_restantes)} semanas por cerrar y la meta de reducción sobre lo controlable es ${porcentaje(p.meta_reduccion)}.`,
+      `La proyección usa ${entero(p.semanas_observadas)} semanas observadas, con un promedio semanal global de ${dinero(p.promedio_global)} y un promedio ajustado de ${dinero(p.promedio_ajustado)} (excluye ${p.semanas_excluidas.length > 0 ? `las semanas ${p.semanas_excluidas.map((semana) => `S${semana}`).join(", ")}` : "ninguna semana atípica"}).${p.semanas_parciales.length > 0 ? ` Las semanas parciales ${p.semanas_parciales.map((semana) => `S${semana}`).join(", ")} se prorratean a 7 días.` : ""} Quedan ${entero(p.semanas_restantes)} semanas por cerrar y la meta de reducción sobre lo controlable es ${porcentaje(p.meta_reduccion)}.`,
     );
     tabla(
       ctx,

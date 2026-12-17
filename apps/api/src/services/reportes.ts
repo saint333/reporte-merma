@@ -413,6 +413,14 @@ export async function construirReporte(
         : "Ninguna",
     ]);
     hojaProyeccion.addRow([
+      "Semanas parciales (prorrateadas)",
+      proyeccion.parametros.semanas_parciales.length > 0
+        ? proyeccion.parametros.semanas_parciales
+            .map((semana) => `S${semana}`)
+            .join(", ")
+        : "Ninguna",
+    ]);
+    hojaProyeccion.addRow([
       "Semanas restantes",
       proyeccion.parametros.semanas_restantes,
     ]);

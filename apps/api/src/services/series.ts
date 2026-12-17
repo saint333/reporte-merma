@@ -2,6 +2,12 @@ import { Decimal } from "decimal.js";
 import type { Pool } from "pg";
 
 import { where, type Filtros, type SerieSemanalQuery } from "../http/filtros.js";
+import {
+  compararSemanas,
+  esSemanaParcial,
+  factorProrrateo,
+  ventanaSemana,
+} from "./semanas.js";
 
 type FilaMensual = { mes: string; eventos: number; costo: string };
 type FilaSemanal = {
@@ -9,6 +15,7 @@ type FilaSemanal = {
   inicio: string;
   eventos: number;
   costo: string;
+  dias: Record<string, string> | null;
 };
 
 export type TotalSerie = { eventos: number; costo: string };
@@ -81,20 +88,34 @@ export async function obtenerSerieSemanal(
                  interval '7 days'
                )::date as inicio
       ),
-      base as (
+      base_dias as (
         select date_trunc('week', r.fecha)::date as inicio,
+               extract(isodow from r.fecha)::int as dia,
                count(*)::int as eventos,
                sum(r.costo_total)::numeric(16,4) as costo
         from merma.fact_merma r
         join merma.dim_material m on m.codigo = r.codigo_material
         join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
         where ${filtro.sql}
-        group by 1
+        group by 1, 2
+      ),
+      base as (
+        select inicio,
+               sum(eventos)::int as eventos,
+               sum(costo)::numeric(16,4) as costo
+        from base_dias
+        group by inicio
       )
       select to_char(s.inicio, 'IW')::int as semana_iso,
              s.inicio::text as inicio,
              coalesce(b.eventos, 0)::int as eventos,
-             coalesce(b.costo, 0)::numeric(16,4)::text as costo
+             coalesce(b.costo, 0)::numeric(16,4)::text as costo,
+             coalesce(
+               (select json_object_agg(d.dia::text, d.costo::text)
+                  from base_dias d
+                 where d.inicio = s.inicio),
+               '{}'::json
+             ) as dias
       from semanas s
       left join base b using (inicio)
       order by s.inicio
@@ -107,24 +128,28 @@ export async function obtenerSerieSemanal(
   ]);
 
   const umbral = new Decimal(parametro.rows[0]?.valor ?? 3000);
-  const filasBase = semanas.rows.map((fila) => ({
-    ...fila,
-    costoDecimal: new Decimal(fila.costo),
-  }));
+  const filasBase = semanas.rows.map((fila) => {
+    const dias = fila.dias ?? {};
+    const costoDecimal = new Decimal(fila.costo);
+    const costoProrrateado = costoDecimal.mul(
+      factorProrrateo(fila.inicio, filtros.desde, filtros.hasta),
+    );
+    return {
+      ...fila,
+      dias,
+      costoDecimal,
+      costoProrrateado,
+      es_parcial: esSemanaParcial(fila.inicio, filtros.desde, filtros.hasta),
+      dias_en_rango: ventanaSemana(fila.inicio, filtros.desde, filtros.hasta)
+        .dias_en_rango,
+    };
+  });
 
   const filas = filasBase.map((fila, indice) => {
     const anterior = indice > 0 ? filasBase[indice - 1] : undefined;
-    const wowCosto =
+    const comparacion =
       anterior !== undefined
-        ? aDinero(fila.costoDecimal.minus(anterior.costoDecimal))
-        : null;
-    const wowPct =
-      anterior !== undefined && anterior.costoDecimal.gt(0)
-        ? fila.costoDecimal
-            .minus(anterior.costoDecimal)
-            .div(anterior.costoDecimal)
-            .toDecimalPlaces(4, REDONDEO)
-            .toNumber()
+        ? compararSemanas(fila, anterior, filtros.desde, filtros.hasta)
         : null;
 
     return {
@@ -132,8 +157,19 @@ export async function obtenerSerieSemanal(
       inicio: fila.inicio,
       eventos: fila.eventos,
       costo: fila.costo,
-      ...(filtros.incluir_wow ? { wow_costo: wowCosto, wow_pct: wowPct } : {}),
-      es_atipica: fila.costoDecimal.gte(umbral),
+      ...(filtros.incluir_wow
+        ? {
+            wow_costo: comparacion
+              ? aDinero(comparacion.diferencia)
+              : null,
+            wow_pct: comparacion
+              ? comparacion.variacion
+              : null,
+          }
+        : {}),
+      es_atipica: fila.costoProrrateado.gte(umbral),
+      es_parcial: fila.es_parcial,
+      dias_en_rango: fila.dias_en_rango,
     };
   });
 
@@ -143,14 +179,21 @@ export async function obtenerSerieSemanal(
   );
   const totalEventos = filasBase.reduce((acumulado, fila) => acumulado + fila.eventos, 0);
 
+  const costoProrrateadoTotal = filasBase.reduce(
+    (acumulado, fila) => acumulado.plus(fila.costoProrrateado),
+    new Decimal(0),
+  );
   const promedio = filasBase.length
-    ? totalCosto.div(filasBase.length)
+    ? costoProrrateadoTotal.div(filasBase.length)
     : new Decimal(0);
 
-  const validas = filasBase.filter((fila) => fila.costoDecimal.lt(umbral));
+  const validas = filasBase.filter((fila) => fila.costoProrrateado.lt(umbral));
   const promedioAjustado = validas.length
     ? validas
-        .reduce((acumulado, fila) => acumulado.plus(fila.costoDecimal), new Decimal(0))
+        .reduce(
+          (acumulado, fila) => acumulado.plus(fila.costoProrrateado),
+          new Decimal(0),
+        )
         .div(validas.length)
     : new Decimal(0);
 

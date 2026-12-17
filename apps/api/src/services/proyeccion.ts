@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 
 import { SerieInsuficiente } from "../http/errores.js";
 import { where, type ProyeccionQuery } from "../http/filtros.js";
+import { esSemanaParcial, factorProrrateo } from "./semanas.js";
 
 const REDONDEO = Decimal.ROUND_HALF_UP;
 
@@ -10,7 +11,7 @@ function dinero(valor: Decimal): string {
   return valor.toDecimalPlaces(4, REDONDEO).toFixed(4);
 }
 
-type FilaSemana = { semana_iso: number; costo: string };
+type FilaSemana = { semana_iso: number; inicio: string; costo: string };
 
 export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
   const filtro = where(filtros);
@@ -18,14 +19,19 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
   const [semanas, controlable, parametros] = await Promise.all([
     pool.query<FilaSemana>(
       `
-      select r.semana_iso,
-             sum(r.costo_total)::numeric(16,4)::text as costo
-      from merma.fact_merma r
-      join merma.dim_material m on m.codigo = r.codigo_material
-      join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
-      where ${filtro.sql}
-      group by r.semana_iso
-      order by r.semana_iso
+      select to_char(s.inicio, 'IW')::int as semana_iso,
+             s.inicio::text as inicio,
+             s.costo
+      from (
+        select date_trunc('week', r.fecha)::date as inicio,
+               sum(r.costo_total)::numeric(16,4)::text as costo
+        from merma.fact_merma r
+        join merma.dim_material m on m.codigo = r.codigo_material
+        join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
+        where ${filtro.sql}
+        group by date_trunc('week', r.fecha)::date
+      ) s
+      order by s.inicio
       `,
       filtro.params,
     ),
@@ -67,10 +73,18 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
   const semanasRestantes =
     filtros.semanas_restantes ?? Number(valores.get("semanas_restantes") ?? 6);
 
-  const filas = semanas.rows.map((fila) => ({
-    semana_iso: fila.semana_iso,
-    costo: new Decimal(fila.costo),
-  }));
+  const filas = semanas.rows.map((fila) => {
+    const costo = new Decimal(fila.costo);
+    return {
+      semana_iso: fila.semana_iso,
+      inicio: fila.inicio,
+      costo,
+      costoProrrateado: costo.mul(
+        factorProrrateo(fila.inicio, filtros.desde, filtros.hasta),
+      ),
+      es_parcial: esSemanaParcial(fila.inicio, filtros.desde, filtros.hasta),
+    };
+  });
 
   const total = filas.reduce(
     (acumulado, fila) => acumulado.plus(fila.costo),
@@ -83,7 +97,7 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
     );
   }
 
-  const validas = filas.filter((fila) => fila.costo.lt(umbral));
+  const validas = filas.filter((fila) => fila.costoProrrateado.lt(umbral));
   if (validas.length < 4) {
     throw new SerieInsuficiente(
       "Se necesitan al menos 4 semanas válidas para proyectar",
@@ -91,9 +105,14 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
     );
   }
 
-  const promedioGlobal = total.div(filas.length);
+  const promedioGlobal = filas
+    .reduce((acumulado, fila) => acumulado.plus(fila.costoProrrateado), new Decimal(0))
+    .div(filas.length);
   const promedioAjustado = validas
-    .reduce((acumulado, fila) => acumulado.plus(fila.costo), new Decimal(0))
+    .reduce(
+      (acumulado, fila) => acumulado.plus(fila.costoProrrateado),
+      new Decimal(0),
+    )
     .div(validas.length);
 
   const controlableTotal = new Decimal(controlable.rows[0]?.controlable ?? 0);
@@ -116,7 +135,10 @@ export async function obtenerProyeccion(pool: Pool, filtros: ProyeccionQuery) {
       promedio_global: dinero(promedioGlobal),
       promedio_ajustado: dinero(promedioAjustado),
       semanas_excluidas: filas
-        .filter((fila) => fila.costo.gte(umbral))
+        .filter((fila) => fila.costoProrrateado.gte(umbral))
+        .map((fila) => fila.semana_iso),
+      semanas_parciales: filas
+        .filter((fila) => fila.es_parcial)
         .map((fila) => fila.semana_iso),
       semanas_restantes: semanasRestantes,
       meta_reduccion: metaReduccion.toNumber(),

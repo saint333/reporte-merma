@@ -2,6 +2,7 @@ import { Decimal } from "decimal.js";
 import type { Pool } from "pg";
 
 import { where, type Filtros } from "../http/filtros.js";
+import { compararSemanas, obtenerUltimasSemanas } from "./semanas.js";
 
 type PorAuditar = {
   fecha: string;
@@ -29,7 +30,6 @@ type TopSku = {
   participacion: string;
 };
 
-type Semana = { semana_iso: number; costo: string };
 
 type AliasCarga = {
   motivo?: string;
@@ -77,7 +77,7 @@ export async function obtenerAlertas(
     join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
   `;
 
-  const [porAuditar, duplicados, resumen, topSku, semanas, carga] =
+  const [porAuditar, duplicados, resumen, topSku, ultimasSemanas, carga] =
     await Promise.all([
       pool.query<PorAuditar>(
         `
@@ -171,18 +171,7 @@ export async function obtenerAlertas(
         `,
         filtro.params,
       ),
-      pool.query<Semana>(
-        `
-        select r.semana_iso,
-               sum(r.costo_total)::numeric(16,4)::text as costo
-        ${desdeSql}
-        where ${filtro.sql}
-        group by r.semana_iso
-        order by r.semana_iso desc
-        limit 2
-        `,
-        filtro.params,
-      ),
+      obtenerUltimasSemanas(pool, filtro, 2),
       pool.query<{ id: number; aliases: AliasCarga[] | null }>(
         `
         select id::int as id, detalle->'motivos_alias' as aliases
@@ -330,14 +319,23 @@ export async function obtenerAlertas(
     }
   }
 
-  const [ultima, anterior] = semanas.rows;
+  const [ultima, anterior] = ultimasSemanas;
   if (ultima && anterior) {
-    const costoUltima = new Decimal(ultima.costo);
-    const costoAnterior = new Decimal(anterior.costo);
-    if (costoAnterior.gt(0)) {
-      const variacion = costoUltima.minus(costoAnterior).div(costoAnterior);
+    const comparacion = compararSemanas(
+      ultima,
+      anterior,
+      filtros.desde,
+      filtros.hasta,
+    );
+    if (comparacion.variacion !== null) {
+      const variacion = new Decimal(comparacion.variacion);
       if (variacion.abs().gte(0.5)) {
         const sentido = variacion.isNegative() ? "Caída" : "Aumento";
+        const detalle = comparacion.es_parcial
+          ? comparacion.dias_comparados === 1
+            ? `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}, comparando el mismo día de la semana.`
+            : `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}, comparando los mismos ${comparacion.dias_comparados} días de la semana.`
+          : `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}.`;
         alertas.push({
           id: "variacion-wow",
           severidad: "media",
@@ -345,7 +343,7 @@ export async function obtenerAlertas(
           titulo: `${sentido} de ${porcentaje(
             variacion.abs(),
           )} en la última semana`,
-          detalle: `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}.`,
+          detalle,
           valor: variacion
             .toDecimalPlaces(4, Decimal.ROUND_HALF_UP)
             .toFixed(4),

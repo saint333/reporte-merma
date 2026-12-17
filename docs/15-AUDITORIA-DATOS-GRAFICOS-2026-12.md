@@ -112,6 +112,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
   - Semana 19 (campaña, solo 8/05, 1 día) $0.2904 y semana 46 son tratadas como semanas completas en los promedios. Excluir ambas semanas distintas de S39 cambia el promedio ajustado de $452.6539 a $469.7146; prorratear por días da $476.3480 (impacto en cierre base de +$102 a +$142, según criterio). El impacto principal es en la variación y la alerta, no tanto en el promedio.
 - **Impacto:** el KPI “Variación última semana”, la alerta `variacion-wow` y la narrativa PDF pueden mostrar caídas fuertes que solo reflejan días faltantes de calendario.
 - **Corrección sugerida:** distinguir semanas completas/parciales (`dias_con_datos` o días transcurridos del rango); para WoW comparar misma ventana de días o usar solo semanas completas; en la proyección/promedio marcar o prorratear semanas parciales; no disparar alerta de caída por una semana parcial. Actualizar pruebas.
+- **Estado (2026-12-17): resuelto.** Se agregó un cálculo común de ventanas semanales: KPI, alerta `variacion-wow` y serie comparan el mismo tramo de días cuando una semana es parcial, y la serie expone `es_parcial` y `dias_en_rango`. Serie y proyección prorratean a 7 días las semanas parciales y la proyección informa `semanas_parciales`. Comprobado con el libro nuevo: campaña compara S46 contra S45 en el mismo tramo (variación -15.48%, sin comparar 3 días contra 7); rango completo no muestra la caída de 93.1% del lunes 14/12; promedio ajustado de campaña $476.2978 (S19 y S46 prorrateadas) y del rango completo $578.6222 (S19 y S51). Se agregaron pruebas unitarias y de integración.
 
 ### H-05 · Media · AlertList muestra la variación porcentual como si fuera dinero
 
@@ -190,7 +191,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - [x] **H-01** Aplicar filtros de dimensión a la proyección. Criterio cumplido: con `familia=ETIQUETAS`, el acumulado es $5,535.7477 y el reporte filtrado coincide; el KPI y el dashboard usan la proyección filtrada.
 - [x] **H-02** Unificar regla `Por Auditar` vs `SIN CLASIFICAR`. Criterio cumplido: la alerta `por-auditar`, el enlace `/registros?gestion=Por%20Auditar` y el bloque del dashboard usan el corte de gestión `Por Auditar`.
 - [x] **H-03** Corregir resumen de clase A en PDF. Criterio cumplido: el PDF de campaña indica 17 materiales críticos, $12,459.1116 y 79.56%.
-- [ ] **H-04** Tratar semanas parciales en WoW, alerta, KPI y proyección. Criterio: rango completo no muestra “caída 93.1%” por una semana de 1 día; campaña no compara 3 días contra 7.
+- [x] **H-04** Tratar semanas parciales en WoW, alerta, KPI y proyección. Criterio cumplido: el rango completo ya no muestra la caída de 93.1% por el lunes 14/12; la campaña compara S46 y S45 en el mismo tramo de 3 días; las semanas parciales se marcan y se prorratean en los promedios.
 - [ ] **H-05** Formatear alerta de variación como porcentaje, no como dinero.
 
 ### Fase 2 — Calidad de datos y defectos visibles

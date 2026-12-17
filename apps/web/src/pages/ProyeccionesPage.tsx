@@ -224,6 +224,10 @@ export default function ProyeccionesPage() {
           <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
             La proyección usa el rango de fechas y los filtros activos de
             programa, familia, mes y gestión.
+            {parametros.semanas_parciales.length > 0 &&
+              ` Las semanas parciales (${parametros.semanas_parciales
+                .map((semana) => `S${semana}`)
+                .join(", ")}) se prorratean a 7 días para calcular los promedios.`}
           </p>
         </Card>
       )}

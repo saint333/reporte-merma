@@ -102,6 +102,11 @@ export default function AnalisisPage() {
                       .map((semana) => `S${semana}`)
                       .join(", ")}`
                   : ""}
+                {parametros.semanas_parciales.length > 0
+                  ? ` · semanas parciales prorrateadas: ${parametros.semanas_parciales
+                      .map((semana) => `S${semana}`)
+                      .join(", ")}`
+                  : ""}
                 .
               </p>
             )}
