@@ -11,8 +11,8 @@ import { costoTotal } from "../src/etl/dinero.js";
 import { fechaISO, semanaISO } from "../src/etl/fechas.js";
 import { hashFila } from "../src/etl/hash.js";
 import { ejecutar } from "../src/etl/load-xlsx.js";
-import {
-  normalizar,
+import { factorPalletReferencia } from "../src/etl/pallets-referencia.js";
+import { normalizar,
   resolverMotivo,
   validarFila,
   type Material,
@@ -49,6 +49,14 @@ function revisar(overrides: Partial<Parameters<typeof validarFila>[0]> = {}) {
     ...overrides,
   });
 }
+
+describe("pallets de referencia", () => {
+  it("conserva las unidades por pallet de los materiales conocidos", () => {
+    expect(factorPalletReferencia(13060001)).toBe(84000);
+    expect(factorPalletReferencia(24030042)).toBe(780);
+    expect(factorPalletReferencia(99999999)).toBeUndefined();
+  });
+});
 
 describe("redondeo de dinero", () => {
   it("reproduce el ROUND de 15 dígitos del Excel", () => {

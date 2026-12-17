@@ -9,6 +9,7 @@ import type { Pool, PoolClient } from "pg";
 import { costoTotal } from "./dinero.js";
 import { fechaISO, semanaISO } from "./fechas.js";
 import { hashArchivo, hashFila } from "./hash.js";
+import { factorPalletReferencia } from "./pallets-referencia.js";
 import {
   GESTIONES,
   normalizar,
@@ -377,10 +378,19 @@ function leerMaestro(
         throw new Error(`Unidades por pallet inválidas en ${ws.name} fila ${r}`);
       }
     } else {
-      // El formato nuevo no trae la columna: se conserva el valor ya cargado
-      // y, si el material es nuevo, se usa 1 como referencia mínima.
-      unidadesPorPallet = existente?.unidadesPorPallet ?? 1;
-      unidadesPorPalletFaltante = !existente;
+      // El formato nuevo no trae la columna. Se conserva el valor ya cargado
+      // en la base; si no existe o quedó en 1, se usa el maestro de referencia
+      // (el libro anterior sí traía UNID x PALLET). Solo si el código es
+      // desconocido se usa 1 como referencia mínima.
+      const referencia = factorPalletReferencia(codigo);
+      if (existente && existente.unidadesPorPallet > 1) {
+        unidadesPorPallet = existente.unidadesPorPallet;
+      } else if (referencia && referencia > 1) {
+        unidadesPorPallet = referencia;
+      } else {
+        unidadesPorPallet = existente?.unidadesPorPallet ?? 1;
+        unidadesPorPalletFaltante = !existente;
+      }
     }
 
     const codSubgrupo = columnas.codSubgrupo
