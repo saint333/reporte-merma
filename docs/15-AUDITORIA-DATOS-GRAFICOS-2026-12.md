@@ -146,6 +146,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `apps/api/src/http/filtros.ts:68` valida `limite` máximo 108; `AnalisisPage` pide 108. El maestro nuevo tiene 112 materiales activos. Hoy no se alcanza el tope porque la campaña tiene 77 SKUs con costo y el rango completo 83 (87 con eventos), pero si se valorizan los 4 NATURIPE o entran más SKUs, se podrían omitir hasta 4 filas del Pareto.
 - **Corrección sugerida:** subir el máximo a un valor holgado (p. ej. 500) o hacerlo depender del total de materiales activos; actualizar contrato OpenAPI y la página de análisis.
+- **Estado (2026-12-17): resuelto.** El máximo de `limite` pasó de 108 a 500 en `filtros.ts`, `openapi.ts` y `AnalisisPage.tsx`; se regeneró `docs/api/openapi.json` y `api-schema.d.ts`. Se agregó prueba de `limite=500` (aceptado) y `limite=501` (422).
 
 ### H-10 · Baja · Etiqueta fija “Próximas 6 semanas” aunque el parámetro sea configurable
 
@@ -203,7 +204,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - [x] **H-06** Completar precios NATURIPE en `DATOS` o documentar la omisión; unificar conteo 83/87 en KPI, Pareto, Materiales y reportes. Criterio cumplido: se documenta la omisión de precios, todos los conteos usan SKUs con eventos (87 en el libro nuevo) y la alerta/notas explican los SKUs de costo $0.
 - [x] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla. Criterio cumplido: la vista por defecto se etiqueta como cerrada al 11/11, muestra la fecha máxima disponible (14/12/2026) y avisa con acceso directo a “Todo el registro”; queda pendiente la confirmación de negocio para extender la campaña.
 - [x] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
-- [ ] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
+- [x] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
 - [ ] **H-10** Etiqueta dinámica de semanas en escenarios.
 - [ ] **H-11** Formatear `costo_top` como moneda en dashboard.
 

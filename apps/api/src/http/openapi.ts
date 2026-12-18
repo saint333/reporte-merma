@@ -67,7 +67,7 @@ export const queryPareto = {
     limite: {
       type: "integer",
       minimum: 1,
-      maximum: 108,
+      maximum: 500,
       default: 15,
       description: "Cantidad de SKUs del Top.",
     },

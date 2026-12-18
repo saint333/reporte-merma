@@ -633,6 +633,19 @@ suite("API contra Postgres de prueba", () => {
       url: "/api/v1/pareto?desde=2026-09-01&hasta=2026-09-30&limite=0",
     });
     expect(invalido.statusCode).toBe(422);
+
+    const amplio = await app.inject({
+      method: "GET",
+      url: "/api/v1/pareto?desde=2026-09-01&hasta=2026-09-30&limite=500",
+    });
+    expect(amplio.statusCode).toBe(200);
+    expect(amplio.json().data).toHaveLength(2);
+
+    const excedido = await app.inject({
+      method: "GET",
+      url: "/api/v1/pareto?desde=2026-09-01&hasta=2026-09-30&limite=501",
+    });
+    expect(excedido.statusCode).toBe(422);
   });
 
   it("cuenta igual los SKUs con eventos de costo 0 en KPI, Pareto, materiales y reportes", async () => {

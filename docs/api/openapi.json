@@ -580,7 +580,7 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 108,
+              "maximum": 500,
               "default": 15
             },
             "in": "query",

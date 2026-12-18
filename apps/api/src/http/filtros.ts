@@ -65,7 +65,7 @@ export const esquemaRegistros = validarRango(
 
 export const esquemaPareto = validarRango(
   baseFiltros.extend({
-    limite: z.coerce.number().int().min(1).max(108).default(15),
+    limite: z.coerce.number().int().min(1).max(500).default(15),
   }),
 );
 

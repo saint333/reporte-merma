@@ -29,7 +29,7 @@ export default function AnalisisPage() {
   const [sku, setSku] = useState<FilaPareto | null>(null);
 
   const proyeccion = useQuery(proyeccionQuery(filtros));
-  const pareto = useQuery(paretoQuery(filtros, 108));
+  const pareto = useQuery(paretoQuery(filtros, 500));
   const mensual = useQuery(serieMensualQuery(filtros));
   const semanal = useQuery(serieSemanalQuery(filtros));
 
