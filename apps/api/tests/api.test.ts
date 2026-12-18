@@ -1145,6 +1145,85 @@ suite("API contra Postgres de prueba", () => {
     ]);
   });
 
+  it("GET /alertas separa alias de huérfanos y respeta el rango", async () => {
+    const carga = await pool.query<{ id: number }>(
+      `
+      insert into merma.carga
+        (archivo, hash_archivo, filas_leidas, filas_insertadas, desde, hasta, estado, detalle)
+      values
+        ('api-test-motivos.xlsx', 'hash-api-test-motivos', 3, 3,
+         '2026-09-25', '2026-10-03', 'completada', $1::jsonb)
+      returning id
+      `,
+      [
+        JSON.stringify({
+          motivos_alias: [
+            { motivo: "MALA IMPRESIÓN", filas: [10, 11], costo: "30.0000" },
+          ],
+          motivos_no_catalogados: [
+            { motivo: "SIN MOTIVO", filas: [12], costo: "5.0000" },
+          ],
+        }),
+      ],
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se pudo crear la carga de prueba");
+
+    try {
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2026-09-25', 39, '2026-09', 90000001, 10, 'ROTURA DE EMBALAJES', 1, 10, 10, 'h12-10'),
+           ($1, '2026-10-03', 40, '2026-10', 90000001, 20, 'ROTURA DE EMBALAJES', 1, 20, 11, 'h12-11'),
+           ($1, '2026-09-25', 39, '2026-09', 90000002, 5, 'ROTURA DE EMBALAJES', 1, 5, 12, 'h12-12')`,
+        [cargaId],
+      );
+
+      const primera = await app.inject({
+        method: "GET",
+        url: "/api/v1/alertas?desde=2026-09-25&hasta=2026-09-25",
+      });
+      expect(primera.statusCode).toBe(200);
+      const alertasPrimera = primera.json().data as {
+        id: string;
+        titulo: string;
+        valor: string;
+        eventos: number;
+      }[];
+      expect(alertasPrimera.find((item) => item.id === "motivo-alias")).toMatchObject({
+        titulo: "Motivo normalizado por alias: MALA IMPRESIÓN",
+        valor: "10.0000",
+        eventos: 1,
+      });
+      expect(alertasPrimera.find((item) => item.id === "motivo-huerfano")).toMatchObject({
+        titulo: "Motivo no catalogado: SIN MOTIVO",
+        valor: "5.0000",
+        eventos: 1,
+      });
+
+      const segunda = await app.inject({
+        method: "GET",
+        url: "/api/v1/alertas?desde=2026-10-01&hasta=2026-10-05",
+      });
+      expect(segunda.statusCode).toBe(200);
+      const alertasSegunda = segunda.json().data as {
+        id: string;
+        valor: string;
+        eventos: number;
+      }[];
+      expect(alertasSegunda.find((item) => item.id === "motivo-alias")).toMatchObject({
+        valor: "20.0000",
+        eventos: 1,
+      });
+      expect(alertasSegunda.find((item) => item.id === "motivo-huerfano")).toBeUndefined();
+    } finally {
+      await pool.query("delete from merma.fact_merma where carga_id = $1", [cargaId]);
+      await pool.query("delete from merma.carga where id = $1", [cargaId]);
+    }
+  });
+
   it("GET /alertas reporta los registros Por Auditar con enlace a gestión", async () => {
     const carga = await pool.query<{ id: number }>(
       "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",

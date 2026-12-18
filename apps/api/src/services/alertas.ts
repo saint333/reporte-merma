@@ -31,7 +31,7 @@ type TopSku = {
 };
 
 
-type AliasCarga = {
+type MotivoCarga = {
   motivo?: string;
   filas?: number[];
   costo?: string;
@@ -74,6 +74,33 @@ export type Alerta = {
   eventos: number;
   accion?: { texto: string; filtro: string };
 };
+
+async function contarFilasDeMotivo(
+  pool: Pool,
+  cargaId: number,
+  filas: number[],
+  filtro: { sql: string; params: unknown[] },
+): Promise<{ n: number; costo: string } | undefined> {
+  const inicio = filtro.params.length + 1;
+  const { rows } = await pool.query<{ n: number; costo: string }>(
+    `
+    with base as (
+      select r.carga_id, r.origen_fila, r.costo_total
+      from merma.fact_merma r
+      join merma.dim_material m on m.codigo = r.codigo_material
+      join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
+      where ${filtro.sql}
+    )
+    select count(*)::int as n,
+           coalesce(sum(costo_total), 0)::numeric(16,4)::text as costo
+    from base
+    where carga_id = $${inicio}
+      and origen_fila = any($${inicio + 1}::int[])
+    `,
+    [...filtro.params, cargaId, filas],
+  );
+  return rows[0];
+}
 
 export async function obtenerAlertas(
   pool: Pool,
@@ -181,9 +208,15 @@ export async function obtenerAlertas(
         filtro.params,
       ),
       obtenerUltimasSemanas(pool, filtro, 2),
-      pool.query<{ id: number; aliases: AliasCarga[] | null }>(
+      pool.query<{
+        id: number;
+        alias: MotivoCarga[] | null;
+        huerfanos: MotivoCarga[] | null;
+      }>(
         `
-        select id::int as id, detalle->'motivos_alias' as aliases
+        select id::int as id,
+               detalle->'motivos_alias' as alias,
+               detalle->'motivos_no_catalogados' as huerfanos
         from merma.carga
         where estado = 'completada'
           and archivo <> 'Registro manual'
@@ -289,34 +322,52 @@ export async function obtenerAlertas(
   }
 
   const cargaActual = carga.rows[0];
-  for (const alias of cargaActual?.aliases ?? []) {
-    if (!alias.motivo || !alias.filas?.length) continue;
+  if (cargaActual) {
+    for (const alias of cargaActual.alias ?? []) {
+      if (!alias.motivo || !alias.filas?.length) continue;
+      const fila = await contarFilasDeMotivo(
+        pool,
+        cargaActual.id,
+        alias.filas,
+        filtro,
+      );
+      if (!fila || fila.n === 0) continue;
 
-    const { rows } = await pool.query<{ n: number; costo: string }>(
-      `
-      select count(*)::int as n,
-             coalesce(sum(r.costo_total), 0)::numeric(16,4)::text as costo
-      from merma.fact_merma r
-      where r.carga_id = $1
-        and r.origen_fila = any($2::int[])
-      `,
-      [cargaActual?.id, alias.filas],
-    );
+      alertas.push({
+        id: "motivo-alias",
+        severidad: "baja",
+        icono: "info",
+        titulo: `Motivo normalizado por alias: ${alias.motivo}`,
+        detalle:
+          "Se resolvió por alias al motivo del catálogo. Revisar la digitación en origen.",
+        valor: fila.costo,
+        formato: "moneda",
+        eventos: fila.n,
+      });
+    }
 
-    const fila = rows[0];
-    if (!fila || fila.n === 0) continue;
+    for (const huerfano of cargaActual.huerfanos ?? []) {
+      if (!huerfano.motivo || !huerfano.filas?.length) continue;
+      const fila = await contarFilasDeMotivo(
+        pool,
+        cargaActual.id,
+        huerfano.filas,
+        filtro,
+      );
+      if (!fila || fila.n === 0) continue;
 
-    alertas.push({
-      id: "motivo-huerfano",
-      severidad: "media",
-      icono: "alert-triangle",
-      titulo: `Motivo no catalogado: ${alias.motivo}`,
-      detalle:
-        "Se resolvió por alias al motivo del catálogo. Revisar la digitación en origen.",
-      valor: fila.costo,
-      formato: "moneda",
-      eventos: fila.n,
-    });
+      alertas.push({
+        id: "motivo-huerfano",
+        severidad: "media",
+        icono: "alert-triangle",
+        titulo: `Motivo no catalogado: ${huerfano.motivo}`,
+        detalle:
+          "No existe en el catálogo ni por alias. Revisar la digitación en origen.",
+        valor: fila.costo,
+        formato: "moneda",
+        eventos: fila.n,
+      });
+    }
   }
 
   if (pico && totalDecimal.gt(0)) {

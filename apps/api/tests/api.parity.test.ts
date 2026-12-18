@@ -438,7 +438,7 @@ suite("Paridad de la API con el reporte real", () => {
     expect(data.map((alerta: { id: string }) => alerta.id)).toEqual([
       "por-auditar",
       "duplicados",
-      "motivo-huerfano",
+      "motivo-alias",
       "pico-semanal",
       "concentracion-sku",
     ]);
@@ -454,7 +454,7 @@ suite("Paridad de la API con el reporte real", () => {
     });
     expect(data[1]).toMatchObject({ valor: "24.3581", eventos: 4 });
     expect(data[2]).toMatchObject({
-      titulo: "Motivo no catalogado: MALA IMPRESIÓN",
+      titulo: "Motivo normalizado por alias: MALA IMPRESIÓN",
       valor: "39.3084",
       eventos: 3,
     });

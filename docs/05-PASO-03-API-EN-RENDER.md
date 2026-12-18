@@ -38,7 +38,7 @@ Infraestructura transversal:
 Notas de implementación:
 
 - La proyección usa solo el rango de fechas e ignora `programa`, `familia`, `mes` y `gestion`, igual que el Excel. La respuesta lo declara en `meta.alcance`.
-- `/alertas` toma `motivo-huerfano` del reporte de la última carga completada (`carga.detalle.motivos_alias`), por lo que es una alerta de calidad de ingesta y no desaparece al filtrar por fecha.
+- `/alertas` toma `motivo-alias` y `motivo-huerfano` del reporte de la última carga completada (`carga.detalle.motivos_alias` y `carga.detalle.motivos_no_catalogados`). Ambas alertas cuentan solo los eventos dentro del filtro activo (fechas y dimensiones).
 - `/registros.csv` no pagina, aplica los mismos filtros y corta en 50,000 filas.
 
 Pruebas:
@@ -391,8 +391,8 @@ Reglas:
       "valor": "1118.1265", "formato": "moneda", "eventos": 7 },
     { "id": "duplicados", "severidad": "media",
       "titulo": "4 posibles duplicados", "valor": "0.0000", "formato": "moneda", "eventos": 4 },
-    { "id": "motivo-huerfano", "severidad": "media",
-      "titulo": "Motivo no catalogado: MALA IMPRESIÓN", "eventos": 3, "valor": "39.3094", "formato": "moneda" },
+    { "id": "motivo-alias", "severidad": "baja",
+      "titulo": "Motivo normalizado por alias: MALA IMPRESIÓN", "eventos": 3, "valor": "39.3094", "formato": "moneda" },
     { "id": "pico-semanal", "severidad": "alta",
       "titulo": "La semana 40 concentra 31.0% de la merma", "valor": "5579.3100", "formato": "moneda" },
     { "id": "concentracion-sku", "severidad": "alta",
@@ -409,6 +409,7 @@ Reglas de generación (todas con datos, ninguna hardcodeada):
 |---|---|
 | `por-auditar` | `gestion = 'Por Auditar'` y agrupación por fecha |
 | `duplicados` | `es_duplicado = true` |
+| `motivo-alias` | `motivo_original` se resolvió por alias al catálogo (aviso de normalización) |
 | `motivo-huerfano` | `motivo_original` no existe en `dim_motivo` ni en alias |
 | `pico-semanal` | semana con mayor costo; `severidad` alta si > 25% del total |
 | `concentracion-sku` | SKU con participación > 20% |

@@ -164,6 +164,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `alertas.ts:188-203` lee `detalle->'motivos_alias'` de la última carga completada y luego suma `fact_merma` por `carga_id`/`origen_fila` sin aplicar `filtro` de fechas/dimensiones; el título dice “Motivo no catalogado” aunque el detalle dice que se resolvió por alias. En el libro nuevo no hay aliases ni motivos no catalogados, por lo que la alerta no se activa actualmente; el riesgo aparece con futuras cargas.
 - **Corrección sugerida:** usar `motivos_no_catalogados` para la alerta de huérfanos reales; para aliases, informar como aviso de normalización y aplicar `where(filtros)` a la consulta de eventos.
+- **Estado (2026-12-17): resuelto.** `alertas.ts` lee `motivos_alias` y `motivos_no_catalogados` de la última carga. Los alias generan `motivo-alias` (aviso de normalización) y los huérfanos generan `motivo-huerfano`; ambos cuentan eventos con `where(filtros)`, por lo que respetan fechas y dimensiones. Se agregó prueba con una carga con alias y huérfanos en dos rangos, y se actualizó la expectativa histórica de alias.
 
 ### H-13 · Baja / futuro · Agrupación semanal solo por número ISO, sin año
 
@@ -212,7 +213,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 ### Fase 3 — Endurecimiento y futuras cargas
 
-- [ ] **H-12** Corregir consulta de aliases/huérfanos y aplicar filtros de rango.
+- [x] **H-12** Corregir consulta de aliases/huérfanos y aplicar filtros de rango.
 - [ ] **H-13** Incorporar año ISO en agrupación semanal cuando el rango cruce años.
 - [ ] **H-14** Aclarar alcance de acciones en reportes o filtrarlas.
 - [ ] Agregar prueba de regresión para el pie de `TOTAL GENERAL` del Excel fuente (validación de carga: detectar que la fila de total no cubre todas las filas).
