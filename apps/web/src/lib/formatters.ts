@@ -96,8 +96,16 @@ export function monthLabel(mes: string): string {
   return `${MESES[indice]}-${anio.slice(2)}`;
 }
 
-export function weekLabel(semana: number): string {
-  return `S${semana}`;
+export function anioSemana(inicio: string): number {
+  const [anio = 0, mes = 1, dia = 1] = inicio.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  if (Number.isNaN(fecha.getTime())) return anio;
+  fecha.setUTCDate(fecha.getUTCDate() + 3);
+  return fecha.getUTCFullYear();
+}
+
+export function weekLabel(semana: number, anio?: number): string {
+  return anio === undefined ? `S${semana}` : `S${semana}/${anio}`;
 }
 
 export function dateLabel(fecha: string): string {

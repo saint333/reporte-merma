@@ -11,6 +11,7 @@ import {
 } from "recharts";
 
 import {
+  anioSemana,
   compactMoney,
   money,
   weekLabel,
@@ -34,8 +35,14 @@ export function WeeklyLine({
   filas: SerieSemanal[];
   resumen: ResumenSemanal;
 }) {
+  const cruzaAnios =
+    new Set(filas.map((fila) => anioSemana(fila.inicio))).size > 1;
   const datos = filas.map((fila) => ({
     ...fila,
+    etiqueta: weekLabel(
+      fila.semana_iso,
+      cruzaAnios ? anioSemana(fila.inicio) : undefined,
+    ),
     costo: Number(fila.costo),
   }));
 
@@ -70,8 +77,7 @@ export function WeeklyLine({
           </defs>
           <CartesianGrid {...GRILLA} vertical={false} />
           <XAxis
-            dataKey="semana_iso"
-            tickFormatter={(valor) => weekLabel(Number(valor))}
+            dataKey="etiqueta"
             tick={EJE_TICK}
             tickLine={false}
             axisLine={false}
@@ -85,14 +91,7 @@ export function WeeklyLine({
             axisLine={false}
             width={56}
           />
-          <Tooltip
-            cursor={CURSOR_LINEA}
-            content={
-              <MermaTooltip
-                formatearEtiqueta={(valor) => weekLabel(Number(valor))}
-              />
-            }
-          />
+          <Tooltip cursor={CURSOR_LINEA} content={<MermaTooltip />} />
           <ReferenceLine
             y={Number(resumen.promedio_ajustado)}
             stroke={COLORES.muted}
@@ -106,14 +105,14 @@ export function WeeklyLine({
           />
           {pico && (
             <ReferenceDot
-              x={pico.semana_iso}
+              x={pico.etiqueta}
               y={pico.costo}
               r={4}
               fill={COLORES.red}
               stroke={COLORES.page}
               strokeWidth={1}
               label={{
-                value: `Pico S${pico.semana_iso}`,
+                value: `Pico ${pico.etiqueta}`,
                 position: "top",
                 fill: COLORES.red,
                 fontSize: 10,
@@ -135,11 +134,7 @@ export function WeeklyLine({
       <ChartTable
         titulo="Tendencia semanal de la merma"
         columnas={[
-          {
-            clave: "semana_iso",
-            etiqueta: "Semana",
-            formato: (v) => weekLabel(Number(v)),
-          },
+          { clave: "etiqueta", etiqueta: "Semana" },
           { clave: "inicio", etiqueta: "Inicio" },
           { clave: "costo", etiqueta: "Costo", formato: (v) => money(String(v)) },
           { clave: "eventos", etiqueta: "Eventos" },
@@ -149,7 +144,7 @@ export function WeeklyLine({
             formato: (v) => (v ? "Sí" : "No"),
           },
         ]}
-        filas={filas}
+        filas={datos}
       />
     </>
   );

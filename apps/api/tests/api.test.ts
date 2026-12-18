@@ -1145,6 +1145,64 @@ suite("API contra Postgres de prueba", () => {
     ]);
   });
 
+  it("agrupa semanas por inicio y no fusiona el mismo número ISO de años distintos", async () => {
+    const carga = await pool.query<{ id: number }>(
+      "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se encontró la carga de prueba");
+
+    const hashes = ["h13-2027-w37"];
+    try {
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2027-09-15', 37, '2027-09', 90000001, 60, 'ROTURA DE EMBALAJES', 1, 60, 113, $2)`,
+        [cargaId, hashes[0]],
+      );
+
+      const rango = "desde=2026-09-01&hasta=2027-09-30";
+      const kpis = await app.inject({ method: "GET", url: `/api/v1/kpis?${rango}` });
+      expect(kpis.statusCode).toBe(200);
+      expect(kpis.json().data.semana_pico).toEqual({
+        semana_iso: 36,
+        costo: "100.0000",
+      });
+
+      const alertas = await app.inject({ method: "GET", url: `/api/v1/alertas?${rango}` });
+      expect(alertas.statusCode).toBe(200);
+      const pico = alertas
+        .json()
+        .data.find((alerta: { id: string }) => alerta.id === "pico-semanal");
+      expect(pico).toMatchObject({
+        titulo: "La semana 36 de 2026 concentra 38.5% de la merma",
+        valor: "100.0000",
+        eventos: 1,
+      });
+
+      const serie = await app.inject({
+        method: "GET",
+        url: `/api/v1/series/semanal?${rango}`,
+      });
+      expect(serie.statusCode).toBe(200);
+      const semana37 = serie
+        .json()
+        .data.filter((fila: { semana_iso: number }) => fila.semana_iso === 37);
+      expect(semana37).toHaveLength(2);
+      expect(semana37.map((fila: { inicio: string }) => fila.inicio)).toEqual([
+        "2026-09-07",
+        "2027-09-13",
+      ]);
+    } finally {
+      await pool.query(
+        "delete from merma.fact_merma where hash_fila = any($1::text[])",
+        [hashes],
+      );
+    }
+  });
+
   it("GET /alertas separa alias de huérfanos y respeta el rango", async () => {
     const carga = await pool.query<{ id: number }>(
       `

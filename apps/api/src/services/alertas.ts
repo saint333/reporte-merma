@@ -2,7 +2,11 @@ import { Decimal } from "decimal.js";
 import type { Pool } from "pg";
 
 import { where, type Filtros } from "../http/filtros.js";
-import { compararSemanas, obtenerUltimasSemanas } from "./semanas.js";
+import {
+  anioSemana,
+  compararSemanas,
+  obtenerUltimasSemanas,
+} from "./semanas.js";
 
 type PorAuditar = {
   fecha: string;
@@ -13,6 +17,7 @@ type PorAuditar = {
 
 type Pico = {
   semana_iso: number;
+  inicio: string;
   costo: string;
   eventos: number;
 };
@@ -140,14 +145,14 @@ export async function obtenerAlertas(
       pool.query<{ pico: Pico | null; total: Resumen }>(
         `
         with base as (
-          select r.semana_iso, r.costo_total
+          select date_trunc('week', r.fecha)::date as inicio, r.costo_total
           ${desdeSql}
           where ${filtro.sql}
         ),
         semanal as (
-          select semana_iso, sum(costo_total) as costo, count(*)::int as eventos
+          select inicio, sum(costo_total) as costo, count(*)::int as eventos
           from base
-          group by semana_iso
+          group by inicio
         ),
         total as (
           select count(*)::int as eventos,
@@ -156,12 +161,13 @@ export async function obtenerAlertas(
         )
         select (
                  select json_build_object(
-                   'semana_iso', semana_iso,
+                   'semana_iso', to_char(inicio, 'IW')::int,
+                   'inicio', inicio::text,
                    'costo', costo::numeric(16,4)::text,
                    'eventos', eventos
                  )
                  from semanal
-                 order by costo desc, semana_iso
+                 order by costo desc, inicio
                  limit 1
                ) as pico,
                (
@@ -370,17 +376,22 @@ export async function obtenerAlertas(
     }
   }
 
+  const cruzaAnios = filtros.desde.slice(0, 4) !== filtros.hasta.slice(0, 4);
+
   if (pico && totalDecimal.gt(0)) {
     const picoCosto = new Decimal(pico.costo);
     const participacion = picoCosto.div(totalDecimal);
+    const semanaPico = cruzaAnios
+      ? `${pico.semana_iso} de ${anioSemana(pico.inicio)}`
+      : String(pico.semana_iso);
     alertas.push({
       id: "pico-semanal",
       severidad: participacion.gt(0.25) ? "alta" : "media",
       icono: "alert-triangle",
-      titulo: `La semana ${pico.semana_iso} concentra ${porcentaje(
+      titulo: `La semana ${semanaPico} concentra ${porcentaje(
         participacion,
       )} de la merma`,
-      detalle: `Semana ISO ${pico.semana_iso} con ${
+      detalle: `Semana ISO ${semanaPico} con ${
         pico.eventos
       } eventos y ${monto(pico.costo)}.`,
       valor: pico.costo,
@@ -426,11 +437,17 @@ export async function obtenerAlertas(
       const variacion = new Decimal(comparacion.variacion);
       if (variacion.abs().gte(0.5)) {
         const sentido = variacion.isNegative() ? "Caída" : "Aumento";
+        const etiquetaUltima = cruzaAnios
+          ? `${ultima.semana_iso} de ${anioSemana(ultima.inicio)}`
+          : String(ultima.semana_iso);
+        const etiquetaAnterior = cruzaAnios
+          ? `${anterior.semana_iso} de ${anioSemana(anterior.inicio)}`
+          : String(anterior.semana_iso);
         const detalle = comparacion.es_parcial
           ? comparacion.dias_comparados === 1
-            ? `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}, comparando el mismo día de la semana.`
-            : `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}, comparando los mismos ${comparacion.dias_comparados} días de la semana.`
-          : `Semana ${ultima.semana_iso} frente a la semana ${anterior.semana_iso}.`;
+            ? `Semana ${etiquetaUltima} frente a la semana ${etiquetaAnterior}, comparando el mismo día de la semana.`
+            : `Semana ${etiquetaUltima} frente a la semana ${etiquetaAnterior}, comparando los mismos ${comparacion.dias_comparados} días de la semana.`
+          : `Semana ${etiquetaUltima} frente a la semana ${etiquetaAnterior}.`;
         alertas.push({
           id: "variacion-wow",
           severidad: "media",

@@ -170,6 +170,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `kpis.ts`, `series.ts`, `proyeccion.ts` y `alertas.ts` agrupan por `semana_iso` y el frontend muestra `Sxx` sin año. Con datos de dos años, la semana 1 de 2027 se fusionaría con la semana 1 de 2026 y la serie podría tener etiquetas duplicadas.
 - **Corrección sugerida:** agrupar por inicio de semana (`date_trunc('week', fecha)`) o por `(iso_year, semana_iso)` e incluir el año en el tooltip/etiqueta cuando el rango cruce años.
+- **Estado (2026-12-17): resuelto.** `kpis.ts` y el pico de `alertas.ts` agrupan por `date_trunc('week', fecha)`. `series.ts` y `proyeccion.ts` ya agrupaban por inicio de semana. En rangos que cruzan años, las alertas de pico y WoW incluyen el año de la semana; `WeeklyLine` muestra `Sxx/AAAA` en eje, tooltip, pico y tabla cuando la serie cruza años. Se agregó prueba de regresión con dos años y la misma semana ISO.
 
 ### H-14 · Baja · Acciones correctivas no se filtran en los reportes
 
@@ -214,7 +215,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 ### Fase 3 — Endurecimiento y futuras cargas
 
 - [x] **H-12** Corregir consulta de aliases/huérfanos y aplicar filtros de rango.
-- [ ] **H-13** Incorporar año ISO en agrupación semanal cuando el rango cruce años.
+- [x] **H-13** Incorporar año ISO en agrupación semanal cuando el rango cruce años.
 - [ ] **H-14** Aclarar alcance de acciones en reportes o filtrarlas.
 - [ ] Agregar prueba de regresión para el pie de `TOTAL GENERAL` del Excel fuente (validación de carga: detectar que la fila de total no cubre todas las filas).
 - [ ] Revisión visual de los gráficos en navegador (mensual, semanal, motivos, familias, programas, Pareto) con datos de campaña y rango completo.

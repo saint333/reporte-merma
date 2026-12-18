@@ -56,9 +56,10 @@ export async function obtenerKpis(
         from base
       ),
       por_semana as (
-        select semana_iso, sum(costo_total) as costo
+        select date_trunc('week', fecha)::date as inicio,
+               sum(costo_total) as costo
         from base
-        group by semana_iso
+        group by 1
       )
       select
         t.merma_total::text as merma_total,
@@ -68,9 +69,12 @@ export async function obtenerKpis(
         t.skus_con_merma,
         (select count(*)::int from merma.dim_material where activo) as skus_total,
         (select count(*)::int from merma.fact_merma) as filas_base,
-        (select json_build_object('semana_iso', semana_iso, 'costo', round(costo, 4)::text)
+        (select json_build_object(
+                  'semana_iso', to_char(inicio, 'IW')::int,
+                  'costo', round(costo, 4)::text
+                )
            from por_semana
-          order by costo desc, semana_iso asc
+          order by costo desc, inicio asc
           limit 1) as semana_pico
       from totales t
       `,

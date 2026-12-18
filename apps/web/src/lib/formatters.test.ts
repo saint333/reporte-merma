@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  anioSemana,
   compactMoney,
   dateLabel,
   decimal,
@@ -37,6 +38,9 @@ describe("formatters", () => {
   it("formatea meses, semanas y fechas", () => {
     expect(monthLabel("2026-05")).toBe("may-26");
     expect(weekLabel(40)).toBe("S40");
+    expect(weekLabel(40, 2026)).toBe("S40/2026");
+    expect(anioSemana("2026-11-09")).toBe(2026);
+    expect(anioSemana("2025-12-29")).toBe(2026);
     expect(dateLabel("2026-11-23")).toBe("23/11/2026");
   });
 });

@@ -38,6 +38,12 @@ function aIso(fecha: Date): string {
   return fecha.toISOString().slice(0, 10);
 }
 
+export function anioSemana(fecha: string): number {
+  const jueves = fechaUtc(fecha);
+  jueves.setUTCDate(jueves.getUTCDate() + 3);
+  return jueves.getUTCFullYear();
+}
+
 export function sumarDias(fecha: string, dias: number): string {
   const resultado = fechaUtc(fecha);
   resultado.setUTCDate(resultado.getUTCDate() + dias);
