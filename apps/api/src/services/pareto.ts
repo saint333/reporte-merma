@@ -53,7 +53,6 @@ function consultaBase(filtro: { sql: string }, limite: number) {
       join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
       where ${filtro.sql}
       group by 1, 2, 3, 4
-      having sum(r.costo_total) > 0
     ),
     total as (
       select sum(costo) as total_global, count(*)::int as skus
@@ -87,8 +86,8 @@ function consultaBase(filtro: { sql: string }, limite: number) {
            eventos,
            cantidad::text as cantidad,
            costo::text as costo,
-           (costo / nullif(total_global, 0))::numeric(12,6)::text as participacion,
-           (acumulado / nullif(total_global, 0))::numeric(12,6)::text as acumulado,
+           coalesce((costo / nullif(total_global, 0))::numeric(12,6), 0)::text as participacion,
+           coalesce((acumulado / nullif(total_global, 0))::numeric(12,6), 0)::text as acumulado,
            clase_abc
     from clasificado
     order by rank
@@ -120,7 +119,6 @@ export async function obtenerPareto(
         join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
         where ${filtro.sql}
         group by 1
-        having sum(r.costo_total) > 0
       ),
       total as (
         select sum(costo) as total_global, count(*)::int as skus

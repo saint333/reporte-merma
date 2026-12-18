@@ -237,6 +237,12 @@ export async function construirReporte(
   indicador(resumen, "% controlable", kpis.kpis.controlable_pct, PORCENTAJE);
   indicador(resumen, "SKUs con merma", kpis.kpis.skus_con_merma, ENTERO);
   indicador(resumen, "SKUs en el maestro", kpis.kpis.skus_total, ENTERO);
+  const skusSinPrecio = materiales.filas.filter(
+    (fila) => numero(fila.costo) === 0,
+  ).length;
+  if (skusSinPrecio > 0) {
+    indicador(resumen, "SKUs con eventos sin costo", skusSinPrecio, ENTERO);
+  }
   indicador(
     resumen,
     "Semana pico",

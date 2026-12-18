@@ -629,6 +629,104 @@ suite("API contra Postgres de prueba", () => {
     expect(invalido.statusCode).toBe(422);
   });
 
+  it("cuenta igual los SKUs con eventos de costo 0 en KPI, Pareto, materiales y reportes", async () => {
+    const carga = await pool.query<{ id: number }>(
+      "select id from merma.carga where archivo = 'api-test.xlsx' order by id desc limit 1",
+    );
+    const cargaId = carga.rows[0]?.id;
+    if (!cargaId) throw new Error("No se encontró la carga de prueba");
+
+    const hashes = ["h6-sin-precio"];
+    try {
+      await pool.query(
+        `insert into merma.dim_material
+           (codigo, descripcion, um, valor_unitario, grupo_material, programa, unidades_por_pallet)
+         values (90000003, 'MATERIAL SIN PRECIO', 'UNI', 0, 'BOLSAS', 'GENÉRICO', 1000)`,
+      );
+      await pool.query(
+        `insert into merma.fact_merma
+           (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+            motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+         values
+           ($1, '2026-09-29', 40, '2026-09', 90000003, 5, 'ROTURA DE EMBALAJES', 0, 0, 105, $2)`,
+        [cargaId, hashes[0]],
+      );
+
+      const rango = "desde=2026-09-01&hasta=2026-09-29";
+      const [kpis, pareto, materiales, alertas, reporte] = await Promise.all([
+        app.inject({ method: "GET", url: `/api/v1/kpis?${rango}` }),
+        app.inject({ method: "GET", url: `/api/v1/pareto?${rango}` }),
+        app.inject({ method: "GET", url: `/api/v1/materiales?${rango}` }),
+        app.inject({ method: "GET", url: `/api/v1/alertas?${rango}` }),
+        app.inject({ method: "GET", url: `/api/v1/reportes.xlsx?${rango}` }),
+      ]);
+
+      expect(kpis.json().data).toMatchObject({
+        merma_total: "200.0000",
+        eventos: 5,
+        skus_con_merma: 3,
+      });
+
+      expect(pareto.json().resumen).toMatchObject({
+        skus: 3,
+        clase_a: 1,
+        clase_b: 0,
+        clase_c: 2,
+      });
+      expect(pareto.json().data).toHaveLength(3);
+      expect(pareto.json().data[2]).toMatchObject({
+        codigo: 90000003,
+        costo: "0.0000",
+        participacion: "0.000000",
+        clase_abc: "C (Bajo)",
+      });
+
+      expect(materiales.json().data).toHaveLength(3);
+      expect(materiales.json().data).toContainEqual(
+        expect.objectContaining({
+          codigo: 90000003,
+          eventos: 1,
+          cantidad: "5.0000",
+          costo: "0.0000",
+          participacion: "0.0000",
+        }),
+      );
+
+      const sinPrecio = alertas
+        .json()
+        .data.find(
+          (alerta: { id: string }) => alerta.id === "materiales-sin-precio",
+        );
+      expect(sinPrecio).toMatchObject({
+        titulo: "1 material con eventos sin costo",
+        detalle:
+          "1 evento y 5.00 unidades sin valor unitario. El costo total no incluye estos eventos; corrige el precio en el maestro.",
+        valor: "0.0000",
+        formato: "moneda",
+        eventos: 1,
+        accion: { texto: "Ver materiales", filtro: "/materiales" },
+      });
+
+      expect(reporte.statusCode).toBe(200);
+      const libro = new ExcelJS.Workbook();
+      await libro.xlsx.load(reporte.rawPayload as unknown as ArrayBuffer);
+      const indicadores = new Map<string, CellValue>();
+      libro.getWorksheet("Resumen")?.eachRow((fila) => {
+        indicadores.set(String(fila.getCell(1).value), fila.getCell(2).value);
+      });
+      expect(indicadores.get("SKUs con merma")).toBe(3);
+      expect(indicadores.get("Materiales con merma")).toBe(3);
+      expect(indicadores.get("SKUs con eventos sin costo")).toBe(1);
+      expect(libro.getWorksheet("Materiales")?.rowCount).toBe(5);
+    } finally {
+      await pool.query(
+        "delete from merma.fact_merma where hash_fila = any($1::text[])",
+        [hashes],
+      );
+      await pool.query("delete from merma.dim_material where codigo = 90000003");
+    }
+  });
+
   it("GET /proyeccion calcula los tres escenarios", async () => {
     const res = await app.inject({
       method: "GET",

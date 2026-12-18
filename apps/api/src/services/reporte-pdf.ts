@@ -696,9 +696,15 @@ function construirNarrativa(
   );
 
   const parrafos: string[] = [];
-  if (total <= 0) {
+  if (k.eventos === 0) {
     parrafos.push(
       `En el periodo del ${fechaCorta(filtros.desde)} al ${fechaCorta(filtros.hasta)} no se registraron eventos de merma con los filtros aplicados.`,
+    );
+    return { parrafos, hallazgos: [] };
+  }
+  if (total <= 0) {
+    parrafos.push(
+      `En el periodo del ${fechaCorta(filtros.desde)} al ${fechaCorta(filtros.hasta)} se registraron ${entero(k.eventos)} eventos de merma, pero el costo total es $0.00 porque los materiales no tienen valor unitario en el maestro.`,
     );
     return { parrafos, hallazgos: [] };
   }
@@ -709,6 +715,12 @@ function construirNarrativa(
   parrafos.push(
     `La merma controlable suma ${dinero(controlable)} (${porcentaje(k.controlable_pct)} del total) y la no controlable ${dinero(noControlable)}. Cada punto porcentual de reducción sobre lo controlable equivale a ${dinero(controlable / 100)}.`,
   );
+  const sinPrecio = datos.materiales.filas.filter((fila) => n(fila.costo) === 0);
+  if (sinPrecio.length > 0) {
+    parrafos.push(
+      `El conteo de SKUs con merma incluye ${entero(sinPrecio.length)} ${sinPrecio.length === 1 ? "material" : "materiales"} con eventos de costo $0.00 porque no tienen valor unitario en el maestro. Esos eventos cuentan como SKU con merma, pero no suman al costo total.`,
+    );
+  }
 
   const hallazgos: { titulo: string; texto: string }[] = [];
 
@@ -734,6 +746,12 @@ function construirNarrativa(
     hallazgos.push({
       titulo: "Mayor impacto por material:",
       texto: `${topMaterial.descripcion} (código ${topMaterial.codigo}, ${topMaterial.familia}) suma ${dinero(topMaterial.costo)} (${porcentaje(n(topMaterial.participacion))} del costo). Los 5 materiales de mayor costo concentran ${porcentaje(top5Part.toNumber())} del total.`,
+    });
+  }
+  if (sinPrecio.length > 0) {
+    hallazgos.push({
+      titulo: "Materiales sin precio:",
+      texto: `hay ${entero(sinPrecio.length)} SKUs con eventos de costo $0.00; completa su valor unitario en el maestro.`,
     });
   }
   if (k.semana_pico) {

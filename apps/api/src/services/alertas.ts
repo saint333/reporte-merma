@@ -37,6 +37,12 @@ type AliasCarga = {
   costo?: string;
 };
 
+type SinPrecio = {
+  skus: number;
+  eventos: number;
+  cantidad: string;
+};
+
 const formatoMonto = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -80,7 +86,7 @@ export async function obtenerAlertas(
     join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
   `;
 
-  const [porAuditar, duplicados, resumen, topSku, ultimasSemanas, carga] =
+  const [porAuditar, duplicados, resumen, topSku, ultimasSemanas, carga, sinPrecio] =
     await Promise.all([
       pool.query<PorAuditar>(
         `
@@ -185,12 +191,22 @@ export async function obtenerAlertas(
         limit 1
         `,
       ),
+      pool.query<SinPrecio>(
+        `
+        select count(distinct r.codigo_material)::int as skus,
+               count(*)::int as eventos,
+               coalesce(sum(r.cantidad), 0)::numeric(16,4)::text as cantidad
+        ${desdeSql}
+        where ${filtro.sql} and r.costo_total = 0
+        `,
+        filtro.params,
+      ),
     ]);
 
   const total = resumen.rows[0]?.total ?? { eventos: 0, costo: "0.0000" };
   const pico = resumen.rows[0]?.pico ?? null;
 
-  if (total.eventos === 0 || Number(total.costo) === 0) {
+  if (total.eventos === 0) {
     return [
       {
         id: "sin-datos",
@@ -253,6 +269,25 @@ export async function obtenerAlertas(
     });
   }
 
+  const sinPrecioFila = sinPrecio.rows[0];
+  if (sinPrecioFila && sinPrecioFila.skus > 0) {
+    const skus = sinPrecioFila.skus;
+    const eventos = sinPrecioFila.eventos;
+    alertas.push({
+      id: "materiales-sin-precio",
+      severidad: "media",
+      icono: "alert-triangle",
+      titulo: `${skus} ${skus === 1 ? "material" : "materiales"} con eventos sin costo`,
+      detalle: `${eventos} ${eventos === 1 ? "evento" : "eventos"} y ${formatoMonto.format(
+        Number(sinPrecioFila.cantidad),
+      )} unidades sin valor unitario. El costo total no incluye estos eventos; corrige el precio en el maestro.`,
+      accion: { texto: "Ver materiales", filtro: "/materiales" },
+      valor: "0.0000",
+      formato: "moneda",
+      eventos,
+    });
+  }
+
   const cargaActual = carga.rows[0];
   for (const alias of cargaActual?.aliases ?? []) {
     if (!alias.motivo || !alias.filas?.length) continue;
@@ -284,7 +319,7 @@ export async function obtenerAlertas(
     });
   }
 
-  if (pico) {
+  if (pico && totalDecimal.gt(0)) {
     const picoCosto = new Decimal(pico.costo);
     const participacion = picoCosto.div(totalDecimal);
     alertas.push({

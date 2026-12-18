@@ -180,7 +180,7 @@ export default function AnalisisPage() {
                 Pareto completo
               </h2>
               <p className="text-muted mt-1 text-xs leading-relaxed">
-                Todas las SKUs con merma en el rango; haz clic para ver eventos
+                Todas las SKUs con merma en el rango, incluidas las de costo $0 sin valor unitario; haz clic para ver eventos
               </p>
             </div>
             <div className="shrink-0">

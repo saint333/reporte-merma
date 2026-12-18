@@ -52,7 +52,7 @@ export async function obtenerKpis(
           count(*)::int as eventos,
           coalesce(sum(costo_total) filter (where gestionabilidad = 'Controlable'), 0)::numeric(16,4) as merma_controlable,
           coalesce(round(sum(cantidad / unidades_por_pallet), 6), 0)::numeric(16,6) as pallets_equiv,
-          count(distinct codigo_material) filter (where costo_total > 0)::int as skus_con_merma
+          count(distinct codigo_material)::int as skus_con_merma
         from base
       ),
       por_semana as (

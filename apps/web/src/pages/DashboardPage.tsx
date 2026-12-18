@@ -276,7 +276,7 @@ export default function DashboardPage() {
 
           <SectionCard
             titulo="Pareto de SKUs"
-            subtitulo="Selecciona una fila para ver sus eventos"
+            subtitulo="Selecciona una fila para ver sus eventos; incluye SKUs con eventos de costo $0"
             accion={
               pareto.data ? (
                 <div className="flex gap-1.5">

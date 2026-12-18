@@ -127,6 +127,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - **Efecto en la API:** `kpis.ts:54` cuenta `count(distinct codigo_material) filter (where costo_total > 0)`; `pareto.ts` hace `having sum(r.costo_total) > 0`; `materiales.ts` no filtra por costo. Resultado en “Todo el registro”: **87 SKUs con eventos**, pero KPI/Pareto dicen **83 SKUs con merma**; la hoja `Materiales` del Excel exportado lista 87 filas y el resumen muestra 83. El PDF también usa 83 (“materiales con merma” en Pareto) mientras la merma total no incluye el costo de esos 4 SKUs.
 - **Impacto:** subestimación del costo de diciembre (no cuantificable sin precio) y contradicción de conteos en la misma pantalla/reporte.
 - **Corrección sugerida:** completar los valores unitarios en `DATOS`; decidir si “SKU con merma” debe contar cualquier SKU con eventos (87) o solo con costo valorizado (83) y aplicar el mismo criterio en KPI, Pareto y Materiales; documentar en el tooltip. Idealmente incluir una alerta de calidad por “materiales con eventos y costo 0”.
+- **Estado (2026-12-17): resuelto.** Se unificó el criterio: “SKU con merma” cuenta todo material con eventos, incluso si su costo es $0 por falta de valor unitario. KPI, Pareto, Materiales, PDF y Excel usan el mismo criterio; el libro nuevo muestra 87 SKUs. Los 4 NATURIPE sin precio quedan al final del Pareto con clase C y costo $0; su valor no se inventó. Se agregó la alerta `materiales-sin-precio` (4 materiales, 4 eventos, 318.00 unidades) y una nota visible en KPI, Materiales, Análisis, Dashboard y reportes. Para cerrar el costo, completa el valor unitario de estos materiales en `DATOS` o en el catálogo; los eventos históricos conservan su snapshot en $0.
 
 ### H-07 · Media · La vista por defecto (corte 11/11) oculta 27% del costo del libro nuevo
 
@@ -197,7 +198,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 ### Fase 2 — Calidad de datos y defectos visibles
 
-- [ ] **H-06** Completar precios NATURIPE en `DATOS` o documentar la omisión; unificar conteo 83/87 en KPI, Pareto, Materiales y reportes. Criterio: un solo número de SKUs con merma y explicación visible.
+- [x] **H-06** Completar precios NATURIPE en `DATOS` o documentar la omisión; unificar conteo 83/87 en KPI, Pareto, Materiales y reportes. Criterio cumplido: se documenta la omisión de precios, todos los conteos usan SKUs con eventos (87 en el libro nuevo) y la alerta/notas explican los SKUs de costo $0.
 - [ ] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla.
 - [ ] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
 - [ ] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).

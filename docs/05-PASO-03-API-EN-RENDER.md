@@ -226,7 +226,7 @@ Definiciones (idénticas al Excel):
 | `merma_controlable` | `SUM` donde `gestion='Controlable'` |
 | `controlable_pct` | `controlable / total` |
 | `pallets_equiv` | `SUM(cantidad / unidades_por_pallet)` |
-| `skus_con_merma` | `COUNT(DISTINCT codigo_material)` con `costo > 0` |
+| `skus_con_merma` | `COUNT(DISTINCT codigo_material)` con eventos; incluye SKUs con costo $0 sin valor unitario. El mismo criterio se usa en Pareto, Materiales y reportes. |
 | `semana_pico` | semana con mayor `SUM(costo)` en el rango |
 
 Implementación: **una sola consulta** con CTE para evitar 8 round-trips.
@@ -250,7 +250,7 @@ select
   count(*)                                                     as eventos,
   sum(costo_total) filter (where gestionabilidad='Controlable') as merma_controlable,
   sum(cantidad / unidades_por_pallet)                          as pallets_equiv,
-  count(distinct codigo_material) filter (where costo_total > 0) as skus_con_merma
+  count(distinct codigo_material) as skus_con_merma
 from base;
 ```
 

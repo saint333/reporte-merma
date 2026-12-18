@@ -75,7 +75,7 @@ export function KpiStrip({
         tono="purple"
         cargando={cargando}
         icono={<i className="pi pi-box text-lg" />}
-        tooltip="Equivalente en pallets de la merma del rango"
+        tooltip="Equivalente en pallets de la merma del rango. SKUs con merma cuenta todos los materiales con eventos, incluso los de costo $0 por falta de valor unitario."
       />
       <KpiCard
         etiqueta="Cierre meta"

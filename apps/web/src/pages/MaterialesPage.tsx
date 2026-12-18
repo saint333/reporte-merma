@@ -24,13 +24,18 @@ export default function MaterialesPage() {
 
   const filas = materiales.data?.data ?? [];
   const total = materiales.data?.total;
+  const sinPrecio = filas.filter((fila) => Number(fila.costo) === 0).length;
 
   return (
     <div className="space-y-4">
       <PageHeader
         eyebrow="Datos"
         titulo="Materiales"
-        descripcion="Acumulados de merma por SKU en el corte seleccionado. Abre un material para ver su historial de cambios."
+        descripcion={
+          sinPrecio > 0
+            ? `Acumulados de merma por SKU en el corte seleccionado. Incluye ${integer(sinPrecio)} ${sinPrecio === 1 ? "SKU" : "SKUs"} con eventos de costo $0.00 sin valor unitario: cuentan como SKU con merma, pero no suman al costo. Abre un material para ver su historial de cambios.`
+            : "Acumulados de merma por SKU en el corte seleccionado. Abre un material para ver su historial de cambios."
+        }
         acciones={
           total ? (
             <>
