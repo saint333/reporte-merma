@@ -6,7 +6,11 @@ import PDFDocument from "pdfkit";
 import type { Pool } from "pg";
 
 import { filtrosMeta, type Filtros } from "../http/filtros.js";
-import { recolectarReporte, type DatosReporte } from "./reportes.js";
+import {
+  NOTA_ACCIONES,
+  recolectarReporte,
+  type DatosReporte,
+} from "./reportes.js";
 
 const MARGEN = 42;
 const ANCHO_PAGINA = 595.28;
@@ -787,7 +791,7 @@ function construirNarrativa(
     ).length;
     hallazgos.push({
       titulo: "Acciones correctivas:",
-      texto: `hay ${entero(datos.acciones.total)} acciones registradas, ${entero(abiertas.length)} abiertas y ${entero(completadas)} completadas.`,
+      texto: `hay ${entero(datos.acciones.total)} acciones registradas a la fecha (sin filtrar por el periodo), ${entero(abiertas.length)} abiertas y ${entero(completadas)} completadas.`,
     });
   }
 
@@ -1344,6 +1348,7 @@ export async function construirReportePdf(
 
   // 8. Acciones correctivas
   tituloSeccion(ctx, 8, "Acciones correctivas");
+  nota(ctx, NOTA_ACCIONES);
   if (datos.acciones.total > 0) {
     const porEstado = new Map<string, number>();
     const porPrioridad = new Map<string, number>();

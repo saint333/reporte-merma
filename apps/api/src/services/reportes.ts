@@ -19,6 +19,9 @@ const PORCENTAJE = "0.00%";
 
 const REDONDEO = Decimal.ROUND_HALF_UP;
 
+export const NOTA_ACCIONES =
+  "Acciones registradas a la fecha; no se filtran por el periodo seleccionado.";
+
 type Columna = {
   header: string;
   key: string;
@@ -260,6 +263,7 @@ export async function construirReporte(
 
   filaResumen(resumen, "Acciones correctivas");
   indicador(resumen, "Acciones registradas", acciones.total, ENTERO);
+  indicador(resumen, "Alcance de acciones", NOTA_ACCIONES);
 
   const periodo = nuevaHoja(libro, "Periodo", [
     { header: "Mes", key: "mes", width: 12 },
@@ -370,6 +374,8 @@ export async function construirReporte(
     { header: "Ahorro estimado", key: "ahorro_estimado", formato: MONEDA },
     { header: "Ahorro comprobado", key: "ahorro_comprobado", formato: MONEDA },
   ]);
+  const notaAcciones = hojaAcciones.addRow({ titulo: NOTA_ACCIONES });
+  notaAcciones.font = { italic: true };
   for (const fila of acciones.filas) {
     hojaAcciones.addRow({
       id: fila.id,

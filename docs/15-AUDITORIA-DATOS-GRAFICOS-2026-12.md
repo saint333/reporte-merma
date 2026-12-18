@@ -176,6 +176,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `reportes.ts:162` llama `listarAcciones(pool, { page: 1, perPage: 10_000 })` sin filtros de fecha; la hoja `Acciones` y los conteos de acciones del Excel/PDF incluyen todas las acciones registradas, aunque el reporte tenga un periodo o dimensión seleccionada. Puede ser intencional (seguimiento vigente), pero no se aclara en el reporte.
 - **Corrección sugerida:** aclarar en el reporte que las acciones son “registradas a la fecha, no filtradas por periodo”, o agregar filtro por fecha de creación/objetivo si negocio lo requiere.
+- **Estado (2026-12-17): resuelto.** El reporte Excel lo aclara en la hoja `Resumen` y en la nota superior de `Acciones`; el PDF lo agrega en el resumen ejecutivo y en la sección 8; la página de Reportes describe el alcance en la tarjeta de contenido. Se mantiene el comportamiento actual (acciones registradas a la fecha) hasta que negocio defina un filtro por fecha.
 
 ---
 
@@ -216,7 +217,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - [x] **H-12** Corregir consulta de aliases/huérfanos y aplicar filtros de rango.
 - [x] **H-13** Incorporar año ISO en agrupación semanal cuando el rango cruce años.
-- [ ] **H-14** Aclarar alcance de acciones en reportes o filtrarlas.
+- [x] **H-14** Aclarar alcance de acciones en reportes o filtrarlas.
 - [ ] Agregar prueba de regresión para el pie de `TOTAL GENERAL` del Excel fuente (validación de carga: detectar que la fila de total no cubre todas las filas).
 - [ ] Revisión visual de los gráficos en navegador (mensual, semanal, motivos, familias, programas, Pareto) con datos de campaña y rango completo.
 

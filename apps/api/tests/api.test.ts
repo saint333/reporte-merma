@@ -975,6 +975,14 @@ suite("API contra Postgres de prueba", () => {
     expect(indicadores.get("Eventos")).toBe(4);
     expect(indicadores.get("Pallets equivalentes")).toBeCloseTo(0.25, 6);
     expect(indicadores.get("Materiales con merma")).toBe(2);
+    expect(indicadores.get("Alcance de acciones")).toBe(
+      "Acciones registradas a la fecha; no se filtran por el periodo seleccionado.",
+    );
+
+    const acciones = libro.getWorksheet("Acciones");
+    expect(acciones?.getRow(2).getCell(2).value).toBe(
+      "Acciones registradas a la fecha; no se filtran por el periodo seleccionado.",
+    );
 
     const periodo = libro.getWorksheet("Periodo");
     expect(periodo?.getRow(2).getCell(1).value).toBe("2026-09");

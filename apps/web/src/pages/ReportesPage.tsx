@@ -40,7 +40,8 @@ const HOJAS = [
   },
   {
     nombre: "Acciones",
-    detalle: "Acciones correctivas con responsable, estado y ahorros.",
+    detalle:
+      "Acciones correctivas con responsable, estado y ahorros; registradas a la fecha, no filtradas por el periodo.",
   },
   {
     nombre: "Proyeccion",
@@ -195,7 +196,7 @@ export default function ReportesPage() {
           <li>Pareto de materiales críticos y detalle de la clase A.</li>
           <li>Motivos, familias, programas y gestionabilidad.</li>
           <li>Proyección de cierre con escenarios.</li>
-          <li>Acciones correctivas y recomendaciones para el próximo corte.</li>
+          <li>Acciones correctivas registradas a la fecha (sin filtro de periodo) y recomendaciones.</li>
         </ul>
       </Card>
     </div>
