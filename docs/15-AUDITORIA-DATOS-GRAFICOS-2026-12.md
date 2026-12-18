@@ -158,6 +158,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `DashboardPage.tsx:323`: `del costo · {pareto.data.resumen.costo_top} en valor`. `costo_top` es un string de la API (`"12001.9464"`), por lo que la UI mostraría `12001.9464` sin `$`, separador de miles ni 2 decimales.
 - **Corrección sugerida:** envolver con `money(pareto.data.resumen.costo_top)`.
+- **Estado (2026-12-17): resuelto.** El texto del Pareto en el dashboard usa `money(pareto.data.resumen.costo_top)`.
 
 ### H-12 · Baja · Alerta de aliases/huérfanos no respeta el rango y mezcla alias con “no catalogado”
 
@@ -207,7 +208,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - [x] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
 - [x] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
 - [x] **H-10** Etiqueta dinámica de semanas en escenarios.
-- [ ] **H-11** Formatear `costo_top` como moneda en dashboard.
+- [x] **H-11** Formatear `costo_top` como moneda en dashboard.
 
 ### Fase 3 — Endurecimiento y futuras cargas
 

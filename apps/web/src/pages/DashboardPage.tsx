@@ -320,7 +320,7 @@ export default function DashboardPage() {
                         )
                       : "—"}
                   </span>{" "}
-                  del costo · {pareto.data.resumen.costo_top} en valor
+                  del costo · {money(pareto.data.resumen.costo_top)} en valor
                 </div>
                 <ParetoTable
                   filas={pareto.data.data}
