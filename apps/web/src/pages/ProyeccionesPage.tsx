@@ -168,6 +168,9 @@ export default function ProyeccionesPage() {
           <>
             <EscenariosProyeccion
               escenarios={proyeccion.data?.escenarios ?? []}
+              semanasRestantes={
+                proyeccion.data?.parametros.semanas_restantes ?? 6
+              }
             />
             <p className="text-muted border-border mt-4 border-t pt-3 text-[11px] leading-relaxed">
               Tendencial usa el promedio global; base usa el promedio sin

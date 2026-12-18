@@ -152,6 +152,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `EscenariosProyeccion.tsx:46` muestra literal “Próximas 6 semanas”, mientras `ProyeccionesPage` permite cambiar `semanas_restantes` (1–52) y la API devuelve `parametros.semanas_restantes`. El campo de contrato `proyeccion_6s` mantiene el nombre aunque el valor corresponda a N semanas.
 - **Corrección sugerida:** pasar `semanasRestantes` al componente y mostrar `Próximas ${n} semanas`; idealmente renombrar el campo a `proyeccion_periodo` con compatibilidad.
+- **Estado (2026-12-17): resuelto.** `EscenariosProyeccion` recibe `semanasRestantes` y muestra `Próximas N semanas` (singular si es 1); `AnalisisPage` y `ProyeccionesPage` pasan `parametros.semanas_restantes`. El campo de contrato se mantiene como `proyeccion_6s` para no romper compatibilidad.
 
 ### H-11 · Baja · Texto del Pareto en dashboard muestra el costo sin formato de moneda
 
@@ -205,7 +206,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - [x] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla. Criterio cumplido: la vista por defecto se etiqueta como cerrada al 11/11, muestra la fecha máxima disponible (14/12/2026) y avisa con acceso directo a “Todo el registro”; queda pendiente la confirmación de negocio para extender la campaña.
 - [x] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
 - [x] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
-- [ ] **H-10** Etiqueta dinámica de semanas en escenarios.
+- [x] **H-10** Etiqueta dinámica de semanas en escenarios.
 - [ ] **H-11** Formatear `costo_top` como moneda en dashboard.
 
 ### Fase 3 — Endurecimiento y futuras cargas

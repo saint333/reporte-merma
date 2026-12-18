@@ -80,6 +80,9 @@ export default function AnalisisPage() {
           <>
             <EscenariosProyeccion
               escenarios={proyeccion.data?.escenarios ?? []}
+              semanasRestantes={
+                proyeccion.data?.parametros.semanas_restantes ?? 6
+              }
             />
 
             {parametros && (

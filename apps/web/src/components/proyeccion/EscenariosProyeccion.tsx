@@ -6,8 +6,10 @@ import type { Proyeccion } from "../../lib/types";
 
 export function EscenariosProyeccion({
   escenarios,
+  semanasRestantes = 6,
 }: {
   escenarios: Proyeccion["escenarios"];
+  semanasRestantes?: number;
 }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -43,7 +45,10 @@ export function EscenariosProyeccion({
               <dd className="text-ink tabular-nums">{money(escenario.tasa)}</dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt>Próximas 6 semanas</dt>
+              <dt>
+                Próximas {semanasRestantes}{" "}
+                {semanasRestantes === 1 ? "semana" : "semanas"}
+              </dt>
               <dd className="text-ink tabular-nums">
                 {money(escenario.proyeccion_6s)}
               </dd>
