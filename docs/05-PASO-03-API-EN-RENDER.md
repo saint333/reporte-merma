@@ -184,7 +184,7 @@ Devuelve todo lo necesario para pintar la barra de filtros y el encabezado.
     "familias": ["BOLSAS","CAJAS","CLAMSHELL","ETIQUETAS","INTERCONECTORES","MOLDES","PALLETS","RIBBON"],
     "gestiones": ["Controlable","Estándar Técnico","Por Auditar","Recuperable Proveedor"],
     "vistas": [
-      { "id": "campania-28s", "nombre": "Campaña 28 semanas (corte 11/11)",
+      { "id": "campania-28s", "nombre": "Campaña cerrada al 11/11 (no incluye datos posteriores)",
         "desde": "2026-05-08", "hasta": "2026-11-11" },
       { "id": "todo", "nombre": "Todo el registro", "desde": "2026-05-08", "hasta": "2026-11-23" }
     ],
@@ -195,7 +195,7 @@ Devuelve todo lo necesario para pintar la barra de filtros y el encabezado.
 }
 ```
 
-Las `vistas` resuelven H1/H10: el usuario elige “corte 28 semanas” o “todo”, sin que el sistema mienta.
+Las `vistas` resuelven H1/H10: el usuario elige “campaña cerrada al 11/11” o “todo”, sin que el sistema mienta. La vista de campaña se mantiene por defecto mientras negocio confirme el corte; la UI muestra la fecha máxima disponible y un aviso con acceso a “Todo el registro” cuando hay datos posteriores.
 
 ### 3.3 `GET /kpis`
 

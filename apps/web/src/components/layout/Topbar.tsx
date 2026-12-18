@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 
 import logo from "../../assets/logo.jpg";
 import { cerrarSesion } from "../../lib/api";
-import { dateTimeLabel } from "../../lib/formatters";
+import { dateLabel, dateTimeLabel } from "../../lib/formatters";
 import { useFiltros } from "../../lib/filters";
 import { metaQuery } from "../../lib/queries";
 import { leerSesion } from "../../lib/sesion";
@@ -111,6 +111,9 @@ export function Topbar({
             </p>
             <p className="text-muted mt-0.5 truncate text-[11px]">
               Lambayeque · Campaña 2026
+              {meta.data?.rango.max
+                ? ` · Datos hasta ${dateLabel(meta.data.rango.max)}`
+                : ""}
               {meta.data?.ultima_carga
                 ? ` · Última carga ${dateTimeLabel(
                     meta.data.ultima_carga.creada_en,

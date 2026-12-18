@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import type { Filtros } from "./types";
+import type { Filtros, MetaData } from "./types";
 
 export const CAMPANIA = {
   id: "campania-28s",
@@ -71,6 +71,19 @@ export function useFiltros() {
     limpiar,
     hayFiltros,
   };
+}
+
+export function avisoCorte(
+  filtros: Pick<Filtros, "desde" | "hasta">,
+  meta: Pick<MetaData, "rango" | "vistas"> | undefined,
+): { max: string } | null {
+  const max = meta?.rango.max;
+  if (!max || max <= filtros.hasta) return null;
+
+  const vista = meta.vistas.find(
+    (opcion) => opcion.desde === filtros.desde && opcion.hasta === filtros.hasta,
+  );
+  return vista?.id === CAMPANIA.id ? { max } : null;
 }
 
 export function paramsFiltros(filtros: Filtros): Record<string, string> {

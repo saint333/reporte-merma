@@ -122,6 +122,12 @@ suite("API contra Postgres de prueba", () => {
       "campania-28s",
       "todo",
     ]);
+    expect(body.data.vistas).toContainEqual({
+      id: "campania-28s",
+      nombre: "Campaña cerrada al 11/11 (no incluye datos posteriores)",
+      desde: "2026-05-08",
+      hasta: "2026-11-11",
+    });
     expect(body.data.ultima_carga.archivo).toBe("api-test.xlsx");
     expect(typeof body.data.ultima_carga.id).toBe("number");
     expect(body.meta.moneda).toBe("USD");

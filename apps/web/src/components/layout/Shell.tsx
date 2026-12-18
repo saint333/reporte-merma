@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { Skeleton } from "primereact/skeleton";
+import { AvisoCorte } from "./AvisoCorte";
 import { FilterBar } from "./FilterBar";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -62,6 +63,8 @@ export function Shell() {
         onAbrirMenu={() => setMenuAbierto(true)}
         menuAbierto={menuAbierto}
       />
+
+      <AvisoCorte />
 
       <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 lg:px-6">
         <FilterBar />

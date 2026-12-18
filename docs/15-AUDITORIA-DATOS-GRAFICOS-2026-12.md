@@ -134,6 +134,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - **Evidencia:** `apps/web/src/lib/filters.ts:6-8` fija `CAMPANIA` del 2026-05-08 al 2026-11-11. `/meta` publica esa vista y “Todo el registro” hasta 2026-12-14. El libro nuevo tiene 445 eventos y **$5,838.0342 (27.16% del costo total)** posteriores al 11/11, con 10 SKUs nuevos respecto de la campaña (incluidos los 4 NATURIPE sin precio).
 - **Impacto:** al abrir el dashboard sin cambiar la vista no se ve lo registrado entre el 12/11 y el 14/12. Puede ser correcto si la “campaña de 28 semanas” cerró el 11/11, pero no está claro en la UI ni en la documentación frente a un libro que sigue cargando datos.
 - **Corrección sugerida:** confirmar con negocio si el corte de campaña sigue en 11/11 o debe extenderse; si se mantiene, etiquetar claramente “Campaña cerrada al 11/11 (no incluye datos posteriores)” y mostrar la fecha máxima disponible. Si continúa la campaña, actualizar la vista por defecto y las pruebas.
+- **Estado (2026-12-17): resuelto el riesgo de ocultamiento; falta confirmación de negocio sobre el corte.** Se mantiene la campaña como vista por defecto, pero `/meta` la publica como “Campaña cerrada al 11/11 (no incluye datos posteriores)”. La barra superior muestra “Datos hasta 14/12/2026” y, cuando hay datos posteriores, aparece un aviso visible con un enlace “Ver todo el registro” que aplica el rango completo. Si negocio confirma que la campaña sigue abierta, el siguiente cambio es mover `CAMPANIA` al máximo disponible.
 
 ### H-08 · Media · Pruebas y documentación de paridad siguen ancladas al libro viejo
 
@@ -199,7 +200,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 ### Fase 2 — Calidad de datos y defectos visibles
 
 - [x] **H-06** Completar precios NATURIPE en `DATOS` o documentar la omisión; unificar conteo 83/87 en KPI, Pareto, Materiales y reportes. Criterio cumplido: se documenta la omisión de precios, todos los conteos usan SKUs con eventos (87 en el libro nuevo) y la alerta/notas explican los SKUs de costo $0.
-- [ ] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla.
+- [x] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla. Criterio cumplido: la vista por defecto se etiqueta como cerrada al 11/11, muestra la fecha máxima disponible (14/12/2026) y avisa con acceso directo a “Todo el registro”; queda pendiente la confirmación de negocio para extender la campaña.
 - [ ] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
 - [ ] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
 - [ ] **H-10** Etiqueta dinámica de semanas en escenarios.

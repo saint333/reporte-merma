@@ -61,7 +61,7 @@ export function registrarMeta(app: FastifyInstance, pool: Pool): void {
               ? [
                   {
                     id: "campania-28s",
-                    nombre: "Campaña 28 semanas (corte 11/11)",
+                    nombre: "Campaña cerrada al 11/11 (no incluye datos posteriores)",
                     desde: "2026-05-08",
                     hasta: "2026-11-11",
                   },
