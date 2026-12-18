@@ -57,10 +57,27 @@ jobs:
           DATABASE_URL: postgresql://merma:merma@localhost:5432/merma_test
         run: npm run db:migrate
 
+      - name: Cargar el libro vigente para paridad
+        id: libro_vigente
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://merma:merma@localhost:5432/merma_parity
+        run: |
+          if [ ! -f "../../REPORTE MERMA .PISO PACKING (1).xlsx" ]; then
+            echo "disponible=false" >> "$GITHUB_OUTPUT"
+            echo "El libro vigente está ignorado en git; se omite la paridad del libro vigente."
+            exit 0
+          fi
+          psql postgresql://merma:merma@localhost:5432/postgres -c "CREATE DATABASE merma_parity"
+          npm run db:migrate
+          npm run etl -- --file "../../REPORTE MERMA .PISO PACKING (1).xlsx" --mode append
+          echo "disponible=true" >> "$GITHUB_OUTPUT"
+
       - name: Typecheck y pruebas de la API
         working-directory: apps/api
         env:
           TEST_DATABASE_URL: postgresql://merma:merma@localhost:5432/merma_test
+          PARITY_LIBRO_NUEVO_DATABASE_URL: ${{ steps.libro_vigente.outputs.disponible == 'true' && 'postgresql://merma:merma@localhost:5432/merma_parity' || '' }}
         run: |
           npm run typecheck
           npm test

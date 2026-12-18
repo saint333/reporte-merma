@@ -1,0 +1,413 @@
+{
+  "fuente": "REPORTE MERMA .PISO PACKING (1).xlsx",
+  "generado_en": "2026-12-17",
+  "ventana": {
+    "desde": "2026-05-08",
+    "hasta": "2026-11-11",
+    "semanas": 28
+  },
+  "rango": {
+    "min": "2026-05-08",
+    "max": "2026-12-14",
+    "dias": 221
+  },
+  "totales": {
+    "registros": 2074,
+    "materiales": 112,
+    "motivos": 15
+  },
+  "kpis": {
+    "merma_total": "15659.4153",
+    "eventos": 1629,
+    "ticket_promedio": "9.6129",
+    "merma_controlable": "11939.3347",
+    "controlable_pct": 0.7624,
+    "pallets_equiv": "15.205430",
+    "skus_con_merma": 77,
+    "skus_total": 112,
+    "semana_pico": {
+      "semana_iso": 39,
+      "costo": "3437.7601"
+    },
+    "variacion_ultima_semana": -0.1548
+  },
+  "completo": {
+    "merma_total": "21497.4495",
+    "eventos": 2074,
+    "skus_con_merma": 87,
+    "skus_total": 112
+  },
+  "mensual": [
+    {
+      "mes": "2026-05",
+      "eventos": 84,
+      "costo": "162.3657",
+      "participacion": "0.0104"
+    },
+    {
+      "mes": "2026-06",
+      "eventos": 172,
+      "costo": "430.1129",
+      "participacion": "0.0275"
+    },
+    {
+      "mes": "2026-07",
+      "eventos": 285,
+      "costo": "1030.5183",
+      "participacion": "0.0658"
+    },
+    {
+      "mes": "2026-08",
+      "eventos": 307,
+      "costo": "2845.8041",
+      "participacion": "0.1817"
+    },
+    {
+      "mes": "2026-09",
+      "eventos": 334,
+      "costo": "7138.9082",
+      "participacion": "0.4559"
+    },
+    {
+      "mes": "2026-10",
+      "eventos": 320,
+      "costo": "2715.2266",
+      "participacion": "0.1734"
+    },
+    {
+      "mes": "2026-11",
+      "eventos": 127,
+      "costo": "1336.4795",
+      "participacion": "0.0853"
+    }
+  ],
+  "semanal": {
+    "filas": 28,
+    "primera": {
+      "semana_iso": 19,
+      "inicio": "2026-05-04",
+      "eventos": 1,
+      "costo": "0.2904",
+      "wow_costo": null,
+      "wow_pct": null,
+      "es_atipica": false,
+      "es_parcial": true,
+      "dias_en_rango": 3
+    },
+    "ultima": {
+      "semana_iso": 46,
+      "inicio": "2026-11-09",
+      "eventos": 57,
+      "costo": "478.4988",
+      "wow_costo": "-87.6316",
+      "wow_pct": -0.1548,
+      "es_atipica": false,
+      "es_parcial": true,
+      "dias_en_rango": 3
+    },
+    "pico": {
+      "semana_iso": 39,
+      "inicio": "2026-09-21",
+      "eventos": 72,
+      "costo": "3437.7601",
+      "wow_costo": "2003.8144",
+      "wow_pct": 1.3974,
+      "es_atipica": true,
+      "es_parcial": false,
+      "dias_en_rango": 7
+    },
+    "resumen": {
+      "semanas": 28,
+      "promedio": "582.0643",
+      "promedio_ajustado": "476.2978",
+      "umbral": "3000.00"
+    }
+  },
+  "motivos": {
+    "filas": 13,
+    "primero": {
+      "clave": "ROTURA DE EMBALAJES",
+      "etiqueta": "ROTURA DE EMBALAJES",
+      "gestion": "Controlable",
+      "eventos": 709,
+      "costo": "4226.3173",
+      "participacion": "0.2699",
+      "orden": 1
+    },
+    "total": {
+      "eventos": 1629,
+      "costo": "15659.4153"
+    }
+  },
+  "familias": {
+    "filas": 8,
+    "primero": {
+      "clave": "ETIQUETAS",
+      "etiqueta": "ETIQUETAS",
+      "gestion": null,
+      "eventos": 748,
+      "costo": "5535.7477",
+      "pallets_equiv": "0.653593",
+      "participacion": "0.3535",
+      "orden": 1
+    }
+  },
+  "programas": {
+    "filas": 5,
+    "primero": {
+      "clave": "GENÉRICO",
+      "etiqueta": "GENÉRICO",
+      "gestion": null,
+      "eventos": 681,
+      "costo": "11735.1851",
+      "pallets_equiv": "13.569011",
+      "participacion": "0.7494",
+      "orden": 1
+    }
+  },
+  "gestion": {
+    "filas": 4,
+    "datos": [
+      {
+        "clave": "Controlable",
+        "etiqueta": "Controlable",
+        "gestion": null,
+        "eventos": 1424,
+        "costo": "11939.3347",
+        "participacion": "0.7624",
+        "orden": 1
+      },
+      {
+        "clave": "Recuperable Proveedor",
+        "etiqueta": "Recuperable Proveedor",
+        "gestion": null,
+        "eventos": 19,
+        "costo": "1457.7491",
+        "participacion": "0.0931",
+        "orden": 2
+      },
+      {
+        "clave": "Estándar Técnico",
+        "etiqueta": "Estándar Técnico",
+        "gestion": null,
+        "eventos": 176,
+        "costo": "1210.3934",
+        "participacion": "0.0773",
+        "orden": 3
+      },
+      {
+        "clave": "Por Auditar",
+        "etiqueta": "Por Auditar",
+        "gestion": null,
+        "eventos": 10,
+        "costo": "1051.9381",
+        "participacion": "0.0672",
+        "orden": 4
+      }
+    ]
+  },
+  "pareto": {
+    "filas": 15,
+    "primero": {
+      "rank": 1,
+      "codigo": 31030001,
+      "descripcion": "CLAMSHELL 4.4 OZ 125 GRS",
+      "familia": "CLAMSHELL",
+      "programa": "GENÉRICO",
+      "eventos": 127,
+      "cantidad": "89477.0000",
+      "costo": "2732.9744",
+      "participacion": "0.174526",
+      "acumulado": "0.174526",
+      "clase_abc": "A (Crítico)",
+      "prioridad": "CRÍTICO (A)"
+    },
+    "ultimo": {
+      "rank": 15,
+      "codigo": 28100023,
+      "descripcion": "ETIQ. TAPA 4.4 OZ ALPINE FRESH",
+      "familia": "ETIQUETAS",
+      "programa": "ALPINE FRESH",
+      "eventos": 86,
+      "cantidad": "46441.0000",
+      "costo": "264.6674",
+      "participacion": "0.016901",
+      "acumulado": "0.766436",
+      "clase_abc": "A (Crítico)",
+      "prioridad": "CRÍTICO (A)"
+    },
+    "resumen": {
+      "skus": 77,
+      "clase_a": 17,
+      "clase_b": 25,
+      "clase_c": 35,
+      "costo_top": "12001.9464",
+      "participacion_top": "0.766436",
+      "costo_clase_a": "12459.1116",
+      "participacion_clase_a": "0.795631"
+    }
+  },
+  "proyeccion": {
+    "parametros": {
+      "acumulado": "15659.4153",
+      "semanas_observadas": 28,
+      "promedio_global": "582.0643",
+      "promedio_ajustado": "476.2978",
+      "semanas_excluidas": [
+        39
+      ],
+      "semanas_parciales": [
+        19,
+        46
+      ],
+      "semanas_restantes": 6,
+      "meta_reduccion": 0.25,
+      "proporcion_controlable": "0.7624"
+    },
+    "escenarios": [
+      {
+        "id": "tendencial",
+        "nombre": "A. Tendencial histórico",
+        "tasa": "582.0643",
+        "proyeccion_6s": "3492.3859",
+        "cierre": "19151.8012",
+        "ahorro": "0.0000"
+      },
+      {
+        "id": "base",
+        "nombre": "B. Base operativo",
+        "tasa": "476.2978",
+        "proyeccion_6s": "2857.7868",
+        "cierre": "18517.2021",
+        "ahorro": "634.5991"
+      },
+      {
+        "id": "meta",
+        "nombre": "C. Meta optimizada",
+        "tasa": "385.5154",
+        "proyeccion_6s": "2313.0927",
+        "cierre": "17972.5080",
+        "ahorro": "1179.2932"
+      }
+    ]
+  },
+  "alertas": [
+    {
+      "id": "por-auditar",
+      "titulo": "10 registros por auditar ($1,051.94)",
+      "valor": "1051.9381",
+      "formato": "moneda",
+      "eventos": 10
+    },
+    {
+      "id": "duplicados",
+      "titulo": "4 posibles duplicados",
+      "valor": "24.3581",
+      "formato": "moneda",
+      "eventos": 4
+    },
+    {
+      "id": "pico-semanal",
+      "titulo": "La semana 39 concentra 22.0% de la merma",
+      "valor": "3437.7601",
+      "formato": "moneda",
+      "eventos": 72
+    }
+  ],
+  "alertasCompleto": [
+    {
+      "id": "por-auditar",
+      "titulo": "27 registros por auditar ($1,298.21)",
+      "valor": "1298.2124",
+      "formato": "moneda",
+      "eventos": 27
+    },
+    {
+      "id": "duplicados",
+      "titulo": "4 posibles duplicados",
+      "valor": "24.3581",
+      "formato": "moneda",
+      "eventos": 4
+    },
+    {
+      "id": "materiales-sin-precio",
+      "titulo": "4 materiales con eventos sin costo",
+      "valor": "0.0000",
+      "formato": "moneda",
+      "eventos": 4
+    },
+    {
+      "id": "pico-semanal",
+      "titulo": "La semana 39 concentra 16.0% de la merma",
+      "valor": "3437.7601",
+      "formato": "moneda",
+      "eventos": 72
+    }
+  ],
+  "registros": {
+    "total": 1629,
+    "pages": 33,
+    "primero": {
+      "id": 1629,
+      "fecha": "2026-11-11",
+      "semana_iso": 46,
+      "mes": "2026-11",
+      "codigo_material": 28100017,
+      "descripcion": "ADHESIVO 32X25MM",
+      "familia": "ETIQUETAS",
+      "programa": "GENÉRICO",
+      "cantidad": "5000.0000",
+      "um": "UNI",
+      "motivo": "ROTURA DE EMBALAJES",
+      "gestion": "Controlable",
+      "area_responsable": "Packing / Estiba",
+      "costo_total": "3.4697",
+      "es_duplicado": false,
+      "origen_fila": 1632
+    }
+  },
+  "filtroEtiquetas": {
+    "kpis": {
+      "eventos": 748,
+      "merma_total": "5535.7477"
+    },
+    "materiales": {
+      "filas": 41,
+      "primero": {
+        "codigo": 28100038,
+        "descripcion": "ETIQ. TAPA 12X18 OZ BEST IN BERRIES PREMIUM ALPINE FRESH",
+        "um": "UNI",
+        "familia": "ETIQUETAS",
+        "programa": "ALPINE FRESH",
+        "eventos": 44,
+        "cantidad": "3666.0000",
+        "costo": "91.8163",
+        "participacion": "0.0166",
+        "ultimo_evento": "2026-11-02"
+      },
+      "total": {
+        "eventos": 748,
+        "costo": "5535.7477"
+      }
+    },
+    "paretoClaseA": 11
+  },
+  "excel": {
+    "filas": 2074,
+    "total": "21497.4495",
+    "filasCampania": 1629,
+    "totalCampania": "15659.4153",
+    "codigos": 87,
+    "codigosCampania": 77,
+    "sinPrecioEventos": 4,
+    "sinPrecioUnidades": 318,
+    "codigosSinPrecio": [
+      24030042,
+      24030043,
+      28100057,
+      28100058
+    ],
+    "subtotalHoja": "21433.3463",
+    "diferenciaSubtotal": "64.1032"
+  }
+}

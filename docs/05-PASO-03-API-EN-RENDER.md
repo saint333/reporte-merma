@@ -44,7 +44,8 @@ Notas de implementación:
 Pruebas:
 
 - `tests/api.test.ts`: dataset fijo en una base de prueba (18 casos: endpoints, filtros, paginación, CSV, 422, CORS, 404, 503, OpenAPI y rate limit).
-- `tests/api.parity.test.ts`: cifras de control contra el dataset real (11 casos); se activa con `PARITY_DATABASE_URL`.
+- `tests/api.parity.test.ts`: cifras de control del **libro histórico** (11 casos); se activa con `PARITY_DATABASE_URL`.
+- `tests/api.parity.libro-nuevo.test.ts`: cifras de control del **libro vigente** (12 casos) con `tests/fixtures/libro-nuevo.json`; se activa con `PARITY_LIBRO_NUEVO_DATABASE_URL` y se ejecuta en CI sobre `merma_parity`.
 - `tests/cache.test.ts`: reutilización por clave y separación de rutas/filtros (2 casos).
 
 ```bash

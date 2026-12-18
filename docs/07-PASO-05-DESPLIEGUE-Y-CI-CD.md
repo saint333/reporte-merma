@@ -251,7 +251,7 @@ Secretos necesarios en el repositorio (**Settings → Secrets and variables → 
 - `main` protegida: PR + CI verde + 1 revisión.
 - El deploy de la API lo dispara solo el pipeline, después de migrar.
 - Nunca commitear `.env`; el `.gitignore` incluye `.env`, `*.dump`, `data/reports/*.json`.
-- Los tests de paridad (`PARITY_DATABASE_URL`) se omiten en CI porque necesitan el Excel real; se ejecutan en local contra la base cargada.
+- La paridad del libro histórico (`PARITY_DATABASE_URL`) se omite en CI y se ejecuta a demanda en local. La paridad del libro vigente (`api.parity.libro-nuevo.test.ts`) corre en CI si el archivo `REPORTE MERMA .PISO PACKING (1).xlsx` está presente: el job crea `merma_parity`, lo carga y valida con `PARITY_LIBRO_NUEVO_DATABASE_URL`. El libro está en `.gitignore`, así que en un checkout normal se omite la carga.
 
 ---
 

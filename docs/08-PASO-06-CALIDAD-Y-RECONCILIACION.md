@@ -8,6 +8,19 @@
 
 ---
 
+## 0. Libros de referencia: histórico vs vigente
+
+El proyecto tiene dos libros fuente. No se mezclan sus cifras ni sus pruebas.
+
+| Rol | Archivo | Contenido | Prueba | Variable |
+|---|---|---|---|---|
+| **Libro histórico** | `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx` | 1,795 registros, 108 materiales, 13 motivos; campaña 1,618 eventos / $17,999.6033 / 79 SKUs; rango completo hasta el 23/11 por $20,383.7525 | `tests/api.parity.test.ts` | `PARITY_DATABASE_URL` (a demanda) |
+| **Libro vigente** | `REPORTE MERMA .PISO PACKING (1).xlsx` | 2,074 registros, 112 materiales, 15 motivos; campaña 08/05–11/11 con 1,629 eventos / $15,659.4153 / 77 SKUs; rango completo hasta el 14/12 por $21,497.4495 / 87 SKUs | `tests/api.parity.libro-nuevo.test.ts` + `tests/fixtures/libro-nuevo.json` | `PARITY_LIBRO_NUEVO_DATABASE_URL` (a demanda; en CI solo si el libro está presente) |
+
+Las secciones 2 a 7 conservan las cifras y el checklist del **libro histórico** como registro de la conciliación original. La paridad del **libro vigente** se valida en local con `PARITY_LIBRO_NUEVO_DATABASE_URL`. El CI la ejecuta si encuentra el archivo del libro en el workspace: crea la base aislada `merma_parity`, migra, lo carga con el ETL y corre `tests/api.parity.libro-nuevo.test.ts`. Como el libro está en `.gitignore`, en un checkout normal el CI omite esa carga.
+
+---
+
 ## 1. Principio
 
 > Si un número no tiene una prueba que lo respalde, ese número es una opinión.
@@ -16,9 +29,9 @@ La paridad se mide contra **las fórmulas del libro**, no contra los textos del 
 
 ---
 
-## 2. Fixture de referencia
+## 2. Fixture histórico de referencia
 
-`apps/api/tests/fixtures/valores_excel.json`:
+Cifras de control del **libro histórico** (`apps/api/tests/fixtures/valores_excel.json`, usado en la conciliación original):
 
 ```json
 {
@@ -163,6 +176,8 @@ Cualquier diferencia mayor se considera **fallo**, no “ruido”.
 
 ## 5. Pruebas de paridad (código)
 
+> Las cifras esperadas de esta sección corresponden al **libro histórico**. Para el libro vigente, ver la sección 0 y `tests/api.parity.libro-nuevo.test.ts`.
+
 ```ts
 // apps/api/tests/paridad.test.ts
 import { readFileSync } from "node:fs";
@@ -257,23 +272,35 @@ group by 1;                                   -- 0 (se resuelven por alias/fallb
 
 -- 6. Suma total
 select count(*), round(sum(costo_total), 4) from merma.fact_merma;
--- 1795 | 20383.7500
+-- Libro histórico: 1795 | 20383.7500
+-- Libro vigente:   2074 | 21497.4495
 ```
 
 Estas consultas están en `apps/api/scripts/check_calidad.sql` y se ejecutan con `npm run db:quality` (en `apps/api`). El workflow las corre en Neon antes del Deploy Hook: si alguna cuenta violaciones, el job falla y la API no se despliega. También conviene lanzarlas después de cada carga manual.
 
-### Resultado de la verificación · 25/11/2026
+### Resultado de la verificación · 25/11/2026 (libro histórico)
 
 | Comprobación | Local (`merma`) | Neon (producción) |
 |---|---|---|
 | `tests/api.parity.test.ts` (11 pruebas) | 11 passed | 11 passed |
 | `npm run db:quality` | 5 controles en 0, `hechos=1795`, `costo_total=20383.7525` | 5 controles en 0, `hechos=1795`, `costo_total=20383.7525` |
 
-La suite de paridad se ejecuta a demanda con `PARITY_DATABASE_URL` (no en cada push, porque una carga nueva cambia los totales de control y haría fallar el despliegue por datos, no por código).
+La suite histórica se ejecuta a demanda con `PARITY_DATABASE_URL`. No corre en cada push porque una carga nueva cambia los totales de control y haría fallar el despliegue por datos, no por código.
+
+### Resultado de la verificación · 17/12/2026 (libro vigente)
+
+| Comprobación | Resultado |
+|---|---|
+| `tests/api.parity.libro-nuevo.test.ts` (12 pruebas) contra `merma_audit` | 12 passed |
+| CI | Si el libro está presente, crea y carga `merma_parity` y ejecuta la suite. En un checkout normal el libro no está porque está ignorado en git. |
+
+La paridad vigente se ejecuta sobre una base aislada (`merma_parity`) para no depender de la base de producción ni de `TEST_DATABASE_URL`. Si cambia el libro fuente, se actualiza `tests/fixtures/libro-nuevo.json` y las expectativas en el mismo cambio.
 
 ---
 
 ## 7. QA funcional manual (checklist)
+
+> El checklist siguiente corresponde al **libro histórico** (25/11/2026). Para el libro vigente, usar las cifras de la sección 0: campaña $15,659.42 / 1,629 eventos, pico S39 $3,437.76, Por Auditar 10 / $1,051.94, Pareto 17 clase A; rango completo $21,497.45 / 2,074 eventos, con 4 NATURIPE sin precio.
 
 ### Dashboard
 
@@ -366,7 +393,7 @@ Un paso se considera terminado solo si:
 
 | # | Criterio | Evidencia |
 |---|---|---|
-| 1 | 16 pruebas de paridad verdes | CI |
+| 1 | Pruebas de paridad del libro vigente verdes | Base aislada (`merma_parity`), con el libro disponible |
 | 2 | 6 consultas de integridad en 0 | CI |
 | 3 | Checklist funcional completo | PR firmado |
 | 4 | Lighthouse ≥ 90 / ≥ 95 | Reporte adjunto |

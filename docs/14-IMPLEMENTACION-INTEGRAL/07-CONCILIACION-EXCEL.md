@@ -2,9 +2,39 @@
 
 Este documento compara las cifras de `PROYECCION_Y_PARETO` y `DASHBOARD_GERENCIAL` del Excel de referencia con lo que calcula la API y la web. No se declara "correcto" una cifra que no esté aquí conciliada.
 
-Archivo de referencia: `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx`. Los valores son los calculados que guardó Excel (`result`), leídos con ExcelJS.
+> **Alcance:** las secciones de abajo documentan la conciliación del **libro histórico** `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx` (1,795 registros, $20,383.7525). La conciliación del **libro vigente** `REPORTE MERMA .PISO PACKING (1).xlsx` (2,074 registros, $21,497.4495) está en la sección [Libro vigente](#libro-vigente-piso-packing).
 
-## Estado de la conciliación
+Archivo de referencia histórico: `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx`. Los valores son los calculados que guardó Excel (`result`), leídos con ExcelJS.
+
+## Libro vigente (PISO PACKING)
+
+Libro fuente: `REPORTE MERMA .PISO PACKING (1).xlsx`. La API y el ETL leen la hoja `REJISTRO DIARIO` completa (filas 4 a 2077). Las cifras de control viven en `apps/api/tests/fixtures/libro-nuevo.json` y se validan con `apps/api/tests/api.parity.libro-nuevo.test.ts`.
+
+| Concepto | Valor |
+|---|---|
+| Rango con datos | 2026-05-08 a 2026-12-14 (221 días, 8 meses) |
+| Registros / materiales / motivos | 2,074 / 112 / 15 |
+| Campaña 08/05–11/11 | 1,629 eventos, $15,659.4153, 77 SKUs con merma, $11,939.3347 controlable (76.24%), 15.205430 pallets |
+| Rango completo | 2,074 eventos, $21,497.4495, 87 SKUs con merma |
+| Artículos sin precio | 4 NATURIPE (`24030042`, `24030043`, `28100057`, `28100058`): 318 unidades, costo $0; se cuentan y se reportan en la alerta `materiales-sin-precio` |
+| Pico semanal | Semana 39: $3,437.7601 (22.0% de la campaña) |
+| Pareto campaña | 77 SKUs; 17 clase A por $12,459.1116 (79.56%); top 15 $12,001.9464 |
+| Proyección campaña | Excluye S39; parciales S19 y S46; promedio ajustado $476.2978; cierres tendencial $19,151.8012, base $18,517.2021, meta $17,972.5080 |
+| Alertas campaña | `por-auditar` (10 eventos, $1,051.9381), `duplicados` (4, $24.3581), `pico-semanal` (S39) |
+
+### Diferencia del subtotal del libro vigente
+
+- La fila `TOTAL GENERAL` de `REJISTRO DIARIO` (fila 2078) usa `SUBTOTAL(109,O4:O2064)`, pero los datos llegan a la fila 2077. El subtotal del Excel es **$21,433.3463**.
+- Quedan fuera las filas 2065 a 2077 (13 registros del 12/11 al 14/12) por **$64.1032**. La suma completa de las 2,074 filas es **$21,497.4495**, que es el total que devuelve la API.
+- No se corrige el Excel: se documenta y la prueba de paridad verifica tanto el subtotal como la diferencia. La suma de la API coincide con todas las filas del libro.
+
+### Pruebas del libro vigente
+
+- Local: `DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_audit npm run etl -- --file "../../REPORTE MERMA .PISO PACKING (1).xlsx" --mode append` y luego `PARITY_LIBRO_NUEVO_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_audit npm test -- tests/api.parity.libro-nuevo.test.ts`.
+- CI: si el archivo del libro está presente, el job crea `merma_parity`, migra, carga el libro y ejecuta `tests/api.parity.libro-nuevo.test.ts`. El libro está en `.gitignore`, así que en un checkout normal se omite.
+- La suite del libro histórico (`tests/api.parity.test.ts`) se conserva con `PARITY_DATABASE_URL` para referencia y se ejecuta a demanda.
+
+## Estado de la conciliación (libro histórico)
 
 La base de prueba `merma_test` estaba vacía. Se cargó el Excel con `npm run etl -- --mode append`: 1,795 leídas, 1,795 insertadas, 0 errores, 7 observaciones. Después se comparó la API (`/api/v1/proyeccion` y `/api/v1/pareto`, rango 2026-05-04 a 2026-11-15) contra las celdas del Excel.
 
@@ -12,7 +42,7 @@ La base de prueba `merma_test` estaba vacía. Se cargó el Excel con `npm run et
 
 ### Pruebas de paridad
 
-- `PARITY_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_test npm test -- tests/api.parity.test.ts`: **11 de 11 pasan** contra la carga del Excel.
+- `PARITY_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_test npm test -- tests/api.parity.test.ts`: **11 de 11 pasan** contra la carga del libro histórico.
 - **Riesgo:** las suites `api.test.ts` y `etl.integration.test.ts` ejecutan `TRUNCATE merma.fact_merma, merma.carga, ...` sobre `TEST_DATABASE_URL`. Si esa variable apunta a `merma_test`, borran la carga del Excel. Por eso solo corren si el nombre de la base contiene "test", y la base de referencia `merma_test` **no** debe usarse como `TEST_DATABASE_URL`.
 - Para la suite completa se usa una base aislada, `merma_ci_test`: `TEST_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_ci_test npm test` → 63 pasan, 11 omitidas (paridad). Esa base se puede reconstruir sin afectar `merma_test`.
 - `merma_test` conserva 1,795 hechos y 1 carga tras estas pruebas.
@@ -84,7 +114,9 @@ Texto fijo que puede quedar desactualizado respecto de los datos:
 
 La pantalla `AnalisisPage.tsx` ya muestra acumulado, semanas observadas, promedio ajustado, semanas restantes, proporción controlable, meta y semanas atípicas excluidas. Falta explicar la fuente de cada escenario. Esa explicación queda para la siguiente iteración, después de conciliar cifras reales.
 
-## Pendiente para cerrar la fase
+## Pendiente para cerrar la fase (libro histórico)
+
+> Esta lista corresponde al libro histórico y se conserva como registro. El libro vigente ya tiene fixture y prueba de paridad en la sección inicial.
 
 1. Cargar el Excel en una base limpia de pruebas (requiere confirmación, porque escribe datos).
 2. Llenar la columna "Valor API" de la tabla de proyección y la del Pareto.

@@ -140,6 +140,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - **Evidencia:** `apps/api/tests/api.parity.test.ts` usa `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx` y espera 1,795 registros, 108 materiales, 13 motivos, 1,618 eventos de campaña, $17,999.6033, 79 SKUs y 14.898022 pallets. El libro nuevo tiene 2,074 registros, 112 materiales, 15 motivos, 1,629 eventos, $15,659.4153, 77 SKUs con costo > 0 y 15.205430 pallets. La suite de paridad está condicionada a `PARITY_DATABASE_URL` (se omite si no está definida), por lo que el CI puede pasar sin validar el libro actual.
 - **Corrección sugerida:** conservar el fixture viejo si se quiere compatibilidad, pero agregar un fixture/prueba de paridad del libro nuevo o parametrizar el libro; actualizar los documentos de conciliación para distinguir “libro histórico” y “libro vigente”. Referencias: `docs/08-PASO-06-CALIDAD-Y-RECONCILIACION.md`, `docs/14-IMPLEMENTACION-INTEGRAL/07-CONCILIACION-EXCEL.md`.
+- **Estado (2026-12-17): resuelto.** Se agregó `tests/fixtures/libro-nuevo.json` y `tests/api.parity.libro-nuevo.test.ts` (12 pruebas) para el libro vigente, que incluye conciliación directa de la hoja `REJISTRO DIARIO`, campaña, rango completo, series, cortes, Pareto, proyección, alertas, filtros y reporte Excel. El CI crea `merma_parity`, carga el libro vigente y ejecuta la suite cuando el archivo está presente; como el libro está ignorado en git, en un checkout normal se omite y la suite queda disponible para ejecución local. La suite histórica (`api.parity.test.ts`) se conserva con `PARITY_DATABASE_URL`; `docs/08` y `docs/14/07-CONCILIACION-EXCEL.md` separan libro histórico y vigente.
 
 ### H-09 · Baja · Límite de Pareto 108 vs maestro de 112 materiales
 
@@ -201,7 +202,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 
 - [x] **H-06** Completar precios NATURIPE en `DATOS` o documentar la omisión; unificar conteo 83/87 en KPI, Pareto, Materiales y reportes. Criterio cumplido: se documenta la omisión de precios, todos los conteos usan SKUs con eventos (87 en el libro nuevo) y la alerta/notas explican los SKUs de costo $0.
 - [x] **H-07** Confirmar corte de campaña 11/11 vs datos hasta 14/12; actualizar vista por defecto o etiquetarla. Criterio cumplido: la vista por defecto se etiqueta como cerrada al 11/11, muestra la fecha máxima disponible (14/12/2026) y avisa con acceso directo a “Todo el registro”; queda pendiente la confirmación de negocio para extender la campaña.
-- [ ] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
+- [x] **H-08** Actualizar/agregar pruebas de paridad con el libro nuevo y separar documentación histórica.
 - [ ] **H-09** Ampliar límite de Pareto (máx. 108 → holgado).
 - [ ] **H-10** Etiqueta dinámica de semanas en escenarios.
 - [ ] **H-11** Formatear `costo_top` como moneda en dashboard.
