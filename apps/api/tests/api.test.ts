@@ -446,6 +446,7 @@ suite("API contra Postgres de prueba", () => {
         detalle:
           "Semana 37 frente a la semana 36, comparando los mismos 2 días de la semana.",
         valor: "-0.5000",
+        formato: "porcentaje",
       });
     } finally {
       await pool.query(
@@ -996,6 +997,7 @@ suite("API contra Postgres de prueba", () => {
     ]);
     expect(body.data[0]).toMatchObject({
       valor: "100.0000",
+      formato: "moneda",
       eventos: 1,
       severidad: "alta",
       titulo: "La semana 36 concentra 50.0% de la merma",
@@ -1003,6 +1005,7 @@ suite("API contra Postgres de prueba", () => {
     expect(body.data[1].titulo).toContain("75.0%");
     expect(body.data[2]).toMatchObject({
       valor: "0.5000",
+      formato: "porcentaje",
       severidad: "media",
       titulo: "Aumento de 50.0% en la última semana",
     });
@@ -1019,6 +1022,7 @@ suite("API contra Postgres de prueba", () => {
         titulo: "Sin datos para el rango seleccionado",
         detalle: "Ajusta el rango de fechas o los filtros para ver alertas.",
         valor: "0.0000",
+        formato: "moneda",
         eventos: 0,
       },
     ]);

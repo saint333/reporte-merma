@@ -82,6 +82,13 @@ export function percentFromString(
   return percent(numero(valor), digitos);
 }
 
+export function valorAlerta(
+  valor: string | number,
+  formato: "moneda" | "porcentaje",
+): string {
+  return formato === "porcentaje" ? percent(numero(valor), 1) : money(valor);
+}
+
 export function monthLabel(mes: string): string {
   const [anio, numeroMes] = mes.split("-");
   const indice = Number(numeroMes) - 1;

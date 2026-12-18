@@ -387,17 +387,17 @@ Reglas:
       "titulo": "7 registros por auditar ($1,118.13)",
       "detalle": "Todos del 02/10/2026 (semana 40). Requiere revisar la clasificación con el área responsable.",
       "accion": { "texto": "Ver registros", "filtro": "/registros?gestion=Por%20Auditar" },
-      "valor": "1118.1265", "eventos": 7 },
+      "valor": "1118.1265", "formato": "moneda", "eventos": 7 },
     { "id": "duplicados", "severidad": "media",
-      "titulo": "4 posibles duplicados", "valor": "0.0000", "eventos": 4 },
+      "titulo": "4 posibles duplicados", "valor": "0.0000", "formato": "moneda", "eventos": 4 },
     { "id": "motivo-huerfano", "severidad": "media",
-      "titulo": "Motivo no catalogado: MALA IMPRESIÓN", "eventos": 3, "valor": "39.3094" },
+      "titulo": "Motivo no catalogado: MALA IMPRESIÓN", "eventos": 3, "valor": "39.3094", "formato": "moneda" },
     { "id": "pico-semanal", "severidad": "alta",
-      "titulo": "La semana 40 concentra 31.0% de la merma", "valor": "5579.3100" },
+      "titulo": "La semana 40 concentra 31.0% de la merma", "valor": "5579.3100", "formato": "moneda" },
     { "id": "concentracion-sku", "severidad": "alta",
-      "titulo": "1 SKU concentra 21.6% del costo (BOLSA ATMÓSFERA 4KG)", "valor": "3885.0000" },
+      "titulo": "1 SKU concentra 21.6% del costo (BOLSA ATMÓSFERA 4KG)", "valor": "3885.0000", "formato": "moneda" },
     { "id": "variacion-wow", "severidad": "media",
-      "titulo": "Caída de 55.4% en la última semana", "valor": "-0.5537" }
+      "titulo": "Caída de 55.4% en la última semana", "valor": "-0.5537", "formato": "porcentaje" }
   ]
 }
 ```
@@ -411,8 +411,10 @@ Reglas de generación (todas con datos, ninguna hardcodeada):
 | `motivo-huerfano` | `motivo_original` no existe en `dim_motivo` ni en alias |
 | `pico-semanal` | semana con mayor costo; `severidad` alta si > 25% del total |
 | `concentracion-sku` | SKU con participación > 20% |
-| `variacion-wow` | cambio absoluto semanal > 50% |
+| `variacion-wow` | cambio > 50% en el mismo tramo semanal comparable |
 | `sin-datos` | rango vacío |
+
+`formato` indica cómo mostrar `valor`: `moneda` para costos y `porcentaje` para la variación semanal (el valor es una razón, no dinero).
 
 ---
 

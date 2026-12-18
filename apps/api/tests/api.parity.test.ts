@@ -444,6 +444,7 @@ suite("Paridad de la API con el reporte real", () => {
     ]);
     expect(data[0]).toMatchObject({
       valor: "1118.1265",
+      formato: "moneda",
       eventos: 7,
       titulo: "7 registros por auditar ($1,118.13)",
       accion: {

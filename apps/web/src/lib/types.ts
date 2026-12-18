@@ -155,6 +155,7 @@ export type Alerta = {
   titulo: string;
   detalle: string;
   valor: string;
+  formato: "moneda" | "porcentaje";
   eventos: number;
   accion?: { texto: string; filtro: string };
 };

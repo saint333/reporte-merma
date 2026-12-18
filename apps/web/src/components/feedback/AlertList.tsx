@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import { money } from "../../lib/formatters";
+import { valorAlerta } from "../../lib/formatters";
 import type { Alerta, Filtros } from "../../lib/types";
 import { Skeleton } from "primereact/skeleton";
 import { Tag } from "primereact/tag";
@@ -119,7 +119,7 @@ export function AlertList({
               </p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="text-ink text-[11px] tabular-nums">
-                  {money(alerta.valor)}
+                  {valorAlerta(alerta.valor, alerta.formato)}
                 </span>
                 {alerta.accion && (
                   <Link

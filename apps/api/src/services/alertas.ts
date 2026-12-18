@@ -55,6 +55,8 @@ function fechaCorta(fecha: string): string {
   return `${dia}/${mes}/${anio}`;
 }
 
+export type FormatoAlerta = "moneda" | "porcentaje";
+
 export type Alerta = {
   id: string;
   severidad: "alta" | "media" | "baja";
@@ -62,6 +64,7 @@ export type Alerta = {
   titulo: string;
   detalle: string;
   valor: string;
+  formato: FormatoAlerta;
   eventos: number;
   accion?: { texto: string; filtro: string };
 };
@@ -196,6 +199,7 @@ export async function obtenerAlertas(
         titulo: "Sin datos para el rango seleccionado",
         detalle: "Ajusta el rango de fechas o los filtros para ver alertas.",
         valor: "0.0000",
+        formato: "moneda",
         eventos: 0,
       },
     ];
@@ -229,6 +233,7 @@ export async function obtenerAlertas(
         filtro: "/registros?gestion=Por%20Auditar",
       },
       valor: costo.toDecimalPlaces(4, Decimal.ROUND_HALF_UP).toFixed(4),
+      formato: "moneda",
       eventos,
     });
   }
@@ -243,6 +248,7 @@ export async function obtenerAlertas(
       detalle:
         "Filas idénticas en fecha, código, cantidad y motivo. Se suman y se reportan.",
       valor: duplicadosFila.costo,
+      formato: "moneda",
       eventos: duplicadosFila.n,
     });
   }
@@ -273,6 +279,7 @@ export async function obtenerAlertas(
       detalle:
         "Se resolvió por alias al motivo del catálogo. Revisar la digitación en origen.",
       valor: fila.costo,
+      formato: "moneda",
       eventos: fila.n,
     });
   }
@@ -291,6 +298,7 @@ export async function obtenerAlertas(
         pico.eventos
       } eventos y ${monto(pico.costo)}.`,
       valor: pico.costo,
+      formato: "moneda",
       eventos: pico.eventos,
     });
   }
@@ -314,6 +322,7 @@ export async function obtenerAlertas(
           filtro: `/registros?codigo=${sku.codigo}`,
         },
         valor: sku.costo,
+        formato: "moneda",
         eventos: sku.eventos,
       });
     }
@@ -347,6 +356,7 @@ export async function obtenerAlertas(
           valor: variacion
             .toDecimalPlaces(4, Decimal.ROUND_HALF_UP)
             .toFixed(4),
+          formato: "porcentaje",
           eventos: 0,
         });
       }

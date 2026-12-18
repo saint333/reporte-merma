@@ -119,6 +119,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - **Evidencia:** `alertas.ts` entrega para `variacion-wow` un valor de razón (ej. `-0.9313`) y `AlertList.tsx:122` hace `{money(alerta.valor)}` para todas las alertas.
 - **Comportamiento:** la alerta “Caída de 93.1% en la última semana” muestra abajo **-$0.93**. En el rango completo aparece este caso; en la campaña no se dispara el umbral de 50% (es -44.23%), pero sí queda mal formateado si se dispara.
 - **Corrección sugerida:** agregar un tipo/formato a la alerta (`moneda`, `porcentaje`, etc.) o usar `valor` como costo de variación y un campo separado para el porcentaje. No formatear tasas con `money()`.
+- **Estado (2026-12-17): resuelto.** La API agrega `formato` (`moneda` o `porcentaje`) a cada alerta. `variacion-wow` usa `porcentaje`; el resto, `moneda`. `AlertList` formatea el valor según ese campo y una prueba de formateo cubre `-0.9313` → `-93.1%` y costos como `$1,051.94`.
 
 ### H-06 · Media · Materiales NATURIPE sin precio: eventos con costo 0 y conteo de SKUs inconsistente
 
@@ -192,7 +193,7 @@ Pero los datos llegan hasta la fila **2077**. Las 13 filas de la fila 2065 a 207
 - [x] **H-02** Unificar regla `Por Auditar` vs `SIN CLASIFICAR`. Criterio cumplido: la alerta `por-auditar`, el enlace `/registros?gestion=Por%20Auditar` y el bloque del dashboard usan el corte de gestión `Por Auditar`.
 - [x] **H-03** Corregir resumen de clase A en PDF. Criterio cumplido: el PDF de campaña indica 17 materiales críticos, $12,459.1116 y 79.56%.
 - [x] **H-04** Tratar semanas parciales en WoW, alerta, KPI y proyección. Criterio cumplido: el rango completo ya no muestra la caída de 93.1% por el lunes 14/12; la campaña compara S46 y S45 en el mismo tramo de 3 días; las semanas parciales se marcan y se prorratean en los promedios.
-- [ ] **H-05** Formatear alerta de variación como porcentaje, no como dinero.
+- [x] **H-05** Formatear alerta de variación como porcentaje, no como dinero. Criterio cumplido: `variacion-wow` envía `formato: "porcentaje"` y la UI muestra el signo y porcentaje con un decimal.
 
 ### Fase 2 — Calidad de datos y defectos visibles
 

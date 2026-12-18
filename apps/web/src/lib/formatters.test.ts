@@ -10,6 +10,7 @@ import {
   monthLabel,
   percent,
   percentFromString,
+  valorAlerta,
   weekLabel,
 } from "./formatters";
 
@@ -25,6 +26,12 @@ describe("formatters", () => {
     expect(percentFromString("0.5061")).toBe("50.61%");
     expect(integer(1795)).toBe("1,795");
     expect(decimal("14.898022")).toBe("14.90");
+  });
+
+  it("formatea el valor de una alerta según su formato", () => {
+    expect(valorAlerta("-0.9313", "porcentaje")).toBe("-93.1%");
+    expect(valorAlerta("0.5", "porcentaje")).toBe("50.0%");
+    expect(valorAlerta("1051.9381", "moneda")).toBe("$1,051.94");
   });
 
   it("formatea meses, semanas y fechas", () => {
