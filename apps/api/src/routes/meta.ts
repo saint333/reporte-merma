@@ -19,7 +19,7 @@ export function registrarMeta(app: FastifyInstance, pool: Pool): void {
       const data = await app.cache.obtener(
         claveCache("meta", request.query),
         async () => {
-          const [rango, meses, catalogos, totales, carga] = await Promise.all([
+          const [rango, meses, catalogos, totales, carga, semanas] = await Promise.all([
             pool.query<{ min: string | null; max: string | null }>(
               "select min(fecha)::text as min, max(fecha)::text as max from merma.fact_merma",
             ),
@@ -44,6 +44,11 @@ export function registrarMeta(app: FastifyInstance, pool: Pool): void {
                   and archivo <> 'Registro manual'
                 order by creada_en desc, id desc
                 limit 1`,
+            ),
+            pool.query<{ inicio: string }>(
+              `select distinct date_trunc('week', fecha)::date::text as inicio
+                 from merma.fact_merma
+                order by 1`,
             ),
           ]);
 
@@ -83,6 +88,7 @@ export function registrarMeta(app: FastifyInstance, pool: Pool): void {
 
           return {
             rango: { min: minimo, max: maximo, dias },
+            semanas: semanas.rows.map((fila) => fila.inicio),
             meses: meses.rows.map((fila) => fila.mes),
             programas: catalogos.programas,
             familias: catalogos.familias,

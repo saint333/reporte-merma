@@ -3,6 +3,8 @@
 **Paso:** 2 · ETL
 **Requiere:** Postgres con migraciones aplicadas.
 
+> **Nota para el libro `(2)` (`REPORTE MERMA .PISO PACKING (2).xlsx`):** los ejemplos de abajo usan el libro histórico `V7_DARK` y se conservan. Para el libro `(2)` se reconocen las cuatro hojas (`DATOS`, `CATALAGO DE MOTIVOS`, `RESUMEN A SEMANA` y `REJISTRO DIARIO`); `RESUMEN A SEMANA` se reporta pero no se importa como eventos. El flujo seguro actualizado (base aislada, `dry-run`, `append`, idempotencia y prueba de paridad de la semana 49) está en [`../16-PARIDAD-PACKING-2026-12.md`](../16-PARIDAD-PACKING-2026-12.md). No ejecutar `replace` sin autorización.
+
 ---
 
 ## 1. Preparación

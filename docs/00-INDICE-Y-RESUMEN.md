@@ -4,6 +4,8 @@
 **Origen analizado:** `REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx`
 **Destino:** aplicación web (frontend estático) + API Node.js, publicados en **Netlify** (web) y **Render** (API).
 
+> **Nota de vigencia (2026-12-21):** este plan y sus cifras de control corresponden al libro histórico `V7_DARK` y se conservan como registro. La paridad integral del libro `REPORTE MERMA .PISO PACKING (2).xlsx` (2,147 registros y semana ISO 49) está documentada en [`16-PARIDAD-PACKING-2026-12.md`](./16-PARIDAD-PACKING-2026-12.md).
+
 ---
 
 ## 1. Qué se revisó

@@ -258,11 +258,15 @@ export async function crearRegistroManual(
   return payload.data;
 }
 
+export function exportacionTruncada(cabecera: string | null | undefined): boolean {
+  return cabecera?.toLowerCase() === "true";
+}
+
 export async function descargarArchivo(
   params: Parametros,
   nombre: string,
   ruta: string,
-): Promise<void> {
+): Promise<{ truncado: boolean }> {
   let respuesta: Response;
 
   try {
@@ -281,6 +285,7 @@ export async function descargarArchivo(
     throw new ApiError(respuesta.status, payload);
   }
 
+  const truncado = exportacionTruncada(respuesta.headers.get("x-csv-truncado"));
   const blob = await respuesta.blob();
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");
@@ -290,14 +295,16 @@ export async function descargarArchivo(
   enlace.click();
   enlace.remove();
   URL.revokeObjectURL(url);
+
+  return { truncado };
 }
 
 export async function descargarCsv(
   params: Parametros,
   nombre = "registros.csv",
   ruta = "/api/v1/registros.csv",
-): Promise<void> {
-  await descargarArchivo(params, nombre, ruta);
+): Promise<{ truncado: boolean }> {
+  return descargarArchivo(params, nombre, ruta);
 }
 
 export async function guardarAccion(

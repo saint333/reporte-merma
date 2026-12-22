@@ -279,8 +279,128 @@ describe("archivo inválido", () => {
       "REJISTRO DIARIO",
       "DATOS",
       "CATALAGO DE MOTIVOS",
+      "RESUMEN A SEMANA",
     ]);
     expect(reporte.costo_total).toBe("5.0000");
+  });
+
+  it("lee fórmulas, detecta duplicados, material inexistente y motivo no catalogado", async () => {
+    const wb = new ExcelJS.Workbook();
+
+    const catalogo = wb.addWorksheet("CATALAGO DE MOTIVOS");
+    catalogo.addRow(["CATÁLOGO DE MOTIVOS"]);
+    catalogo.addRow([]);
+    catalogo.addRow([]);
+    catalogo.addRow([
+      "MOTIVO",
+      "CATEGORÍA DE PÉRDIDA",
+      "ÁREA RESPONSABLE",
+      "GESTIONABILIDAD",
+      "ACCIÓN CORRECTIVA RECOMENDADA",
+    ]);
+    catalogo.addRow(["ROTURA DE EMBALAJES", "Operativa", "Packing", "Controlable", "Acción"]);
+    catalogo.addRow(["SIN CLASIFICAR", "Auditoría", "Supervisor", "Por Auditar", "Regularizar"]);
+
+    const datos = wb.addWorksheet("DATOS");
+    datos.addRow([
+      "CODIGO FRUSYS",
+      "DESCRIPCION",
+      "U.M",
+      "VALOR UNITARIO",
+      "GRUPO MATERIAL",
+      "PROGRAMA",
+    ]);
+    datos.addRow([13060001, "BOLSA", "UNI", 0.5, "BOLSAS", "GENÉRICO"]);
+
+    const registro = wb.addWorksheet("REJISTRO DIARIO");
+    registro.addRow(["REGISTRO DIARIO DE MERMAS"]);
+    registro.addRow([]);
+    registro.addRow([
+      "AÑO",
+      "MES",
+      "SEMANA ISO",
+      "FECHA",
+      "ID FRUSYS",
+      "DESCRIPCION",
+      "UND",
+      "GRUPO MATERIAL",
+      "PROGRAMA",
+      "CANTIDAD",
+      "MOTIVO",
+      "GESTIONABILIDAD",
+      "AREA RESPONSABLE",
+      "VALOR UNITARIO",
+      "COSTO TOTAL",
+    ]);
+    const formula = { formula: "1100*6", result: 6600 };
+    registro.addRow([
+      2026, "2026-09", 36, new Date("2026-09-01T00:00:00Z"),
+      13060001, "BOLSA", "UNI", "BOLSAS", "GENÉRICO", formula,
+      "ROTURA DE EMBALAJES", "Controlable", "Packing", 0.5, 3300,
+    ]);
+    registro.addRow([
+      2026, "2026-09", 36, new Date("2026-09-01T00:00:00Z"),
+      13060001, "BOLSA", "UNI", "BOLSAS", "GENÉRICO", 6600,
+      "ROTURA DE EMBALAJES", "Controlable", "Packing", 0.5, 3300,
+    ]);
+    registro.addRow([
+      2026, "2026-09", 36, new Date("2026-09-02T00:00:00Z"),
+      99999999, "NO EXISTE", "UNI", "BOLSAS", "GENÉRICO", 10,
+      "ROTURA DE EMBALAJES", "Controlable", "Packing", 0.5, 5,
+    ]);
+    registro.addRow([
+      2026, "2026-09", 36, new Date("2026-09-03T00:00:00Z"),
+      13060001, "BOLSA", "UNI", "BOLSAS", "GENÉRICO", 5,
+      "MOTIVO INVENTADO", "Por Auditar", "Supervisor", 0.5, 2.5,
+    ]);
+    registro.addRow([
+      "TOTAL GENERAL", null, null, null, null, null, null, null, null,
+      { formula: "SUBTOTAL(109,J4:J7)", result: 6615 },
+    ]);
+
+    wb.addWorksheet("RESUMEN A SEMANA");
+
+    const ruta = path.join(dir, "formulas-y-errores.xlsx");
+    await wb.xlsx.writeFile(ruta);
+
+    const cliente = { query: async () => ({ rows: [] }), release: () => undefined };
+    const pool = {
+      query: async (sql: string) => {
+        if (sql.includes("dim_motivo_alias")) return { rows: [] };
+        if (sql.includes("dim_motivo")) return { rows: [] };
+        if (sql.includes("dim_material")) return { rows: [] };
+        return { rows: [] };
+      },
+      connect: async () => cliente,
+    } as unknown as Pool;
+
+    const reporte = await ejecutar({ ruta }, "dry-run", {
+      pool,
+      reportDir: dir,
+      guardarReporte: false,
+    });
+
+    expect(reporte.hojas).toEqual([
+      "REJISTRO DIARIO",
+      "DATOS",
+      "CATALAGO DE MOTIVOS",
+      "RESUMEN A SEMANA",
+    ]);
+    expect(reporte.leidas).toBe(4);
+    expect(reporte.por_estado).toEqual({ ok: 1, observada: 2, error: 1 });
+    expect(reporte.errores).toBe(1);
+    expect(reporte.detalle_errores[0]).toMatchObject({
+      fila: 6,
+      codigo: "MATERIAL_NO_REGISTRADO",
+    });
+    expect(reporte.duplicadas).toBe(1);
+    expect(reporte.posibles_duplicados).toEqual([
+      expect.objectContaining({ filas: [4, 5], codigo: 13060001, cantidad: "6600.0000" }),
+    ]);
+    expect(reporte.motivos_no_catalogados).toEqual([
+      { motivo: "MOTIVO INVENTADO", filas: [7], costo: "2.5000" },
+    ]);
+    expect(reporte.costo_total).toBe("6602.5000");
   });
 
   it("usa el maestro y el catálogo de la base si esas hojas no vienen", async () => {

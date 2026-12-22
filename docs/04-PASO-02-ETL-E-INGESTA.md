@@ -6,6 +6,8 @@
 
 **Objetivo:** cargar el libro en Postgres sin perder trazabilidad: 108 materiales, 13 motivos, 1,795 eventos, 4 posibles duplicados y 3 motivos fuera de catálogo, todo reportado.
 
+> **Nota de vigencia (2026-12-21):** este documento describe el libro histórico `V7_DARK`. Las reglas agregadas para el libro `REPORTE MERMA .PISO PACKING (2).xlsx` (hoja `RESUMEN A SEMANA` reconocida como rol `resumen` sin importar sus filas como eventos, 2,147 registros y 10 fórmulas de `CANTIDAD`) están en [`16-PARIDAD-PACKING-2026-12.md`](./16-PARIDAD-PACKING-2026-12.md).
+
 ---
 
 ## 1. Estrategia

@@ -34,6 +34,29 @@ Libro fuente: `REPORTE MERMA .PISO PACKING (1).xlsx`. La API y el ETL leen la ho
 - CI: si el archivo del libro está presente, el job crea `merma_parity`, migra, carga el libro y ejecuta `tests/api.parity.libro-nuevo.test.ts`. El libro está en `.gitignore`, así que en un checkout normal se omite.
 - La suite del libro histórico (`tests/api.parity.test.ts`) se conserva con `PARITY_DATABASE_URL` para referencia y se ejecuta a demanda.
 
+## Libro `(2)` (PISO PACKING, diciembre 2026)
+
+Libro fuente: `REPORTE MERMA .PISO PACKING (2).xlsx`. Se conserva la conciliación del libro `(1)` de arriba y se agrega la del libro `(2)`. Detalle completo, reglas, limitaciones y procedimiento de carga: [`../16-PARIDAD-PACKING-2026-12.md`](../16-PARIDAD-PACKING-2026-12.md).
+
+| Concepto | Valor |
+|---|---|
+| Rango con datos | 2026-05-08 a 2026-12-19 (226 días) |
+| Registros / materiales / motivos | 2,147 / 112 / 15 |
+| Códigos usados / errores de carga | 89 / 0 |
+| Fórmulas de `CANTIDAD` | 10, leídas con su resultado calculado |
+| Duplicados exactos reportados | 4 repeticiones (filas 348, 351, 510 y 513 respecto de 347, 350, 509 y 512) |
+| Cantidad total en base (`numeric(16,4)`) | 2,940,174.4732 (Excel sin redondear: 2,940,174.473235) |
+| Costo total | $23,558.2294 |
+| Semana ISO 49 | 2026-11-30 a 2026-12-06: 45 materiales, 87 eventos, **157,864.0000**; los 45 códigos y cantidades coinciden individualmente con `RESUMEN A SEMANA` (fila 49 = 157,864) |
+| Idempotencia | Segundo `append`: `ya_cargado: true`, 0 insertadas; 2,147 eventos y 1 carga completada |
+
+Las cifras de control viven en `apps/api/tests/fixtures/libro-pack2.json` y se validan con `apps/api/tests/api.semana49.test.ts` (base de pruebas con fixture) y `apps/api/tests/api.parity.libro-pack2.test.ts` (base cargada y Excel real).
+
+### Pruebas del libro `(2)`
+
+- Local sobre base aislada `merma_dryrun_2`: `PARITY_PACK2_DATABASE_URL=postgresql://merma:merma@localhost:5432/merma_dryrun_2 npm --prefix apps/api test -- tests/api.parity.libro-pack2.test.ts`.
+- La hoja `RESUMEN A SEMANA` se reconoce en `reporte.hojas` con rol `resumen`, pero no se importa como hechos.
+
 ## Estado de la conciliación (libro histórico)
 
 La base de prueba `merma_test` estaba vacía. Se cargó el Excel con `npm run etl -- --mode append`: 1,795 leídas, 1,795 insertadas, 0 errores, 7 observaciones. Después se comparó la API (`/api/v1/proyeccion` y `/api/v1/pareto`, rango 2026-05-04 a 2026-11-15) contra las celdas del Excel.

@@ -217,7 +217,7 @@ export async function consultarRegistrosCsv(
     join merma.dim_motivo  mo on mo.codigo = r.motivo_codigo
     where ${filtro.sql}
     order by ${ORDEN[query.sort]} ${query.order}, r.id desc
-    limit ${LIMITE_CSV}
+    limit ${LIMITE_CSV + 1}
     `,
     [...filtro.params],
   );

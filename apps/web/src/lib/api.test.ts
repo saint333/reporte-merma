@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { alSesionVencidaCallback, ApiError, getJson } from "./api";
+import {
+  alSesionVencidaCallback,
+  ApiError,
+  descargarArchivo,
+  exportacionTruncada,
+  getJson,
+} from "./api";
 import { guardarSesion, tokenSesion } from "./sesion";
 
 const almacen = new Map<string, string>();
@@ -82,5 +88,42 @@ describe("getJson", () => {
     const error = await getJson("/api/v1/salud").catch((e: unknown) => e);
 
     expect((error as ApiError).status).toBe(0);
+  });
+});
+
+describe("descargas", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("detecta la cabecera de exportación truncada", async () => {
+    expect(exportacionTruncada("true")).toBe(true);
+    expect(exportacionTruncada("TRUE")).toBe(true);
+    expect(exportacionTruncada("false")).toBe(false);
+    expect(exportacionTruncada(null)).toBe(false);
+
+    const click = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response("a,b\n1,2\n", {
+          status: 200,
+          headers: { "content-type": "text/csv", "x-csv-truncado": "true" },
+        }),
+      ),
+    );
+    vi.stubGlobal("document", {
+      body: { append: vi.fn() },
+      createElement: vi.fn(() => ({ click, remove: vi.fn(), href: "", download: "" })),
+    });
+    vi.stubGlobal("URL", {
+      createObjectURL: vi.fn(() => "blob:prueba"),
+      revokeObjectURL: vi.fn(),
+    });
+
+    await expect(descargarArchivo({}, "registros.csv", "/api/v1/registros.csv")).resolves.toEqual({
+      truncado: true,
+    });
+    expect(click).toHaveBeenCalledOnce();
   });
 });

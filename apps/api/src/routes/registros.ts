@@ -313,12 +313,14 @@ export function registrarRegistros(
     },
     async (request, reply) => {
       const query = parseRegistros(request.query);
-      const filas = await consultarRegistrosCsv(pool, query);
+      const resultado = await consultarRegistrosCsv(pool, query);
+      const truncado = resultado.length > LIMITE_CSV;
+      const filas = truncado ? resultado.slice(0, LIMITE_CSV) : resultado;
 
       return reply
         .type("text/csv; charset=utf-8")
         .header("content-disposition", 'attachment; filename="registros.csv"')
-        .header("x-csv-truncado", filas.length >= LIMITE_CSV ? "true" : "false")
+        .header("x-csv-truncado", truncado ? "true" : "false")
         .send(aCsv(filas));
     },
   );
@@ -336,12 +338,14 @@ export function registrarRegistros(
     },
     async (request, reply) => {
       const query = parseRegistros(request.query);
-      const filas = await consultarRegistrosCsv(pool, query);
+      const resultado = await consultarRegistrosCsv(pool, query);
+      const truncado = resultado.length > LIMITE_CSV;
+      const filas = truncado ? resultado.slice(0, LIMITE_CSV) : resultado;
 
       return reply
         .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         .header("content-disposition", 'attachment; filename="registros.xlsx"')
-        .header("x-csv-truncado", filas.length >= LIMITE_CSV ? "true" : "false")
+        .header("x-csv-truncado", truncado ? "true" : "false")
         .send(await aXlsx(filas));
     },
   );

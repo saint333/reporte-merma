@@ -73,6 +73,7 @@ export default function RegistrosPage() {
   const [busqueda, setBusqueda] = useState(qUrl);
   const [exportando, setExportando] = useState(false);
   const [errorCsv, setErrorCsv] = useState<string | null>(null);
+  const [avisoExportacion, setAvisoExportacion] = useState<string | null>(null);
   const [porEliminar, setPorEliminar] = useState<Registro | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
@@ -186,16 +187,26 @@ export default function RegistrosPage() {
     }
   }
 
+  function avisarTruncamiento(truncado: boolean) {
+    setAvisoExportacion(
+      truncado
+        ? "La exportación se truncó a las primeras 50,000 filas. Ajusta los filtros para descargar el resto."
+        : null,
+    );
+  }
+
   async function exportar() {
     setExportando(true);
     setErrorCsv(null);
+    setAvisoExportacion(null);
     try {
-      await descargarCsv({
+      const resultado = await descargarCsv({
         ...paramsFiltros(filtros),
         q: qUrl,
         motivo: motivoUrl,
         codigo: codigoUrl,
       });
+      avisarTruncamiento(resultado.truncado);
     } catch (error) {
       setErrorCsv(
         error instanceof Error
@@ -210,8 +221,9 @@ export default function RegistrosPage() {
   async function exportarExcel() {
     setExportando(true);
     setErrorCsv(null);
+    setAvisoExportacion(null);
     try {
-      await descargarCsv(
+      const resultado = await descargarCsv(
         {
           ...paramsFiltros(filtros),
           q: qUrl,
@@ -221,6 +233,7 @@ export default function RegistrosPage() {
         "registros.xlsx",
         "/api/v1/registros.xlsx",
       );
+      avisarTruncamiento(resultado.truncado);
     } catch (error) {
       setErrorCsv(
         error instanceof Error
@@ -285,6 +298,7 @@ export default function RegistrosPage() {
       />
 
       {aviso && <Message severity="success" text={aviso} />}
+      {avisoExportacion && <Message severity="warn" text={avisoExportacion} />}
 
       <Card>
         <div className="flex flex-col gap-3 md:flex-row md:items-end">

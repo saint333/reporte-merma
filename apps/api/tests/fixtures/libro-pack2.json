@@ -1,0 +1,350 @@
+{
+  "archivo": "REPORTE MERMA .PISO PACKING (2).xlsx",
+  "rango": {
+    "min": "2026-05-08",
+    "max": "2026-12-19",
+    "dias": 226
+  },
+  "totales": {
+    "registros": 2147,
+    "materiales": 112,
+    "motivos": 15
+  },
+  "control": {
+    "cantidad": "2940174.4732",
+    "costo": "23558.2294",
+    "duplicados": 4,
+    "sin_precio_eventos": 6,
+    "excel_cantidad": "2940174.473235",
+    "filas_formula": 10,
+    "grupos_duplicados": 4
+  },
+  "semana49": {
+    "semana": 49,
+    "inicio": "2026-11-30",
+    "fin": "2026-12-06",
+    "materiales": 45,
+    "eventos": 87,
+    "total": {
+      "eventos": 87,
+      "cantidad": "157864.0000"
+    },
+    "filas": [
+      {
+        "codigo": 13080001,
+        "descripcion": "FILM TRANSPARENTE ATMOSFERA Y HUMEDAD MODIFICADA 1.5 KG",
+        "um": "MTS",
+        "eventos": 2,
+        "cantidad": "420.0000"
+      },
+      {
+        "codigo": 16010004,
+        "descripcion": "ADHESIVO 60X60 MM",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "20287.0000"
+      },
+      {
+        "codigo": 24030013,
+        "descripcion": "CAJA CRTN 12X1 PINTA / 12X11 / 8X18 OZ ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "3.0000"
+      },
+      {
+        "codigo": 24030014,
+        "descripcion": "CAJA CRTN 12X18 OZ ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "5.0000"
+      },
+      {
+        "codigo": 24030028,
+        "descripcion": "CAJA CRTN 6 OZ AZUL OZBLU",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "5.0000"
+      },
+      {
+        "codigo": 24030029,
+        "descripcion": "CAJA CRTN 4.4 OZ BLANCA UNIFRUTTI",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "12.0000"
+      },
+      {
+        "codigo": 24030032,
+        "descripcion": "CAJA CRTN TUBE 200 GR/07 OZ OZBLU",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "4.0000"
+      },
+      {
+        "codigo": 24030036,
+        "descripcion": "CAJA CRTN 12X1 PINTA UNIFRUTTI",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "6.0000"
+      },
+      {
+        "codigo": 24030039,
+        "descripcion": "CAJA CRTN 12X1 PINTA NEGRA GENÉRICA",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "1.0000"
+      },
+      {
+        "codigo": 24030040,
+        "descripcion": "CAJA CRTN 12X1 PINTA SUNBELLE",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "5.0000"
+      },
+      {
+        "codigo": 24030041,
+        "descripcion": "CAJA CRTN 12X18 OZ SUNBELLE",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "8.0000"
+      },
+      {
+        "codigo": 25020001,
+        "descripcion": "CAJA PLASTICA BULK 300X500X63.5MM",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "7.0000"
+      },
+      {
+        "codigo": 26030011,
+        "descripcion": "ZUNCHO VERDE",
+        "um": "MTS",
+        "eventos": 2,
+        "cantidad": "6800.0000"
+      },
+      {
+        "codigo": 26060002,
+        "descripcion": "INTERCONECTOR 18 OZ",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "15.0000"
+      },
+      {
+        "codigo": 26060003,
+        "descripcion": "INTERCONECTOR 4.4 OZ",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "14.0000"
+      },
+      {
+        "codigo": 26090001,
+        "descripcion": "PARIHUELA DE MADERA 1.00X1.20 MT H1",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "1.0000"
+      },
+      {
+        "codigo": 28100001,
+        "descripcion": "ETIQ. TAPA HIPPIE ORGANIC 9.8 OZ JUMBO ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "10365.0000"
+      },
+      {
+        "codigo": 28100005,
+        "descripcion": "ETIQ. TAPA PINTA FRESH LABEL ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "4979.0000"
+      },
+      {
+        "codigo": 28100006,
+        "descripcion": "ADHESIVO PTI/SENASA 10X5CM",
+        "um": "UNI",
+        "eventos": 4,
+        "cantidad": "41233.0000"
+      },
+      {
+        "codigo": 28100007,
+        "descripcion": "ADHESIVO PALLET 10X20CM",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "500.0000"
+      },
+      {
+        "codigo": 28100008,
+        "descripcion": "ETIQ. TAPA 12X18 OZ HIPPIE ORGANIC ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "4235.0000"
+      },
+      {
+        "codigo": 28100010,
+        "descripcion": "ETIQ. TAPA PINTA HIPPIE ORGANIC ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "260.0000"
+      },
+      {
+        "codigo": 28100012,
+        "descripcion": "ETIQ. TAPA PINTA ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "23.0000"
+      },
+      {
+        "codigo": 28100013,
+        "descripcion": "ETIQ. TAPA 6 OZ ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "300.0000"
+      },
+      {
+        "codigo": 28100014,
+        "descripcion": "ETIQ. TAPA 8X18 OZ ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "1212.0000"
+      },
+      {
+        "codigo": 28100015,
+        "descripcion": "ETIQ. TAPA 9.8 OZ JUMBO ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "1350.0000"
+      },
+      {
+        "codigo": 28100017,
+        "descripcion": "ADHESIVO 32X25MM",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "413.0000"
+      },
+      {
+        "codigo": 28100019,
+        "descripcion": "ETIQ. TAPA 12X18 OZ ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "334.0000"
+      },
+      {
+        "codigo": 28100022,
+        "descripcion": "ETIQ. TAPA 4.4 OZ UNIFRUTTI FRESH",
+        "um": "UNI",
+        "eventos": 3,
+        "cantidad": "633.0000"
+      },
+      {
+        "codigo": 28100024,
+        "descripcion": "ADHESIVO TRANSPARENTE 8X18 OZ ETIQUETADO MANUAL 100X50MM",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "5286.0000"
+      },
+      {
+        "codigo": 28100030,
+        "descripcion": "ETIQ. TAPA 4.4 OZ JUMBO OZBLU",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "1465.0000"
+      },
+      {
+        "codigo": 28100033,
+        "descripcion": "ETIQ. TAPA 8X18 OZ FRESH LABEL ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "712.0000"
+      },
+      {
+        "codigo": 28100034,
+        "descripcion": "ETIQ. BASE 06 OZ OZBLU",
+        "um": "UNI",
+        "eventos": 3,
+        "cantidad": "1290.0000"
+      },
+      {
+        "codigo": 28100035,
+        "descripcion": "ETIQ. TAPA 06 OZ OZBLU",
+        "um": "UNI",
+        "eventos": 3,
+        "cantidad": "1290.0000"
+      },
+      {
+        "codigo": 28100038,
+        "descripcion": "ETIQ. TAPA 12X18 OZ BEST IN BERRIES PREMIUM ALPINE FRESH",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "845.0000"
+      },
+      {
+        "codigo": 28100047,
+        "descripcion": "ETIQ. TAPA PINTA HAPPY BEERY",
+        "um": "UNI",
+        "eventos": 3,
+        "cantidad": "9248.0000"
+      },
+      {
+        "codigo": 28100051,
+        "descripcion": "ADHESIVO TRANSPARENTE 12X18 OZ ETIQUETADO AUTOMÁTICO 50X120MM",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "26714.0000"
+      },
+      {
+        "codigo": 28100053,
+        "descripcion": "ETIQ. TAPA 12X18 OZ SUNBELLE",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "4064.0000"
+      },
+      {
+        "codigo": 28100056,
+        "descripcion": "ETIQ. TAPA PINTA UNIFRUTTI",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "1248.0000"
+      },
+      {
+        "codigo": 31030001,
+        "descripcion": "CLAMSHELL 4.4 OZ 125 GRS",
+        "um": "UNI",
+        "eventos": 6,
+        "cantidad": "2648.0000"
+      },
+      {
+        "codigo": 31030002,
+        "descripcion": "CLAMSHELL 18 OZ 7X7",
+        "um": "UNI",
+        "eventos": 5,
+        "cantidad": "894.0000"
+      },
+      {
+        "codigo": 31030003,
+        "descripcion": "CLAMSHELL PINTA PLANA 312 GRS 7X5 (9.8 OZ)",
+        "um": "UNI",
+        "eventos": 7,
+        "cantidad": "6358.0000"
+      },
+      {
+        "codigo": 31030004,
+        "descripcion": "CLAMSHELL 18 OZ 7X5",
+        "um": "UNI",
+        "eventos": 2,
+        "cantidad": "522.0000"
+      },
+      {
+        "codigo": 31030005,
+        "descripcion": "CLAMSHELL 6 OZ 5X5",
+        "um": "UNI",
+        "eventos": 4,
+        "cantidad": "1812.0000"
+      },
+      {
+        "codigo": 31070002,
+        "descripcion": "TUBE 200 GR/7 OZ GENÉRICO",
+        "um": "UNI",
+        "eventos": 1,
+        "cantidad": "38.0000"
+      }
+    ]
+  }
+}

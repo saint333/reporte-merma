@@ -104,6 +104,12 @@ suite("API contra Postgres de prueba", () => {
       max: "2026-09-22",
       dias: 22,
     });
+    expect(body.data.semanas).toEqual([
+      "2026-08-31",
+      "2026-09-07",
+      "2026-09-14",
+      "2026-09-21",
+    ]);
     expect(body.data.meses).toEqual(["2026-09"]);
     expect(body.data.programas).toEqual(["GENÉRICO", "UNIFRUTTI"]);
     expect(body.data.familias).toEqual(["BOLSAS", "CLAMSHELL"]);
@@ -909,6 +915,7 @@ suite("API contra Postgres de prueba", () => {
     });
     expect(csv.statusCode).toBe(200);
     expect(csv.headers["content-type"]).toContain("text/csv");
+    expect(csv.headers["x-csv-truncado"]).toBe("false");
     expect(csv.body.charCodeAt(0)).toBe(0xfeff);
     expect(csv.body.split("\r\n").filter(Boolean)).toHaveLength(5);
 
@@ -930,6 +937,49 @@ suite("API contra Postgres de prueba", () => {
     });
     expect(ordenInvalido.statusCode).toBe(422);
   });
+
+  it("GET /registros pagina todos los eventos y avisa cuando la exportación se trunca", async () => {
+    await pool.query(
+      `insert into merma.fact_merma
+         (carga_id, fecha, semana_iso, mes, codigo_material, cantidad,
+          motivo_codigo, valor_unitario, costo_total, origen_fila, hash_fila)
+       select 1, '2026-10-15', 42, '2026-10', 90000001, 1,
+              'ROTURA DE EMBALAJES', 1, 1, g, 'trunc-' || g
+         from generate_series(1, 50001) as g`,
+    );
+
+    try {
+      const ultima = await app.inject({
+        method: "GET",
+        url: "/api/v1/registros?desde=2026-10-15&hasta=2026-10-15&codigo=90000001&per_page=500&page=101",
+      });
+      expect(ultima.statusCode).toBe(200);
+      expect(ultima.json().page).toEqual({
+        page: 101,
+        per_page: 500,
+        total: 50001,
+        pages: 101,
+      });
+      expect(ultima.json().data).toHaveLength(1);
+
+      const csv = await app.inject({
+        method: "GET",
+        url: "/api/v1/registros.csv?desde=2026-10-15&hasta=2026-10-15&codigo=90000001",
+      });
+      expect(csv.statusCode).toBe(200);
+      expect(csv.headers["x-csv-truncado"]).toBe("true");
+      expect(csv.body.split("\r\n").filter(Boolean)).toHaveLength(50001);
+
+      const xlsx = await app.inject({
+        method: "GET",
+        url: "/api/v1/registros.xlsx?desde=2026-10-15&hasta=2026-10-15&codigo=90000001",
+      });
+      expect(xlsx.statusCode).toBe(200);
+      expect(xlsx.headers["x-csv-truncado"]).toBe("true");
+    } finally {
+      await pool.query("delete from merma.fact_merma where hash_fila like 'trunc-%'");
+    }
+  }, 60_000);
 
   it("GET /reportes.xlsx arma el libro con los filtros aplicados", async () => {
     const res = await app.inject({

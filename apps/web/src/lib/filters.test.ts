@@ -1,6 +1,31 @@
 import { describe, expect, it } from "vitest";
 
-import { avisoCorte, CAMPANIA, paramsFiltros } from "./filters";
+import { avisoCorte, CAMPANIA, paramsFiltros, rangoInicial } from "./filters";
+
+describe("rangoInicial", () => {
+  it("usa el rango completo de la base cuando la URL no trae fechas", () => {
+    expect(
+      rangoInicial(null, null, {
+        rango: { min: "2026-05-08", max: "2026-12-19", dias: 226 },
+      }),
+    ).toEqual({ desde: "2026-05-08", hasta: "2026-12-19" });
+  });
+
+  it("respeta una campaña o fechas explícitas en la URL", () => {
+    expect(
+      rangoInicial("2026-05-08", "2026-11-11", {
+        rango: { min: "2026-05-08", max: "2026-12-19", dias: 226 },
+      }),
+    ).toEqual({ desde: "2026-05-08", hasta: "2026-11-11" });
+  });
+
+  it("cae en la campaña histórica mientras no llega /meta", () => {
+    expect(rangoInicial(null, null, undefined)).toEqual({
+      desde: CAMPANIA.desde,
+      hasta: CAMPANIA.hasta,
+    });
+  });
+});
 
 describe("paramsFiltros", () => {
   it("convierte los filtros opcionales ausentes en cadenas vacías", () => {

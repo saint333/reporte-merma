@@ -2,6 +2,8 @@
 
 Fecha de corte de la revisión: 2026-12-17.
 
+> **Nota de vigencia (2026-12-21):** esta auditoría corresponde al libro `REPORTE MERMA .PISO PACKING (1).xlsx` y se conserva con sus hallazgos. El libro `REPORTE MERMA .PISO PACKING (2).xlsx` (2,147 registros, rango hasta 2026-12-19 y semana 49) se documenta en [`16-PARIDAD-PACKING-2026-12.md`](./16-PARIDAD-PACKING-2026-12.md).
+
 ## 1. Resumen ejecutivo
 
 Se contrastó el libro **`REPORTE MERMA .PISO PACKING (1).xlsx`** contra una copia temporal de la base (`merma_audit`), cargada con el ETL y consultada mediante los endpoints reales de la API (`app.inject`).

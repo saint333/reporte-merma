@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { getJson } from "./api";
-import { paramsFiltros } from "./filters";
 import type {
   AccionesRespuesta,
   Alerta,
@@ -31,6 +30,17 @@ const COMUN = {
   retry: 2,
   refetchOnWindowFocus: false,
 } as const;
+
+export function paramsFiltros(filtros: Filtros): Record<string, string> {
+  return {
+    desde: filtros.desde,
+    hasta: filtros.hasta,
+    mes: filtros.mes ?? "",
+    programa: filtros.programa ?? "",
+    familia: filtros.familia ?? "",
+    gestion: filtros.gestion ?? "",
+  };
+}
 
 type Total = { eventos: number; costo: string };
 

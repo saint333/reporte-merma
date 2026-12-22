@@ -19,7 +19,7 @@ import {
   type Motivo,
 } from "./reglas.js";
 
-type HojaRol = "registro" | "maestro" | "catalogo";
+type HojaRol = "registro" | "maestro" | "catalogo" | "resumen";
 
 type HojasReconocidas = Record<HojaRol, ExcelJS.Worksheet | null>;
 
@@ -54,6 +54,11 @@ function resolverHojas(wb: ExcelJS.Workbook): HojasReconocidas {
       (clave) =>
         (clave.includes("CATALOGO") || clave.includes("CATALAGO")) &&
         clave.includes("MOTIVO"),
+    ),
+    // Hoja de tabla dinámica calculada: se reconoce para el reporte, pero no
+    // se importa como hechos porque duplicaría el registro diario.
+    resumen: buscar(
+      (clave) => clave.includes("RESUMEN") && clave.includes("SEMANA"),
     ),
   };
 }
@@ -857,6 +862,7 @@ export async function ejecutar(
     hojas.registro.name,
     hojas.maestro?.name,
     hojas.catalogo?.name,
+    hojas.resumen?.name,
   ].filter((hoja): hoja is string => Boolean(hoja));
 
   const client = await pool.connect();

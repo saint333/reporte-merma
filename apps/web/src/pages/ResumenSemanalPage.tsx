@@ -13,7 +13,7 @@ import { ErrorState } from "../components/feedback/ErrorState";
 import { PageHeader } from "../components/layout/PageHeader";
 import { decimal, integer } from "../lib/formatters";
 import { useFiltros } from "../lib/filters";
-import { semanasEntre, type SemanaIso } from "../lib/fechas";
+import { semanaDeFecha, semanasEntre, type SemanaIso } from "../lib/fechas";
 import { metaQuery, resumenSemanalQuery } from "../lib/queries";
 import type { FilaResumenSemanal } from "../lib/types";
 
@@ -46,10 +46,13 @@ export default function ResumenSemanalPage() {
   const meta = useQuery(metaQuery);
   const [dias, setDias] = useState<number[]>(TODOS_LOS_DIAS);
 
-  const semanas = useMemo(
-    () => semanasEntre(meta.data?.rango.min ?? "", meta.data?.rango.max ?? ""),
-    [meta.data?.rango.min, meta.data?.rango.max],
-  );
+  const semanas = useMemo(() => {
+    const disponibles = meta.data?.semanas;
+    if (disponibles && disponibles.length > 0) {
+      return disponibles.map(semanaDeFecha);
+    }
+    return semanasEntre(meta.data?.rango.min ?? "", meta.data?.rango.max ?? "");
+  }, [meta.data?.semanas, meta.data?.rango.min, meta.data?.rango.max]);
 
   const semanaActual = useMemo(
     () =>
@@ -73,8 +76,14 @@ export default function ResumenSemanalPage() {
   }, [semanaActual?.clave]);
 
   const todosLosDias = dias.length === TODOS_LOS_DIAS.length;
+  // El resumen semanal trabaja con todos los eventos de la semana elegida:
+  // los filtros globales de mes, programa, familia y gestión no lo recortan.
+  const filtrosSemana = {
+    desde: semanaActual?.inicio ?? filtros.desde,
+    hasta: semanaActual?.fin ?? filtros.hasta,
+  };
   const resumen = useQuery({
-    ...resumenSemanalQuery(filtros, todosLosDias ? undefined : dias),
+    ...resumenSemanalQuery(filtrosSemana, todosLosDias ? undefined : dias),
     enabled: semanaActual !== null && dias.length > 0,
   });
 
@@ -96,7 +105,7 @@ export default function ResumenSemanalPage() {
       <PageHeader
         eyebrow="Estudios"
         titulo="Resumen semanal"
-        descripcion="Cantidad de merma por material en la semana ISO seleccionada, con el total general."
+        descripcion="Cantidad de merma por material, eventos y suma de cantidades en la semana ISO seleccionada."
         acciones={
           total ? (
             <>
@@ -106,7 +115,7 @@ export default function ResumenSemanalPage() {
                 className="tag-app"
               />
               <Tag
-                value={`Total ${decimal(total.cantidad, 2)}`}
+                value={`Suma de cantidades ${decimal(total.cantidad, 2)}`}
                 severity="warning"
                 className="tag-app"
               />
@@ -117,7 +126,7 @@ export default function ResumenSemanalPage() {
 
       <Card
         title="Semana ISO"
-        subTitle="Elige la semana y los días que quieres incluir en el resumen"
+        subTitle="Elige la semana y los días. El resumen incluye todos los registros de la semana; no aplica filtros globales de mes, programa, familia o gestión."
       >
         <div className="grid max-w-2xl gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1">
@@ -217,6 +226,11 @@ export default function ResumenSemanalPage() {
               <Column field="descripcion" header="Descripción" />
               <Column field="um" header="UM" style={{ width: "5rem" }} />
               <Column
+                header="Eventos"
+                body={(fila: FilaResumenSemanal) => integer(fila.eventos)}
+                style={{ textAlign: "right", width: "6rem" }}
+              />
+              <Column
                 header="Cantidad"
                 body={(fila: FilaResumenSemanal) => decimal(fila.cantidad, 2)}
                 style={{ textAlign: "right" }}
@@ -224,11 +238,21 @@ export default function ResumenSemanalPage() {
             </DataTable>
 
             {total && (
-              <div className="border-border text-ink mt-3 flex items-center justify-between border-t pt-3 text-xs font-semibold">
-                <span>Total general</span>
-                <span className="tabular-nums">
-                  {decimal(total.cantidad, 2)}
-                </span>
+              <div className="border-border text-ink mt-3 flex items-start justify-between gap-3 border-t pt-3 text-xs font-semibold">
+                <div>
+                  <p>Total general (suma de cantidades)</p>
+                  <p className="text-muted mt-0.5 text-[10px] font-normal">
+                    Suma materiales con UM distintas; no representa una unidad física homogénea.
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <span className="block tabular-nums">
+                    {decimal(total.cantidad, 2)}
+                  </span>
+                  <span className="text-muted block text-[10px] font-normal">
+                    {integer(total.eventos)} eventos
+                  </span>
+                </div>
               </div>
             )}
           </>

@@ -2,6 +2,7 @@ import { Decimal } from "decimal.js";
 import { describe, expect, it } from "vitest";
 
 import {
+  anioSemana,
   compararSemanas,
   esSemanaParcial,
   factorProrrateo,
@@ -33,6 +34,19 @@ describe("ventanas de semana", () => {
     expect(factorProrrateo("2026-11-09", "2026-05-08", "2026-11-11").toFixed(6)).toBe(
       "2.333333",
     );
+  });
+
+  it("conserva la semana ISO que cruza de año", () => {
+    expect(ventanaSemana("2025-12-29", "2025-12-29", "2026-01-04")).toEqual({
+      inicio: "2025-12-29",
+      fin: "2026-01-04",
+      dia_inicio: 1,
+      dia_fin: 7,
+      dias_en_rango: 7,
+    });
+    expect(anioSemana("2025-12-29")).toBe(2026);
+    expect(anioSemana("2026-12-28")).toBe(2026);
+    expect(anioSemana("2027-01-04")).toBe(2027);
   });
 
   it("compara el mismo tramo de días cuando la última semana es parcial", () => {

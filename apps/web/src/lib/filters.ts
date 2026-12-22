@@ -1,7 +1,11 @@
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
+import { metaQuery } from "./queries";
 import type { Filtros, MetaData } from "./types";
+
+export { paramsFiltros } from "./queries";
 
 export const CAMPANIA = {
   id: "campania-28s",
@@ -12,12 +16,28 @@ export const CAMPANIA = {
 const DIMENSIONES = ["mes", "programa", "familia", "gestion"] as const;
 export type Dimension = (typeof DIMENSIONES)[number];
 
+export function rangoInicial(
+  desde: string | null,
+  hasta: string | null,
+  meta: Pick<MetaData, "rango"> | undefined,
+): Pick<Filtros, "desde" | "hasta"> {
+  return {
+    desde: desde || meta?.rango.min || CAMPANIA.desde,
+    hasta: hasta || meta?.rango.max || CAMPANIA.hasta,
+  };
+}
+
 export function useFiltros() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const meta = useQuery(metaQuery);
+  const rango = rangoInicial(
+    searchParams.get("desde"),
+    searchParams.get("hasta"),
+    meta.data,
+  );
 
   const filtros: Filtros = {
-    desde: searchParams.get("desde") ?? CAMPANIA.desde,
-    hasta: searchParams.get("hasta") ?? CAMPANIA.hasta,
+    ...rango,
     mes: searchParams.get("mes") ?? undefined,
     programa: searchParams.get("programa") ?? undefined,
     familia: searchParams.get("familia") ?? undefined,
@@ -26,12 +46,15 @@ export function useFiltros() {
 
   useEffect(() => {
     if (searchParams.has("desde") && searchParams.has("hasta")) return;
+    const minimo = meta.data?.rango.min;
+    const maximo = meta.data?.rango.max;
+    if (!minimo || !maximo) return;
 
     const siguiente = new URLSearchParams(searchParams);
-    siguiente.set("desde", filtros.desde);
-    siguiente.set("hasta", filtros.hasta);
+    if (!siguiente.get("desde")) siguiente.set("desde", minimo);
+    if (!siguiente.get("hasta")) siguiente.set("hasta", maximo);
     setSearchParams(siguiente, { replace: true });
-  }, [searchParams, setSearchParams, filtros.desde, filtros.hasta]);
+  }, [searchParams, setSearchParams, meta.data?.rango.min, meta.data?.rango.max]);
 
   function actualizar(mutacion: (siguiente: URLSearchParams) => void) {
     const siguiente = new URLSearchParams(searchParams);
@@ -84,15 +107,4 @@ export function avisoCorte(
     (opcion) => opcion.desde === filtros.desde && opcion.hasta === filtros.hasta,
   );
   return vista?.id === CAMPANIA.id ? { max } : null;
-}
-
-export function paramsFiltros(filtros: Filtros): Record<string, string> {
-  return {
-    desde: filtros.desde,
-    hasta: filtros.hasta,
-    mes: filtros.mes ?? "",
-    programa: filtros.programa ?? "",
-    familia: filtros.familia ?? "",
-    gestion: filtros.gestion ?? "",
-  };
 }

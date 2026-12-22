@@ -29,6 +29,7 @@ export type Envelope<T> = {
 
 export type MetaData = {
   rango: { min: string | null; max: string | null; dias: number };
+  semanas?: string[];
   meses: string[];
   programas: string[];
   familias: string[];
