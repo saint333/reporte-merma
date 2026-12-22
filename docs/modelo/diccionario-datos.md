@@ -171,6 +171,6 @@ con funciones de ventana —no con el orden físico de las filas—.
 - **Semana:** ISO-8601; el pico del periodo es S40, no S39.
 - **Idempotencia:** `carga.hash_archivo` para el archivo y `fact_merma.hash_fila` para la fila.
 - **Duplicados:** se marcan y se suman; el total debe seguir cuadrando con el libro.
-- **Reversión:** `replace` pasa la carga anterior a `revertida` y borra sus hechos por `carga_id`.
+- **Reversión:** `replace` pasa todas las cargas vigentes a `revertida` y borra todos los hechos antes de cargar el archivo nuevo.
 - **Auditoría:** toda alta manual, edición o eliminación escribe un snapshot antes/después en `fact_merma_historial`; el borrado del hecho no borra su historial.
 - **Catálogos:** un material o motivo inactivo no se borra; los hechos históricos lo siguen referenciando.

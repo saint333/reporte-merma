@@ -27,7 +27,7 @@ El archivo fuente no se versiona (decisión D6). Se pasa por ruta absoluta o rel
 |---|---|---|
 | `dry-run` | Lee, valida y escribe el reporte. **No escribe en la base.** | Antes de cada carga |
 | `append` | Inserta los hechos nuevos y omite los `hash_fila` que ya existen | Carga diaria o semanal |
-| `replace` | Marca la carga vigente del mismo archivo como `revertida`, borra sus hechos y reinserta todo | Corrección del mismo archivo |
+| `replace` | Marca todas las cargas vigentes como `revertidas`, borra todos los hechos y carga solo los del archivo nuevo | Rehacer la base con un Excel nuevo o corregido |
 
 ```bash
 # Validación sin escritura
@@ -40,7 +40,7 @@ npm run etl -- --file "../../REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx
 npm run etl -- --file "../../REPORTE_MERMA_DIARIA_GERENCIAL_V7_DARK (1) (6).xlsx" --mode replace --confirm
 ```
 
-`replace` exige `--confirm` porque borra los hechos de la carga anterior. Todo ocurre en una transacción: si falla, no cambia nada.
+`replace` exige `--confirm` porque borra todos los hechos existentes antes de cargar el archivo nuevo. Todo ocurre en una transacción: si falla, no cambia nada.
 
 ---
 

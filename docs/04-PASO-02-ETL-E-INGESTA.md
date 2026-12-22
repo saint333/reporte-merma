@@ -163,9 +163,9 @@ npm run etl -- \
 |---|---|---|
 | `dry-run` | Lee y valida, no escribe; imprime reporte | Primera vez, CI |
 | `append` (default) | Inserta solo hechos cuyo `hash_fila` no exista en la base ni en el archivo | Cargas incrementales |
-| `replace` | Marca la carga previa del mismo archivo como `revertida` y reinserta sus hechos en una transacción | Corrección de un archivo |
+| `replace` | Marca todas las cargas vigentes como `revertidas`, borra todos los hechos existentes y reinserta solo los del archivo nuevo en una transacción | Reemplazo completo desde un archivo nuevo |
 
-`carga.hash_archivo` es **único entre cargas vigentes** (índice parcial del Paso 1): subir dos veces el mismo archivo en modo `append` no duplica nada y devuelve `filas_insertadas = 0`. En `replace`, la carga anterior pasa a `revertida` y sus hechos se borran antes de reinsertar, para que no sigan sumando.
+`carga.hash_archivo` es **único entre cargas vigentes** (índice parcial del Paso 1): subir dos veces el mismo archivo en modo `append` no duplica nada y devuelve `filas_insertadas = 0`. En `replace`, todas las cargas vigentes pasan a `revertida` y todos los hechos anteriores se borran antes de reinsertar, para que un archivo corregido con otro hash no deje datos dobles.
 
 ---
 

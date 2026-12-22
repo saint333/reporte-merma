@@ -107,7 +107,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 ### esperado: 200 · ya_cargado true si el hash ya existe (insertadas 0)
 ### requiere sesión: agrega authorization: Bearer {{token}}
 
-### 18. Cargar el Excel · reemplazar la carga previa del mismo archivo
+### 18. Cargar el Excel · reemplazar todos los eventos existentes
 POST {{host}}/api/v1/cargas?modo=replace&confirmar=true
 Content-Type: multipart/form-data; boundary=----MermaBoundary
 

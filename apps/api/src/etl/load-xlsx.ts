@@ -696,7 +696,7 @@ async function registrarAltasHistorial(
 
 async function registrarBajasHistorial(
   client: PoolClient,
-  cargaIds: number[],
+  cargaIds: number[] | null,
 ): Promise<void> {
   await client.query(
     `insert into merma.fact_merma_historial
@@ -704,7 +704,7 @@ async function registrarBajasHistorial(
      select r.id, r.carga_id, r.codigo_material, 'eliminar', ${SNAPSHOT_HISTORIAL}, null
        from merma.fact_merma r
        join merma.dim_material m on m.codigo = r.codigo_material
-      where r.carga_id = any($1::bigint[])`,
+      where $1::bigint[] is null or r.carga_id = any($1::bigint[])`,
     [cargaIds],
   );
 }
@@ -933,11 +933,32 @@ export async function ejecutar(
     let aInsertar = lectura.eventos;
     if ((modo === "append" || modo === "dry-run") && lectura.eventos.length > 0) {
       const fechas = lectura.eventos.map((evento) => evento.fecha).sort();
-      const { rows: existentes } = await client.query<{ hash_fila: string }>(
-        "select hash_fila from merma.fact_merma where fecha between $1 and $2",
+      const { rows: existentes } = await client.query<{
+        fecha: string;
+        codigo_material: string;
+        cantidad: string;
+        motivo_codigo: string;
+      }>(
+        `select fecha::text as fecha,
+                codigo_material::text as codigo_material,
+                cantidad::text as cantidad,
+                motivo_codigo
+           from merma.fact_merma
+          where fecha between $1 and $2`,
         [fechas[0], fechas[fechas.length - 1]],
       );
-      const yaEnBase = new Set(existentes.map((fila) => fila.hash_fila));
+      // Se recalcula la identidad con los datos canónicos de la base para que
+      // un hash_fila antiguo o desactualizado no vuelva a insertar el evento.
+      const yaEnBase = new Set(
+        existentes.map((fila) =>
+          hashFila(
+            fila.fecha,
+            Number(fila.codigo_material),
+            fila.cantidad,
+            fila.motivo_codigo,
+          ),
+        ),
+      );
 
       for (const evento of lectura.eventos) {
         if (yaEnBase.has(evento.hashFila)) evento.esDuplicado = true;
@@ -956,17 +977,15 @@ export async function ejecutar(
     if (motivosLibro) await upsertCatalogo(client, motivosLibro);
     if (materialesLibro.size > 0) await upsertMaestro(client, materialesLibro);
 
-    if (modo === "replace" && previas.length > 0) {
-      const ids = previas.map((fila) => fila.id);
+    if (modo === "replace") {
+      // Reemplazar es una carga desde cero: se revierten todas las cargas
+      // vigentes y se borran todos los hechos anteriores, no solo los del mismo
+      // archivo. Si no, un Excel corregido con otro hash duplicaría los datos.
       await client.query(
-        "update merma.carga set estado = 'revertida' where id = any($1::bigint[])",
-        [ids],
+        "update merma.carga set estado = 'revertida' where estado in ('en_proceso', 'completada')",
       );
-      await registrarBajasHistorial(client, ids);
-      await client.query(
-        "delete from merma.fact_merma where carga_id = any($1::bigint[])",
-        [ids],
-      );
+      await registrarBajasHistorial(client, null);
+      await client.query("delete from merma.fact_merma");
     }
 
     const { rows } = await client.query<{ id: number }>(

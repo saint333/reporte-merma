@@ -96,7 +96,7 @@ export function registrarCargas(
         summary: "Carga el Excel de mermas desde el navegador",
         description:
           "Recibe el archivo en multipart/form-data (campo archivo) y ejecuta el mismo ETL que la CLI. " +
-          "Requiere sesión si la API tiene login configurado. El modo replace borra los hechos de la carga previa del mismo archivo.",
+          "Requiere sesión si la API tiene login configurado. El modo replace borra todos los hechos existentes y carga solo los del archivo nuevo.",
         querystring: {
           type: "object",
           additionalProperties: false,
@@ -136,7 +136,7 @@ export function registrarCargas(
       if (modo === "replace" && request.query.confirmar !== "true") {
         throw new ErrorApi(
           "CONFIRMACION_REQUERIDA",
-          "El modo replace borra los hechos de la carga anterior. Repite con confirmar=true.",
+          "El modo replace borra todos los hechos existentes. Repite con confirmar=true.",
           null,
           422,
         );

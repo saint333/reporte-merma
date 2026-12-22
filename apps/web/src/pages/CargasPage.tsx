@@ -96,9 +96,6 @@ export default function CargasPage() {
   const [analizando, setAnalizando] = useState(false);
   const formulario = useRef<HTMLFormElement>(null);
   const archivoRef = useRef<FileUpload>(null);
-  const cargaPrevia = archivo
-    ? (cargas.data ?? []).find((carga) => carga.archivo === archivo.name)
-    : undefined;
 
   async function analizar() {
     if (!archivo) {
@@ -129,7 +126,7 @@ export default function CargasPage() {
     if (modo === "replace" && !confirmo) {
       setError({
         mensaje:
-          "Marca la confirmación para reemplazar los hechos de la carga anterior de este mismo archivo.",
+          "Marca la confirmación para borrar todos los eventos actuales y cargar solo los del archivo nuevo.",
       });
       return;
     }
@@ -158,7 +155,7 @@ export default function CargasPage() {
       <PageHeader
         eyebrow="Datos"
         titulo="Cargas"
-        descripcion="Sube el Excel del reporte y la API reemplaza o agrega los datos sin pasar por tu máquina"
+        descripcion="Sube el Excel del reporte y la API reemplaza todos los eventos o agrega los nuevos sin pasar por tu máquina"
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -235,7 +232,7 @@ export default function CargasPage() {
                         Reemplazar
                       </span>
                       <span className="text-muted block text-[11px]">
-                        Borra los hechos de la carga anterior de este archivo.
+                        Borra todos los eventos actuales y carga solo los del archivo nuevo.
                       </span>
                     </span>
                   </label>
@@ -250,14 +247,8 @@ export default function CargasPage() {
                     onChange={(evento) => setConfirmo(Boolean(evento.checked))}
                   />
                   <span className="text-amber">
-                    Entiendo que se eliminan los eventos de la carga previa de
-                    este archivo y se vuelven a insertar.
-                    {cargaPrevia && (
-                      <>
-                        {" "}Se eliminarán {integer(cargaPrevia.filas_insertadas)}{" "}
-                        filas de la carga del {dateTimeLabel(cargaPrevia.creada_en)}.
-                      </>
-                    )}
+                    Entiendo que se eliminan todos los eventos actuales y se
+                    cargan solo los del archivo nuevo.
                   </span>
                 </label>
               )}

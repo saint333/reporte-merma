@@ -28,7 +28,7 @@ if (!MODOS.has(modo)) {
 }
 
 if (modo === "replace" && !values.confirm) {
-  console.error("El modo replace borra los hechos de la carga anterior. Repite con --confirm.");
+      console.error("El modo replace borra todos los hechos existentes. Repite con --confirm.");
   process.exit(1);
 }
 

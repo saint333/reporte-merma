@@ -150,6 +150,52 @@ suite("ETL contra Postgres de prueba", () => {
     ]);
   });
 
+  it("replace con otro archivo borra todos los hechos anteriores y append no duplica", async () => {
+    const otro = path.join(dir, "corregido.xlsx");
+    await crearLibro(otro, [
+      { fecha: "2026-09-03", cantidad: 7, motivo: "ROTURA DE EMBALAJES" },
+    ]);
+
+    const reemplazo = await ejecutar({ ruta: otro }, "replace", {
+      pool,
+      reportDir: dir,
+    });
+    expect(reemplazo.insertadas).toBe(1);
+
+    const hechos = await pool.query<{ fecha: string; cantidad: string }>(
+      "select fecha::text as fecha, cantidad::text as cantidad from merma.fact_merma order by fecha",
+    );
+    expect(hechos.rows).toEqual([
+      { fecha: "2026-09-03", cantidad: "7.0000" },
+    ]);
+
+    const cargas = await pool.query<{ estado: string; n: number }>(
+      "select estado, count(*)::int as n from merma.carga group by estado order by estado",
+    );
+    expect(cargas.rows).toEqual([
+      { estado: "completada", n: 1 },
+      { estado: "revertida", n: 2 },
+    ]);
+
+    const incremental = path.join(dir, "incremental.xlsx");
+    await crearLibro(incremental, [
+      { fecha: "2026-09-03", cantidad: 7, motivo: "ROTURA DE EMBALAJES" },
+      { fecha: "2026-09-04", cantidad: 3, motivo: "ROTURA DE EMBALAJES" },
+    ]);
+
+    const agregado = await ejecutar({ ruta: incremental }, "append", {
+      pool,
+      reportDir: dir,
+    });
+    expect(agregado.insertadas).toBe(1);
+    expect(agregado.omitidas_por_existir).toBe(1);
+
+    const total = await pool.query<{ n: number }>(
+      "select count(*)::int as n from merma.fact_merma",
+    );
+    expect(total.rows[0]?.n).toBe(2);
+  });
+
   it("usa el motivo resuelto en el hash para no duplicar entre Excel y formulario", async () => {
     await pool.query(
       "truncate merma.fact_merma, merma.carga, merma.dim_material restart identity cascade",
