@@ -1404,7 +1404,7 @@ export interface paths {
         put?: never;
         /**
          * Carga el Excel de mermas desde el navegador
-         * @description Recibe el archivo en multipart/form-data (campo archivo) y ejecuta el mismo ETL que la CLI. Requiere sesión si la API tiene login configurado. El modo replace borra los hechos de la carga previa del mismo archivo.
+         * @description Recibe el archivo en multipart/form-data (campo archivo) y ejecuta el mismo ETL que la CLI. Requiere sesión si la API tiene login configurado. El modo replace borra todos los hechos existentes y carga solo los del archivo nuevo.
          */
         post: {
             parameters: {
