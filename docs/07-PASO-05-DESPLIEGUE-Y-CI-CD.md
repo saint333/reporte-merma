@@ -144,6 +144,8 @@ Swagger: http://localhost:8000/docs
 | `ADMIN_USER` | sin valor | **Sí** (en producción) |
 | `ADMIN_PASSWORD_HASH` | sin valor | **Sí** (en producción) |
 | `SESSION_SECRET` | sin valor | **Sí** (en producción) |
+| `LECTURA_USER` | sin valor | **Sí** (si se habilita) |
+| `LECTURA_PASSWORD_HASH` | sin valor | **Sí** (si se habilita) |
 | `UPLOAD_MAX_MB` | `20` | No |
 
 ### 5.4 Migraciones en el servicio
@@ -158,7 +160,9 @@ npm run db:migrate
 
 Con el pipeline actual esto lo hace GitHub Actions antes de disparar el Deploy Hook (§8.2). La imagen de producción no incluye `tsx`: el script de migración vive en `scripts/migrate.ts` y se ejecuta en la máquina que despliega o en el runner, nunca en el contenedor.
 
-La carga del Excel desde la web y todas las escrituras exigen sesión: el usuario y la clave salen de `ADMIN_USER` y `ADMIN_PASSWORD_HASH`, y el token lo emite `POST /api/v1/auth/login` con `SESSION_SECRET`. En producción la API no arranca si falta alguna de las tres. La pantalla **Cargas** detecta el estado por `carga_requiere_token` en `/salud`.
+La carga del Excel desde la web y todas las escrituras exigen sesión: el usuario administrador y la clave salen de `ADMIN_USER` y `ADMIN_PASSWORD_HASH`, y el token lo emite `POST /api/v1/auth/login` con `SESSION_SECRET`. En producción la API no arranca si falta alguna de las tres. La pantalla **Cargas** detecta el estado por `carga_requiere_token` en `/salud`.
+
+La cuenta adicional de solo lectura se configura con `LECTURA_USER` y `LECTURA_PASSWORD_HASH` (ambas o ninguna; usuario distinto de `ADMIN_USER`). La API le permite consultas permitidas y le responde `403 PROHIBIDO` en escrituras y vistas ocultas.
 
 ### 5.5 Verificación
 

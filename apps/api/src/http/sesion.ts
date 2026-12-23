@@ -7,9 +7,17 @@ const scryptAsync = promisify(scrypt) as (
   keylen: number,
 ) => Promise<Buffer>;
 
-export type Sesion = { usuario: string; expira: number };
+export type Rol = "admin" | "lectura";
 
-type Carga = { sub: string; exp: number; iat: number };
+export type UsuarioSesion = {
+  usuario: string;
+  passwordHash: string;
+  rol: Rol;
+};
+
+export type Sesion = { usuario: string; expira: number; rol: Rol };
+
+type Carga = { sub: string; rol: Rol; exp: number; iat: number };
 
 const DURACION_SEGUNDOS = 8 * 60 * 60;
 
@@ -25,9 +33,10 @@ export function emitirToken(
   usuario: string,
   secreto: string,
   ahora = Math.floor(Date.now() / 1000),
+  rol: Rol = "admin",
 ): { token: string; expira: number } {
   const exp = ahora + DURACION_SEGUNDOS;
-  const payload: Carga = { sub: usuario, iat: ahora, exp };
+  const payload: Carga = { sub: usuario, rol, iat: ahora, exp };
   const cuerpo = base64url(JSON.stringify(payload));
   return { token: `${cuerpo}.${firmar(cuerpo, secreto)}`, expira: exp };
 }
@@ -56,9 +65,10 @@ export function verificarToken(
   }
 
   if (typeof carga.sub !== "string" || typeof carga.exp !== "number") return null;
+  if (carga.rol !== "admin" && carga.rol !== "lectura") return null;
   if (carga.exp <= ahora) return null;
 
-  return { usuario: carga.sub, expira: carga.exp };
+  return { usuario: carga.sub, expira: carga.exp, rol: carga.rol };
 }
 
 /** Genera un hash scrypt en formato `scrypt$<sal>$<hash>` (ambos en base64url). */

@@ -5,7 +5,12 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
+import type { UsuarioSesion } from "./http/sesion.js";
+
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
+
+const vacioComoUndefined = (valor: unknown) =>
+  typeof valor === "string" && valor.trim() === "" ? undefined : valor;
 
 const esquema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL es obligatoria"),
@@ -15,16 +20,18 @@ const esquema = z.object({
   CACHE_TTL_SECONDS: z.coerce.number().int().min(1).default(60),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(600),
   UPLOAD_MAX_MB: z.coerce.number().int().min(1).max(50).default(20),
-  ADMIN_USER: z.preprocess(
-    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
-    z.string().min(1).optional(),
-  ),
+  ADMIN_USER: z.preprocess(vacioComoUndefined, z.string().min(1).optional()),
   ADMIN_PASSWORD_HASH: z.preprocess(
-    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+    vacioComoUndefined,
     z.string().startsWith("scrypt$", "ADMIN_PASSWORD_HASH debe ser un hash scrypt").optional(),
   ),
+  LECTURA_USER: z.preprocess(vacioComoUndefined, z.string().min(1).optional()),
+  LECTURA_PASSWORD_HASH: z.preprocess(
+    vacioComoUndefined,
+    z.string().startsWith("scrypt$", "LECTURA_PASSWORD_HASH debe ser un hash scrypt").optional(),
+  ),
   SESSION_SECRET: z.preprocess(
-    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+    vacioComoUndefined,
     z
       .string()
       .min(32, "SESSION_SECRET debe tener al menos 32 caracteres")
@@ -41,15 +48,23 @@ export type Config = {
   rateLimitMax: number;
   uploadMaxBytes: number;
   sesion: {
-    usuario: string;
-    passwordHash: string;
+    usuarios: UsuarioSesion[];
     secreto: string;
   } | null;
 };
 
 function sesionDesde(datos: z.infer<typeof esquema>): Config["sesion"] {
-  const { ADMIN_USER, ADMIN_PASSWORD_HASH, SESSION_SECRET } = datos;
-  if (!ADMIN_USER && !ADMIN_PASSWORD_HASH && !SESSION_SECRET) return null;
+  const {
+    ADMIN_USER,
+    ADMIN_PASSWORD_HASH,
+    LECTURA_USER,
+    LECTURA_PASSWORD_HASH,
+    SESSION_SECRET,
+  } = datos;
+
+  const hayAdmin = Boolean(ADMIN_USER || ADMIN_PASSWORD_HASH || SESSION_SECRET);
+  const hayLectura = Boolean(LECTURA_USER || LECTURA_PASSWORD_HASH);
+  if (!hayAdmin && !hayLectura) return null;
 
   if (!ADMIN_USER || !ADMIN_PASSWORD_HASH || !SESSION_SECRET) {
     throw new Error(
@@ -57,11 +72,30 @@ function sesionDesde(datos: z.infer<typeof esquema>): Config["sesion"] {
     );
   }
 
-  return {
-    usuario: ADMIN_USER,
-    passwordHash: ADMIN_PASSWORD_HASH,
-    secreto: SESSION_SECRET,
-  };
+  if (Boolean(LECTURA_USER) !== Boolean(LECTURA_PASSWORD_HASH)) {
+    throw new Error(
+      "Configuración inválida: LECTURA_USER y LECTURA_PASSWORD_HASH deben definirse juntos",
+    );
+  }
+
+  const usuarios: UsuarioSesion[] = [
+    { usuario: ADMIN_USER, passwordHash: ADMIN_PASSWORD_HASH, rol: "admin" },
+  ];
+
+  if (LECTURA_USER && LECTURA_PASSWORD_HASH) {
+    if (LECTURA_USER === ADMIN_USER) {
+      throw new Error(
+        "Configuración inválida: LECTURA_USER debe ser distinto de ADMIN_USER",
+      );
+    }
+    usuarios.push({
+      usuario: LECTURA_USER,
+      passwordHash: LECTURA_PASSWORD_HASH,
+      rol: "lectura",
+    });
+  }
+
+  return { usuarios, secreto: SESSION_SECRET };
 }
 
 function corsDesde(

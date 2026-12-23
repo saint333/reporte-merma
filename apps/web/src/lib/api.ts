@@ -1,4 +1,4 @@
-import { borrarSesion, guardarSesion, tokenSesion, type Sesion } from "./sesion";
+import { borrarSesion, guardarSesion, tokenSesion, type Rol, type Sesion } from "./sesion";
 import type {
   AccionCorrectiva,
   EdicionRegistroEntrada,
@@ -143,13 +143,23 @@ export async function iniciarSesion(
   password: string,
   signal?: AbortSignal,
 ): Promise<Sesion> {
-  const data = await enviarJson<{ token: string; usuario: string; expira: string }>(
+  const data = await enviarJson<{
+    token: string;
+    usuario: string;
+    expira: string;
+    rol: Rol;
+  }>(
     "/api/v1/auth/login",
     "POST",
     { usuario, password },
     signal,
   );
-  const sesion: Sesion = { token: data.token, usuario: data.usuario, expira: data.expira };
+  const sesion: Sesion = {
+    token: data.token,
+    usuario: data.usuario,
+    rol: data.rol,
+    expira: data.expira,
+  };
   guardarSesion(sesion);
   return sesion;
 }

@@ -26,6 +26,11 @@ services:
         sync: false
       - key: SESSION_SECRET
         sync: false
+      # Cuenta adicional de solo lectura (opcional). Si se define una, se define la otra.
+      - key: LECTURA_USER
+        sync: false
+      - key: LECTURA_PASSWORD_HASH
+        sync: false
       - key: UPLOAD_MAX_MB
         value: "20"
       - key: APP_ENV

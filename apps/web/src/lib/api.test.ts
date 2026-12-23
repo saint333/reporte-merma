@@ -39,7 +39,7 @@ describe("getJson", () => {
   });
 
   it("envía el Bearer guardado y omite parámetros vacíos", async () => {
-    guardarSesion({ token: "tok-123", usuario: "admin", expira: "2099-01-01T00:00:00Z" });
+    guardarSesion({ token: "tok-123", usuario: "admin", rol: "admin", expira: "2099-01-01T00:00:00Z" });
     const fetchMock = vi.fn().mockResolvedValue(respuesta(200, { data: [] }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -68,7 +68,7 @@ describe("getJson", () => {
   });
 
   it("con sesión, un 401 cierra la sesión y avisa", async () => {
-    guardarSesion({ token: "vencido", usuario: "admin", expira: "2099-01-01T00:00:00Z" });
+    guardarSesion({ token: "vencido", usuario: "admin", rol: "admin", expira: "2099-01-01T00:00:00Z" });
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(respuesta(401, { error: { codigo: "SESION_REQUERIDA" } })),

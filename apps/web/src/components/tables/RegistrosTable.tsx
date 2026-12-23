@@ -51,9 +51,11 @@ function CabeceraOrden({
 function Acciones({
   fila,
   onEliminar,
+  puedeEscribir,
 }: {
   fila: Registro;
-  onEliminar: (fila: Registro) => void;
+  onEliminar?: (fila: Registro) => void;
+  puedeEscribir: boolean;
 }) {
   const navigate = useNavigate();
 
@@ -69,16 +71,18 @@ function Acciones({
         aria-label={`Ver detalle del registro ${fila.id}`}
         onClick={() => navigate(`/registros/${fila.id}`)}
       />
-      <Button
-        type="button"
-        icon="pi pi-pencil"
-        text
-        rounded
-        size="small"
-        severity="info"
-        aria-label={`Editar registro ${fila.id}`}
-        onClick={() => navigate(`/registros/${fila.id}/editar`)}
-      />
+      {puedeEscribir && (
+        <Button
+          type="button"
+          icon="pi pi-pencil"
+          text
+          rounded
+          size="small"
+          severity="info"
+          aria-label={`Editar registro ${fila.id}`}
+          onClick={() => navigate(`/registros/${fila.id}/editar`)}
+        />
+      )}
       <Button
         type="button"
         icon="pi pi-history"
@@ -89,16 +93,18 @@ function Acciones({
         aria-label={`Historial del producto ${fila.codigo_material}`}
         onClick={() => navigate(`/productos/${fila.codigo_material}`)}
       />
-      <Button
-        type="button"
-        icon="pi pi-trash"
-        text
-        rounded
-        size="small"
-        severity="danger"
-        aria-label={`Eliminar registro ${fila.id}`}
-        onClick={() => onEliminar(fila)}
-      />
+      {puedeEscribir && onEliminar && (
+        <Button
+          type="button"
+          icon="pi pi-trash"
+          text
+          rounded
+          size="small"
+          severity="danger"
+          aria-label={`Eliminar registro ${fila.id}`}
+          onClick={() => onEliminar(fila)}
+        />
+      )}
     </div>
   );
 }
@@ -114,7 +120,10 @@ export function RegistrosTable({
   sort: Sort;
   order: Order;
   onSort: (campo: Sort) => void;
-  acciones?: { onEliminar: (fila: Registro) => void };
+  acciones?: {
+    onEliminar?: (fila: Registro) => void;
+    puedeEscribir: boolean;
+  };
 }) {
   return (
     <div>
@@ -238,7 +247,11 @@ export function RegistrosTable({
             <Column
               header="Acciones"
               body={(fila: Registro) => (
-                <Acciones fila={fila} onEliminar={acciones.onEliminar} />
+                <Acciones
+                  fila={fila}
+                  onEliminar={acciones.onEliminar}
+                  puedeEscribir={acciones.puedeEscribir}
+                />
               )}
               style={{ minWidth: "7rem" }}
             />
@@ -288,25 +301,29 @@ export function RegistrosTable({
                 >
                   Ver
                 </Link>
-                <Link
-                  to={`/registros/${fila.id}/editar`}
-                  className="text-cyan font-semibold underline underline-offset-4"
-                >
-                  Editar
-                </Link>
+                {acciones.puedeEscribir && (
+                  <Link
+                    to={`/registros/${fila.id}/editar`}
+                    className="text-cyan font-semibold underline underline-offset-4"
+                  >
+                    Editar
+                  </Link>
+                )}
                 <Link
                   to={`/productos/${fila.codigo_material}`}
                   className="text-muted hover:text-ink font-medium underline underline-offset-4"
                 >
                   Historial
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => acciones.onEliminar(fila)}
-                  className="font-semibold text-red-300 underline underline-offset-4 hover:text-red-200"
-                >
-                  Eliminar
-                </button>
+                {acciones.puedeEscribir && acciones.onEliminar && (
+                  <button
+                    type="button"
+                    onClick={() => acciones.onEliminar?.(fila)}
+                    className="font-semibold text-red-300 underline underline-offset-4 hover:text-red-200"
+                  >
+                    Eliminar
+                  </button>
+                )}
               </div>
             )}
           </li>

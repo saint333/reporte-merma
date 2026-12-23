@@ -27,7 +27,16 @@ El primer despliegue se completa en los paneles de Neon, Render y Netlify. A par
 | `ADMIN_USER` | sin valor | **Sí** (en producción) | panel de Render |
 | `ADMIN_PASSWORD_HASH` | sin valor | **Sí** (en producción) | panel de Render |
 | `SESSION_SECRET` | sin valor | **Sí** (en producción) | panel de Render |
+| `LECTURA_USER` | sin valor | **Sí** (si se habilita) | panel de Render |
+| `LECTURA_PASSWORD_HASH` | sin valor | **Sí** (si se habilita) | panel de Render |
 | `UPLOAD_MAX_MB` | `20` | No | `render.yaml` |
+
+`LECTURA_USER` y `LECTURA_PASSWORD_HASH` habilitan la cuenta adicional de solo lectura. Si se define una, hay que definir la otra; el usuario debe ser distinto de `ADMIN_USER`. El hash se genera con:
+
+```bash
+cd apps/api
+npm run auth:hash -- "<contraseña-segura>"
+```
 
 `PORT` lo inyecta Render y no se define a mano. `CORS_ORIGINS` acepta varios orígenes separados por coma, sin barra final:
 
@@ -183,6 +192,7 @@ Reglas del endpoint:
 
 - **Exige sesión.** La SPA no deja entrar sin login y toda escritura manda el token de sesión en `Authorization: Bearer <token>`. `GET /api/v1/salud` publica `carga_requiere_token` con ese mismo estado.
 - En producción la API no arranca sin `ADMIN_USER`, `ADMIN_PASSWORD_HASH` y `SESSION_SECRET`, así que no hay modo abierto por descuido. La sesión dura 8 horas y se guarda en `sessionStorage`.
+- El usuario de lectura entra con `LECTURA_USER`/`LECTURA_PASSWORD_HASH`. Solo ve Dashboard, Registros, Reportes y Resumen semanal; no ve botones de escritura y la API le responde `403 PROHIBIDO` en escrituras y rutas ocultas.
 - Límite de 20 MB (`UPLOAD_MAX_MB`), solo `.xlsx`, y 6 cargas por minuto por IP.
 - El archivo se procesa en memoria y la carga queda registrada en `merma.carga` con su hash.
 - Al terminar, la API invalida la caché de KPIs, series, cortes, Pareto y alertas.

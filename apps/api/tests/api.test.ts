@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { emitirToken } from "../src/http/sesion.js";
+import { emitirToken, hashPassword } from "../src/http/sesion.js";
 
 import { buildApp } from "../src/app.js";
 
@@ -1636,7 +1636,10 @@ suite("API contra Postgres de prueba", () => {
       pool,
       corsOrigins: ["http://localhost:5173"],
       logger: false,
-      sesion: { usuario: "admin", passwordHash: "no-usado-aqui", secreto },
+      sesion: {
+        usuarios: [{ usuario: "admin", passwordHash: "no-usado-aqui", rol: "admin" }],
+        secreto,
+      },
     });
 
     const payload = {
@@ -1673,7 +1676,10 @@ suite("API contra Postgres de prueba", () => {
       pool,
       corsOrigins: ["http://localhost:5173"],
       logger: false,
-      sesion: { usuario: "admin", passwordHash: "no-usado-aqui", secreto },
+      sesion: {
+        usuarios: [{ usuario: "admin", passwordHash: "no-usado-aqui", rol: "admin" }],
+        secreto,
+      },
     });
 
     const salud = await appCarga.inject({
@@ -1989,7 +1995,10 @@ suite("API contra Postgres de prueba", () => {
       pool,
       corsOrigins: ["http://localhost:5173"],
       logger: false,
-      sesion: { usuario: "admin", passwordHash: "no-usado-aqui", secreto },
+      sesion: {
+        usuarios: [{ usuario: "admin", passwordHash: "no-usado-aqui", rol: "admin" }],
+        secreto,
+      },
     });
 
     const lista = await appMutaciones.inject({
@@ -2037,6 +2046,145 @@ suite("API contra Postgres de prueba", () => {
     expect(preflight.headers["access-control-allow-methods"]).toContain("DELETE");
 
     await appMutaciones.close();
+  });
+
+  it("permite login de lectura y bloquea escrituras y vistas ocultas", async () => {
+    const secreto = "secreto-de-prueba-con-mas-de-32-caracteres";
+    const adminHash = await hashPassword("clave-admin-123");
+    const lecturaHash = await hashPassword("clave-lectura-123");
+    const appRoles = await buildApp({
+      pool,
+      corsOrigins: ["http://localhost:5173"],
+      logger: false,
+      sesion: {
+        usuarios: [
+          { usuario: "admin", passwordHash: adminHash, rol: "admin" },
+          { usuario: "lectura", passwordHash: lecturaHash, rol: "lectura" },
+        ],
+        secreto,
+      },
+    });
+
+    const loginAdmin = await appRoles.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { usuario: "admin", password: "clave-admin-123" },
+    });
+    expect(loginAdmin.statusCode).toBe(200);
+    expect(loginAdmin.json().data.rol).toBe("admin");
+    const tokenAdmin = loginAdmin.json().data.token as string;
+
+    const loginLectura = await appRoles.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { usuario: "lectura", password: "clave-lectura-123" },
+    });
+    expect(loginLectura.statusCode).toBe(200);
+    expect(loginLectura.json().data.rol).toBe("lectura");
+    const tokenLectura = loginLectura.json().data.token as string;
+
+    const loginIncorrecto = await appRoles.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { usuario: "lectura", password: "otra-clave" },
+    });
+    expect(loginIncorrecto.statusCode).toBe(401);
+
+    const cabeceraLectura = { authorization: `Bearer ${tokenLectura}` };
+    const cabeceraAdmin = { authorization: `Bearer ${tokenAdmin}` };
+
+    for (const url of [
+      "/api/v1/meta",
+      "/api/v1/registros?desde=2026-09-01&hasta=2026-09-30",
+      "/api/v1/proyeccion?desde=2026-09-01&hasta=2026-09-30",
+      "/api/v1/cortes/programas?desde=2026-09-01&hasta=2026-09-30",
+      "/api/v1/resumen-semanal?desde=2026-09-01&hasta=2026-09-30",
+      "/api/v1/registros.csv?desde=2026-09-01&hasta=2026-09-30",
+    ]) {
+      const permitida = await appRoles.inject({
+        method: "GET",
+        url,
+        headers: cabeceraLectura,
+      });
+      expect(permitida.statusCode, url).toBe(200);
+    }
+
+    for (const url of [
+      "/api/v1/cargas",
+      "/api/v1/acciones-correctivas",
+      "/api/v1/materiales",
+      "/api/v1/catalogos",
+      "/api/v1/admin/catalogos/motivos",
+    ]) {
+      const oculta = await appRoles.inject({
+        method: "GET",
+        url,
+        headers: cabeceraLectura,
+      });
+      expect(oculta.statusCode, url).toBe(403);
+      expect(oculta.json().error.codigo).toBe("PROHIBIDO");
+    }
+
+    const listaLectura = await appRoles.inject({
+      method: "GET",
+      url: "/api/v1/registros?desde=2026-09-01&hasta=2026-09-30&per_page=1",
+      headers: cabeceraLectura,
+    });
+    const registroId = listaLectura.json().data[0].id as number;
+
+    const escrituras = await Promise.all([
+      appRoles.inject({
+        method: "POST",
+        url: "/api/v1/registros",
+        headers: cabeceraLectura,
+        payload: {
+          fecha: "2026-09-30",
+          codigo_material: 90000002,
+          cantidad: "2",
+          motivo: "CONTRAMUESTRA",
+        },
+      }),
+      appRoles.inject({
+        method: "POST",
+        url: "/api/v1/registros/preview",
+        headers: cabeceraLectura,
+        payload: {
+          fecha: "2026-09-30",
+          codigo_material: 90000002,
+          cantidad: "2",
+          motivo: "CONTRAMUESTRA",
+        },
+      }),
+      appRoles.inject({
+        method: "PATCH",
+        url: `/api/v1/registros/${registroId}`,
+        headers: cabeceraLectura,
+        payload: { cantidad: "2" },
+      }),
+      appRoles.inject({
+        method: "DELETE",
+        url: `/api/v1/registros/${registroId}`,
+        headers: cabeceraLectura,
+      }),
+      appRoles.inject({
+        method: "POST",
+        url: "/api/v1/cargas",
+        headers: cabeceraLectura,
+      }),
+    ]);
+    for (const respuesta of escrituras) {
+      expect(respuesta.statusCode).toBe(403);
+      expect(respuesta.json().error.codigo).toBe("PROHIBIDO");
+    }
+
+    const adminCargas = await appRoles.inject({
+      method: "GET",
+      url: "/api/v1/cargas",
+      headers: cabeceraAdmin,
+    });
+    expect(adminCargas.statusCode).toBe(200);
+
+    await appRoles.close();
   });
 
   it("resuelve motivos y observaciones igual que el ETL", async () => {

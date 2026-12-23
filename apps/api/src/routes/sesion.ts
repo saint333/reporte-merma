@@ -5,12 +5,13 @@ import {
   emitirToken,
   verificarPassword,
   verificarToken,
+  type Rol,
+  type UsuarioSesion,
 } from "../http/sesion.js";
 import { envelope } from "../http/respuesta.js";
 
 export type OpcionesSesion = {
-  usuario: string;
-  passwordHash: string;
+  usuarios: UsuarioSesion[];
   secreto: string;
 };
 
@@ -19,6 +20,15 @@ const RUTAS_PUBLICAS = new Set([
   "/api/v1/salud",
   "/api/v1/auth/login",
 ]);
+
+/** Rutas de vistas ocultas para el rol de solo lectura. */
+const RUTAS_PROHIBIDAS_LECTURA: RegExp[] = [
+  /^\/api\/v1\/cargas(?:\/.*)?$/,
+  /^\/api\/v1\/acciones-correctivas(?:\/.*)?$/,
+  /^\/api\/v1\/materiales$/,
+  /^\/api\/v1\/catalogos$/,
+  /^\/api\/v1\/admin\/catalogos(?:\/.*)?$/,
+];
 
 export function extraerBearer(cabecera: unknown): string | null {
   if (typeof cabecera !== "string") return null;
@@ -31,7 +41,7 @@ export function registrarSesion(
   opciones: OpcionesSesion,
 ): void {
   // Sin este hook la API sigue igual; con él, toda ruta /api/v1 exige sesión
-  // excepto salud y login. Es el único control de escritura: el token se emite aquí.
+  // excepto salud y login. El rol lectura no puede escribir ni abrir vistas ocultas.
   app.addHook("onRequest", async (request: FastifyRequest) => {
     const ruta = (request.routeOptions as { url?: string }).url;
     if (!ruta || !ruta.startsWith("/api/v1/")) return;
@@ -47,6 +57,22 @@ export function registrarSesion(
         "Inicia sesión para consultar la API.",
         null,
         401,
+      );
+    }
+
+    if (sesion.rol !== "lectura") return;
+
+    const escritura = !["GET", "HEAD", "OPTIONS"].includes(request.method);
+    const rutaProhibida = RUTAS_PROHIBIDAS_LECTURA.some((patron) =>
+      patron.test(request.url.split("?")[0] ?? ""),
+    );
+
+    if (escritura || rutaProhibida) {
+      throw new ErrorApi(
+        "PROHIBIDO",
+        "No tienes permiso para realizar esta acción.",
+        null,
+        403,
       );
     }
   });
@@ -73,10 +99,11 @@ export function registrarSesion(
       const usuario = String(request.body.usuario ?? "");
       const password = String(request.body.password ?? "");
 
-      const usuarioOk = usuario === opciones.usuario;
-      const passwordOk = await verificarPassword(password, opciones.passwordHash);
+      const candidato = opciones.usuarios.find((item) => item.usuario === usuario);
+      const hash = candidato?.passwordHash ?? opciones.usuarios[0]?.passwordHash ?? "";
+      const passwordOk = await verificarPassword(password, hash);
 
-      if (!usuarioOk || !passwordOk) {
+      if (!candidato || !passwordOk) {
         throw new ErrorApi(
           "CREDENCIALES_INVALIDAS",
           "Usuario o contraseña incorrectos.",
@@ -85,12 +112,18 @@ export function registrarSesion(
         );
       }
 
-      const { token, expira } = emitirToken(usuario, opciones.secreto);
+      const { token, expira } = emitirToken(
+        candidato.usuario,
+        opciones.secreto,
+        undefined,
+        candidato.rol,
+      );
       return envelope({
         token,
         tipo: "Bearer",
         expira: new Date(expira * 1000).toISOString(),
-        usuario,
+        usuario: candidato.usuario,
+        rol: candidato.rol satisfies Rol,
       });
     },
   );

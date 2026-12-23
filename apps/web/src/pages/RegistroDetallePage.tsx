@@ -10,6 +10,7 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Dato } from "../components/ui/Dato";
 import { dateLabel, decimal, integer, money4, monthLabel } from "../lib/formatters";
 import { historialRegistroQuery, registroQuery } from "../lib/queries";
+import { puedeEscribir } from "../lib/sesion";
 
 const ENLACE_ACCION =
   "border-border text-ink hover:border-cyan/50 focus-visible:ring-cyan focus-visible:ring-offset-page inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
@@ -17,6 +18,7 @@ const ENLACE_ACCION =
 export default function RegistroDetallePage() {
   const { id } = useParams();
   const registroId = Number(id);
+  const permiteEscribir = puedeEscribir();
   const valido = Number.isInteger(registroId) && registroId > 0;
 
   const registro = useQuery(registroQuery(registroId));
@@ -54,9 +56,11 @@ export default function RegistroDetallePage() {
                 className="tag-app"
               />
             )}
-            <Link to={`/registros/${registroId}/editar`} className={ENLACE_ACCION}>
-              Editar evento
-            </Link>
+            {permiteEscribir && (
+              <Link to={`/registros/${registroId}/editar`} className={ENLACE_ACCION}>
+                Editar evento
+              </Link>
+            )}
             {registro.data && (
               <Link
                 to={`/productos/${registro.data.codigo_material}`}

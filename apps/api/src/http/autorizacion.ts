@@ -1,21 +1,35 @@
 import { ErrorApi } from "./errores.js";
-import { verificarToken } from "./sesion.js";
+import { verificarToken, type Rol, type Sesion } from "./sesion.js";
 
 /**
- * Con sesión configurada, la escritura exige un Bearer válido emitido por el login.
+ * Con sesión configurada, la escritura exige un Bearer válido con rol permitido.
  * Sin sesión configurada (solo desarrollo y pruebas) la escritura queda abierta.
  */
 export function exigirAutorizacion(
   sesion: { secreto: string } | null,
   bearer: string | null,
-): void {
-  if (!sesion) return;
-  if (verificarToken(bearer, sesion.secreto)) return;
+  rolesPermitidos: Rol[] = ["admin"],
+): Sesion | null {
+  if (!sesion) return null;
 
-  throw new ErrorApi(
-    "NO_AUTORIZADO",
-    "Inicia sesión para realizar esta acción.",
-    null,
-    401,
-  );
+  const actual = verificarToken(bearer, sesion.secreto);
+  if (!actual) {
+    throw new ErrorApi(
+      "NO_AUTORIZADO",
+      "Inicia sesión para realizar esta acción.",
+      null,
+      401,
+    );
+  }
+
+  if (!rolesPermitidos.includes(actual.rol)) {
+    throw new ErrorApi(
+      "PROHIBIDO",
+      "No tienes permiso para realizar esta acción.",
+      null,
+      403,
+    );
+  }
+
+  return actual;
 }

@@ -84,7 +84,7 @@ La configuración está preparada en el repositorio:
 - `apps/api/Dockerfile` construye la imagen de producción.
 - `netlify.toml` define el build de `apps/web`, el fallback SPA y las cabeceras.
 
-Variables mínimas: `DATABASE_URL` y `CORS_ORIGINS` en Render; `VITE_API_URL` en Netlify. Para las escrituras hacen falta `ADMIN_USER`, `ADMIN_PASSWORD_HASH` y `SESSION_SECRET`, y en producción la API no arranca sin ellas. El procedimiento completo, incluida la carga de Neon, la subida del Excel desde la web y la verificación de CORS, está en [`docs/operacion/despliegue.md`](docs/operacion/despliegue.md).
+Variables mínimas: `DATABASE_URL` y `CORS_ORIGINS` en Render; `VITE_API_URL` en Netlify. Para las escrituras hacen falta `ADMIN_USER`, `ADMIN_PASSWORD_HASH` y `SESSION_SECRET`, y en producción la API no arranca sin ellas. La cuenta adicional de solo lectura se habilita con `LECTURA_USER` y `LECTURA_PASSWORD_HASH` (ambas o ninguna); solo ve Dashboard, Registros, Reportes y Resumen semanal. El hash de contraseña se genera con `cd apps/api && npm run auth:hash -- "<contraseña-segura>"`. El procedimiento completo, incluida la carga de Neon, la subida del Excel desde la web y la verificación de CORS, está en [`docs/operacion/despliegue.md`](docs/operacion/despliegue.md).
 
 ### Levantar el esquema local
 

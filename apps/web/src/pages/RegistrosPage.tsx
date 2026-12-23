@@ -23,6 +23,7 @@ import { dateLabel, decimal, integer, money4 } from "../lib/formatters";
 import { hoyLima } from "../lib/fechas";
 import { paramsFiltros, useFiltros } from "../lib/filters";
 import { registrosQuery } from "../lib/queries";
+import { puedeEscribir } from "../lib/sesion";
 import type { Registro } from "../lib/types";
 
 const ORDENES = ["fecha", "costo_total", "cantidad", "semana_iso"] as const;
@@ -65,6 +66,7 @@ function leerPagina(valor: string | null): number {
 export default function RegistrosPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const permiteEscribir = puedeEscribir();
   const { filtros } = useFiltros();
   const [searchParams, setSearchParams] = useSearchParams();
   const qUrl = searchParams.get("q") ?? "";
@@ -265,14 +267,16 @@ export default function RegistrosPage() {
                 className="tag-app"
               />
             )}
-            <Button
-              label="Agregar registro"
-              icon="pi pi-plus"
-              size="small"
-              outlined
-              severity="secondary"
-              onClick={() => navigate("/registros/nuevo")}
-            />
+            {permiteEscribir && (
+              <Button
+                label="Agregar registro"
+                icon="pi pi-plus"
+                size="small"
+                outlined
+                severity="secondary"
+                onClick={() => navigate("/registros/nuevo")}
+              />
+            )}
             <Button
               label={exportando ? "Generando…" : "Descargar CSV"}
               icon="pi pi-download"
@@ -428,7 +432,7 @@ export default function RegistrosPage() {
               sort={sort}
               order={order}
               onSort={ordenar}
-              acciones={{ onEliminar: pedirEliminar }}
+              acciones={{ onEliminar: pedirEliminar, puedeEscribir: permiteEscribir }}
             />
           </div>
         )}

@@ -4,6 +4,7 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
 import { Shell } from "./components/layout/Shell";
 import LoginPage from "./pages/LoginPage";
 import { leerSesion } from "./lib/sesion";
+import { puedeVerRuta } from "./lib/permisos";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const RegistrosPage = lazy(() => import("./pages/RegistrosPage"));
@@ -23,8 +24,12 @@ const AccionesCorrectivasPage = lazy(() => import("./pages/AccionesCorrectivasPa
 
 function RutaProtegida({ children }: { children: ReactNode }) {
   const location = useLocation();
-  if (!leerSesion()) {
+  const sesion = leerSesion();
+  if (!sesion) {
     return <Navigate to="/login" replace state={{ desde: location.pathname + location.search }} />;
+  }
+  if (!puedeVerRuta(sesion.rol, location.pathname)) {
+    return <Navigate to="/" replace />;
   }
   return children;
 }

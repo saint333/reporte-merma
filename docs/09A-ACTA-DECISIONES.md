@@ -14,7 +14,7 @@ Estado: **pendiente de firma**. Responsable: gerencia de operaciones.
 | D3 | Duplicados | A · suman y se reportan | A · implementado | | |
 | D4 | Programa por evento | B · en fase 2 | A · atributo del material | | |
 | D5 | Proyección y filtros | A · global en el MVP | A · solo usa el rango de fechas | | |
-| D6 | Acceso | A ahora, C antes de compartir | A · URL privada, `noindex`, carga abierta | | |
+| D6 | Acceso | A ahora, C antes de compartir | Login admin + cuenta fija de lectura, `noindex` | | |
 | D7 | Tier | A · free para validar | A · free | | |
 | D8 | El Excel | A · la app es la fuente | conviven | | |
 | D9 | Dueño de datos | Asignar responsable y aprobador | sin asignar | | |
@@ -84,8 +84,7 @@ catálogo, y una carga de datos históricos.
 
 - **D5:** `/proyeccion` solo usa `desde`/`hasta`; ignora mes, programa, familia y
   gestión. Firmar B implica recalcular tasa y acumulado con los filtros activos.
-- **D6:** sin `ADMIN_TOKEN` la carga es abierta; `X-Robots-Tag: noindex` y URL
-  privada son la única protección. Firmar C implica Google Auth y roles.
+- **D6:** hay login con dos usuarios fijos por entorno: administrador con acceso total y una cuenta de solo lectura. La API bloquea escrituras y vistas ocultas para lectura. `X-Robots-Tag: noindex` y URL privada se mantienen. Firmar C implica Google Auth y administración de usuarios.
 - **D7:** Render free (arranque en frío) y Neon free. Firmar B son ~$26/mes.
 - **D8:** el Excel sigue siendo la fuente de captura hasta que se acuerde la
   fecha de corte oficial.

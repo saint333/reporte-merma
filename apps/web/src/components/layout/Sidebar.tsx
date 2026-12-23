@@ -6,6 +6,8 @@ import logo from "../../assets/logo.jpg";
 import { cx } from "../../lib/cx";
 import { dateTimeLabel, integer } from "../../lib/formatters";
 import { metaQuery, saludQuery } from "../../lib/queries";
+import { puedeVerRuta } from "../../lib/permisos";
+import { leerSesion } from "../../lib/sesion";
 import { Icono, type IconoNombre } from "./Iconos";
 
 const TITULO = import.meta.env.VITE_APP_TITLE ?? "Control de Mermas";
@@ -62,6 +64,13 @@ export function Sidebar({
 }) {
   const meta = useQuery(metaQuery);
   const salud = useQuery(saludQuery);
+  const rol = leerSesion()?.rol;
+  const secciones = SECCIONES.map((seccion) => ({
+    ...seccion,
+    items: rol
+      ? seccion.items.filter((item) => puedeVerRuta(rol, item.to))
+      : [],
+  })).filter((seccion) => seccion.items.length > 0);
 
   const estado = salud.isPending
     ? {
@@ -134,7 +143,7 @@ export function Sidebar({
           aria-label="Secciones"
           className="flex-1 space-y-6 overflow-y-auto px-3 py-5"
         >
-          {SECCIONES.map((seccion) => (
+          {secciones.map((seccion) => (
             <div key={seccion.etiqueta}>
               <p className="text-muted/70 px-3 pb-2 text-[9px] font-semibold tracking-[0.18em] uppercase">
                 {seccion.etiqueta}
